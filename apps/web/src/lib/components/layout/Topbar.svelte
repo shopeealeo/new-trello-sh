@@ -1,14 +1,36 @@
 <script lang="ts">
+  import { onDestroy, onMount } from 'svelte';
+  import { browser } from '$app/environment';
   import UserMenu from './UserMenu.svelte';
   import Badge from '../common/Badge.svelte';
+  import { commandStore } from '$lib/stores/command-store.js';
   import type { SessionUser } from '../../api/auth-api.js';
 
   interface Props {
     user: SessionUser;
     isMaster: boolean;
     title?: string;
+    commandContext?: { workspaceId: string | null; boardId: string | null };
   }
-  let { user, isMaster, title }: Props = $props();
+  let {
+    user,
+    isMaster,
+    title,
+    commandContext = { workspaceId: null, boardId: null },
+  }: Props = $props();
+
+  let shortcutLabel = $state('Ctrl+K');
+
+  onMount(() => {
+    if (browser && /Mac|iPhone|iPad|iPod/i.test(navigator.platform)) {
+      shortcutLabel = '⌘K';
+    }
+  });
+  onDestroy(() => {});
+
+  function openCommandCenter() {
+    commandStore.open(commandContext);
+  }
 </script>
 
 <header class="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur md:px-6">
@@ -22,5 +44,33 @@
       <Badge tone="brand">Akun Master</Badge>
     {/if}
   </div>
-  <UserMenu {user} {isMaster} />
+  <div class="flex items-center gap-2">
+    <button
+      type="button"
+      onclick={openCommandCenter}
+      class="hidden items-center gap-2 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs text-slate-600 hover:bg-slate-50 md:inline-flex"
+      aria-label="Buka Pusat Perintah"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="9" r="6" />
+        <path d="M17 17l-3.5-3.5" />
+      </svg>
+      <span>Pusat Perintah</span>
+      <span class="rounded bg-slate-100 px-1.5 py-0.5 font-mono text-[10px]">
+        {shortcutLabel}
+      </span>
+    </button>
+    <button
+      type="button"
+      onclick={openCommandCenter}
+      class="inline-flex h-9 w-9 items-center justify-center rounded-full text-slate-500 hover:bg-slate-100 md:hidden"
+      aria-label="Buka Pusat Perintah"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="9" cy="9" r="6" />
+        <path d="M17 17l-3.5-3.5" />
+      </svg>
+    </button>
+    <UserMenu {user} {isMaster} />
+  </div>
 </header>

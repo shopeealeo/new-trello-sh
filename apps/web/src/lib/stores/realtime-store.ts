@@ -18,6 +18,8 @@ import {
 import { kanbanStore } from './kanban-store.js';
 import { sessionStore } from './session-store.js';
 import { toastStore } from './toast-store.js';
+import { commentStore } from './comment-store.js';
+import { activityStore } from './activity-store.js';
 
 export interface RealtimeStoreState {
   connectionStatus: RealtimeConnectionStatus;
@@ -73,10 +75,18 @@ function createRealtimeStore() {
       }
       return;
     }
+    if (entity === 'comment') {
+      commentStore.applyRealtimeCommentEvent(envelope);
+      // Refresh activity timeline bila sedang aktif dalam scope papan/kartu
+      // yang sama (D1 tetap source of truth).
+      void activityStore.refresh();
+      return;
+    }
     // Event non-Kanban (workspace/board/member/permission/invitation).
     // Strategi sederhana: refresh sesi sehingga sidebar workspaces/visible_boards
     // memperbarui diri. Kita tidak refetch Kanban.
     void refreshSessionForStructuralEvent(envelope);
+    void activityStore.refresh();
   }
 
   async function refreshSessionForStructuralEvent(

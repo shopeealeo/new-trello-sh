@@ -37,7 +37,12 @@
     {activeBoardId}
   />
   <div class="flex min-h-screen flex-1 flex-col">
-    <Topbar {user} {isMaster} title={pageTitle} />
+    <Topbar
+      {user}
+      {isMaster}
+      title={pageTitle}
+      commandContext={{ workspaceId: selectedWorkspaceId, boardId: activeBoardId }}
+    />
     <main class="flex-1 px-4 py-6 md:px-8 md:py-8">
       {#if children}{@render children()}{/if}
     </main>

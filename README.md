@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 12 selesai, siap Tahap 13**
-> Realtime signaling aktif: Worker publisher membaca realtime_outbox lalu PUT envelope ke Firebase RTDB via service account OAuth2; subscriber SvelteKit menerapkan event ke kanbanStore dengan dedupe event_id, ignore own mutation_id, dan conflict refetch saat revision basi. Badge status koneksi Bahasa Indonesia di header papan. 230 unit tests Worker pass, Vite build sukses, typecheck 0 error. Tahap 13 akan membangun Activity Log UI + Command Center.
+> Status project: **Tahap 13 selesai, siap Tahap 14**
+> Riwayat Aktivitas, Pusat Perintah, dan komentar kartu dasar sudah aktif: endpoint `GET /workspaces/:id/activity`, `GET /boards/:id/activity`, `GET /cards/:id/activity` membaca langsung dari `activity_logs` dengan filter visibility + kategori per peran. Pusat Perintah global (`Cmd+K` / `Ctrl+K`) mencari Ruang Kerja, Papan, Daftar, Kartu, dan Anggota yang terlihat oleh user (tanpa aksi destruktif). Komentar kartu teks-dasar menulis activity log + envelope realtime via pola outbox yang sama. Deep link `?card=<id>` membuka `EditCardModal` + panel komentar. 263 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses, typecheck 0 error / 0 warning. Tahap 14 akan membangun media upload ImgBB + ImageKit fallback.
 
 ---
 
@@ -143,6 +143,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec workspace/board/member/invite UI (Tahap 10): `docs/tahap-10-workspace-board-member-invite-ui.md`
 - Spec Kanban MVP + List/Card API (Tahap 11): `docs/tahap-11-kanban-mvp-optimistic-ui.md`
 - Spec realtime event envelope + outbox publisher (Tahap 12): `docs/tahap-12-realtime-event-envelope-outbox.md`
+- Spec activity log + Pusat Perintah + komentar kartu dasar (Tahap 13): `docs/tahap-13-activity-log-command-center.md`
 - Draft Firebase RTDB rules (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
@@ -165,7 +166,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 10 — Workspace, Board, Member, Invite UI
 - [x] Tahap 11 — Kanban MVP Optimistic UI
 - [x] Tahap 12 — Realtime Event Envelope & Outbox
-- [ ] Tahap 13 — Activity Log & Command Center
+- [x] Tahap 13 — Activity Log & Command Center
 - [ ] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
 - [ ] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
 - [ ] Tahap 16 — Testing, Security Review, Deployment

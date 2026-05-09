@@ -23,7 +23,7 @@ inclusion: always
 | 10 | Workspace, Board, Member, dan Invite UI | ✅ Selesai |
 | 11 | Kanban MVP Optimistic UI | ✅ Selesai |
 | 12 | Realtime Event Envelope dan Outbox | ✅ Selesai |
-| 13 | Activity Log dan Command Center | ⏳ |
+| 13 | Activity Log dan Command Center | ✅ Selesai |
 | 14 | Media Upload ImgBB dan ImageKit Fallback | ⏳ |
 | 15 | Cron Backup, Google Sheets Export, dan Data Retention | ⏳ |
 | 16 | Testing, Security Review, dan Deployment | ⏳ |
@@ -420,19 +420,69 @@ inclusion: always
 
 ## Tahap 13 — Activity Log dan Command Center
 
-**Tujuan:** UI activity log + Command Center (Cmd+K) untuk navigasi dan quick action.
+**Tujuan:** UI activity log + Command Center (Cmd+K) untuk navigasi dan quick action, plus komentar kartu teks-dasar yang memanfaatkan fondasi activity log + realtime outbox Tahap 12.
 
-**Output:**
-- Endpoint `/boards/:id/activity`, `/workspaces/:id/activity`, `/cards/:id/activity`.
-- UI activity per board + sidebar activity.
-- Renderer Bahasa Indonesia di `apps/web/src/lib/i18n/activity.ts`.
-- Deep link dari activity item → navigate + highlight.
-- Command Center: search resource (workspace, board, card, member), quick action (buat board, undang, dll).
-- Komentar UI dasar di card (karena terkait activity).
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- Validator baru di `packages/shared`: `validators/activity.ts` (`validateActivityQuery`), `validators/command.ts` (`validateCommandSearchQuery`), `validators/comment.ts` (`validateCreateCommentInput`, `validateUpdateCommentInput`, `validateDeleteCommentInput` + `COMMENT_BODY_MAX = 5000`). Barrel `index.ts` diperbarui.
+- Worker activity module di `apps/worker/src/activity/`:
+  - `activity-visibility-service.ts` — `ActivityViewerContext` + `allowedVisibilityScopes` + `allowedCategories` + `shouldExposeSnapshotJson`.
+  - `activity-format-service.ts` — `sanitizeDeepLink` (hanya relatif `/app/...`), `toActivityLogItem`, tipe `RawActivityRow`, `ActivityLogItem`.
+  - `activity-query-service.ts` — `queryActivity` dengan klausa visibility + filter + cursor base64 (`btoa`/`atob`) dan `LIKE ? ESCAPE '\\'`.
+  - `activity-context.ts` — helper `buildViewerContextForWorkspace` dan `buildViewerContextForBoard`.
+- Worker command module di `apps/worker/src/command/`:
+  - `command-types.ts` — `CommandResultType`, `CommandResultItem`, `CommandResultGroup`, `CommandSearchResponse`.
+  - `command-search-service.ts` — pencarian ruang kerja / papan / daftar / kartu / anggota memakai `getVisibleWorkspaces` + `getVisibleBoards`. Prepared statement dengan `board_id IN (?,?,…)` dan `LIKE ? ESCAPE '\\'`. Aksi cepat read-only: Buka Beranda, Buka Ruang Kerja Aktif.
+- Worker comment module di `apps/worker/src/comments/`:
+  - `comment-idempotency.ts` — re-export helper idempotency Tahap 7.
+  - `comment-service.ts` — `listCardComments`, `createComment`, `updateComment`, `softDeleteComment`. Setiap mutasi memakai `db.batch([mutation, activity_logs insert, realtime_outbox insert])` dengan envelope `entity_type='comment'`.
+- Routes baru dimount di `apps/worker/src/index.ts`:
+  - `workspaceActivityRoutes` (`GET /workspaces/:workspaceId/activity`).
+  - `boardActivityRoutes` (`GET /boards/:boardId/activity`).
+  - `cardActivityRoutes` (`GET /cards/:cardId/activity`).
+  - `cardCommentsRoutes` (`GET` + `POST /cards/:cardId/comments`).
+  - `commentRoutes` (`PATCH` + `DELETE /comments/:commentId`).
+  - `commandCenterRoutes` (`GET /command-center/search`).
+- Unit test tambahan (33 kasus baru → total **263/263 tests pass**): `comment-validators.test.ts` (11), `activity-visibility.test.ts` (6), `activity-query-service.test.ts` (3), `activity-routes-static.test.ts` (4), `comment-routes-static.test.ts` (7), `command-routes-static.test.ts` (5).
+- Frontend API di `apps/web/src/lib/api/`:
+  - `activity-api.ts` — `getWorkspaceActivity`, `getBoardActivity`, `getCardActivity`.
+  - `command-api.ts` — `searchCommandCenter`.
+  - `comment-api.ts` — `listCardComments`, `createCardComment`, `updateComment`, `deleteComment`.
+- Frontend stores di `apps/web/src/lib/stores/`:
+  - `activity-store.ts` — per-scope timeline, load + loadMore + refresh + setFilters.
+  - `command-store.ts` — isOpen, query, results, selectedIndex, context; debounce 150 ms; keyboard navigation helpers.
+  - `comment-store.ts` — cache per kartu + `applyRealtimeCommentEvent`.
+  - `realtime-store.ts` diperluas: event `comment` diteruskan ke `commentStore` + `activityStore.refresh` dipanggil.
+- Frontend components:
+  - `apps/web/src/lib/utils/deep-link.ts` — `sanitizeDeepLink` + `isValidDeepLink`.
+  - `apps/web/src/lib/permissions/activity-labels.ts` — label Bahasa Indonesia untuk kategori + tipe entitas.
+  - `apps/web/src/lib/components/activity/` — `ActivityTimeline.svelte`, `ActivityItem.svelte`, `ActivityFilters.svelte`, `ActivityEmptyState.svelte`, `ActivitySkeleton.svelte`, `ActivityIcon.svelte`.
+  - `apps/web/src/lib/components/command/` — `CommandCenter.svelte` (global `Cmd/Ctrl+K`), `CommandSearchInput.svelte`, `CommandResultGroup.svelte`, `CommandResultItem.svelte`, `CommandEmptyState.svelte`, `CommandShortcutHint.svelte`.
+  - `apps/web/src/lib/components/comments/` — `CardCommentsPanel.svelte`, `CommentItem.svelte`, `CommentComposer.svelte`, `CommentActionsMenu.svelte`.
+- Integrasi layout:
+  - `Topbar.svelte` mendapat tombol "Pusat Perintah" (desktop dengan hint `⌘K` / `Ctrl+K`, mobile sebagai tombol ikon) yang memanggil `commandStore.open(commandContext)`.
+  - `AppShell.svelte` meneruskan `commandContext={ workspaceId, boardId }` dari route aktif.
+  - `/app/+layout.svelte` memasang `<CommandCenter />` global di bawah `ToastHost`.
+- Halaman papan `/app/workspaces/[workspaceId]/boards/[boardId]` mendapat tab `Ringkasan / Riwayat Aktivitas / Pengaturan`, plus pembaca parameter URL `?card=<id>` yang merender `EditCardModal` dan `CardCommentsPanel` secara berdampingan.
+- Halaman ruang kerja `/app/workspaces/[workspaceId]` mendapat tab `Papan / Riwayat Aktivitas / Pengaturan`.
+- `docs/tahap-13-activity-log-command-center.md` — laporan 19 bab.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle ~421 KiB / gzip ~73 KiB.
+- `npm run test:worker` → 263/263 tests pass.
+- Secret scan + sweep user-facing Bahasa Indonesia bersih.
 
 **Belum boleh:**
-- Media upload (Tahap 14).
-- Cron backup (Tahap 15).
+- Media upload, R2, ImgBB, ImageKit runtime (Tahap 14).
+- Cron backup / purge (Tahap 15).
+- RTDB rules hardening penuh (Tahap 16).
+- Aksi destructive dari Pusat Perintah (hapus / arsipkan / cabut undangan).
+- Notifikasi email / Telegram untuk komentar baru.
+- Komentar non-teks (lampiran, reaksi, thread).
 
 ---
 

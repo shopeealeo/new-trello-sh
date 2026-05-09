@@ -13,6 +13,7 @@
   import BoardVisibilityBadge from '$lib/components/board/BoardVisibilityBadge.svelte';
   import CreateBoardModal from '$lib/components/board/CreateBoardModal.svelte';
   import WorkspaceSettingsPanel from '$lib/components/workspace/WorkspaceSettingsPanel.svelte';
+  import ActivityTimeline from '$lib/components/activity/ActivityTimeline.svelte';
   import { currentSessionStore } from '$lib/stores/session-store.js';
   import { workspaceStore } from '$lib/stores/workspace-store.js';
   import { boardStore } from '$lib/stores/board-store.js';
@@ -36,7 +37,7 @@
   let boards = $state<BoardSummary[]>([]);
   let loadingBoards = $state(false);
   let boardsError = $state<string | null>(null);
-  let activeTab = $state<'boards' | 'settings'>('boards');
+  let activeTab = $state<'boards' | 'activity' | 'settings'>('boards');
   let createBoardOpen = $state(false);
 
   onMount(() => {
@@ -173,10 +174,11 @@
         <Tabs
           tabs={[
             { id: 'boards', label: 'Papan' },
+            { id: 'activity', label: 'Riwayat Aktivitas' },
             { id: 'settings', label: 'Pengaturan' },
           ]}
           active={activeTab}
-          onChange={(id) => (activeTab = id as 'boards' | 'settings')}
+          onChange={(id) => (activeTab = id as 'boards' | 'activity' | 'settings')}
           ariaLabel="Navigasi ruang kerja"
         />
 
@@ -236,6 +238,11 @@
               {/each}
             </div>
           {/if}
+        {:else if activeTab === 'activity'}
+          <ActivityTimeline
+            scope={{ kind: 'workspace', workspaceId: currentWorkspace.id }}
+            title="Riwayat Aktivitas Ruang Kerja"
+          />
         {:else}
           <WorkspaceSettingsPanel
             workspaceId={currentWorkspace.id}

@@ -26,6 +26,9 @@ export * from './validators/lifecycle.js';
 export * from './validators/media.js';
 export * from './validators/chat.js';
 export * from './validators/kanban.js';
+export * from './validators/activity.js';
+export * from './validators/command.js';
+export * from './validators/comment.js';
 
 export * from './role-matrix.js';
 export * from './position.js';

@@ -6,6 +6,7 @@
   import AuthLoading from '$lib/components/auth/AuthLoading.svelte';
   import ErrorState from '$lib/components/common/ErrorState.svelte';
   import ToastHost from '$lib/components/common/ToastHost.svelte';
+  import CommandCenter from '$lib/components/command/CommandCenter.svelte';
   import { authStore } from '$lib/stores/auth-store.js';
   import { sessionStore, type SessionStoreState } from '$lib/stores/session-store.js';
   import { workspaceStore } from '$lib/stores/workspace-store.js';
@@ -87,6 +88,7 @@
 </script>
 
 <ToastHost />
+<CommandCenter />
 
 {#if !authReady || !firebaseUser || sessionState.status === 'idle' || sessionState.status === 'loading'}
   <AuthLoading />

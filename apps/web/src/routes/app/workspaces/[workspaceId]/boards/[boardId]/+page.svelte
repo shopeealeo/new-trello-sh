@@ -23,6 +23,9 @@
   } from '$lib/stores/permission-store.js';
   import KanbanBoard from '$lib/components/kanban/KanbanBoard.svelte';
   import RealtimeStatusBadge from '$lib/components/common/RealtimeStatusBadge.svelte';
+  import ActivityTimeline from '$lib/components/activity/ActivityTimeline.svelte';
+  import EditCardModal from '$lib/components/kanban/EditCardModal.svelte';
+  import CardCommentsPanel from '$lib/components/comments/CardCommentsPanel.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
@@ -35,8 +38,9 @@
   let boardDetail = $state<BoardDetail | null>(null);
   let loading = $state(true);
   let loadError = $state<string | null>(null);
-  let activeTab = $state<'overview' | 'settings'>('overview');
+  let activeTab = $state<'overview' | 'activity' | 'settings'>('overview');
   let editOpen = $state(false);
+  let focusedCardId = $state<string | null>(null);
 
   const permissionSub = $derived(
     permissionSnapshotStore({ workspaceId, boardId }),
@@ -87,6 +91,39 @@
 
   $effect(() => {
     if (workspaceId) workspaceStore.selectWorkspace(workspaceId);
+  });
+
+  // Handle deep link ?card=<id> — cari kartu di kanban snapshot dan buka
+  // modal detail jika ditemukan.
+  $effect(() => {
+    const param = $page.url.searchParams.get('card');
+    focusedCardId = param ?? null;
+  });
+
+  let focusedCard = $state<import('$lib/api/board-api.js').KanbanCardRow | null>(null);
+
+  $effect(() => {
+    const id = focusedCardId;
+    if (!id) {
+      focusedCard = null;
+      return;
+    }
+    const unsub = kanbanStore.subscribe((snap) => {
+      const s = snap.snapshot;
+      if (!s) {
+        focusedCard = null;
+        return;
+      }
+      for (const l of s.lists) {
+        const match = l.cards.find((c) => c.id === id);
+        if (match) {
+          focusedCard = match;
+          return;
+        }
+      }
+      focusedCard = null;
+    });
+    return () => unsub();
   });
 
   let permissions = $state<Record<string, boolean>>({});
@@ -188,10 +225,11 @@
         <Tabs
           tabs={[
             { id: 'overview', label: 'Ringkasan', disabled: !canView },
+            { id: 'activity', label: 'Riwayat Aktivitas', disabled: !canView },
             { id: 'settings', label: 'Pengaturan' },
           ]}
           active={activeTab}
-          onChange={(id) => (activeTab = id as 'overview' | 'settings')}
+          onChange={(id) => (activeTab = id as 'overview' | 'activity' | 'settings')}
           ariaLabel="Navigasi papan"
         />
 
@@ -210,6 +248,11 @@
             canDeleteCard={canDeleteCard}
             canMoveCard={canMoveCard}
           />
+        {:else if activeTab === 'activity'}
+          <ActivityTimeline
+            scope={{ kind: 'board', boardId: boardDetail.id }}
+            title="Riwayat Aktivitas Papan"
+          />
         {:else}
           <BoardSettingsPanel
             boardId={boardDetail.id}
@@ -224,6 +267,34 @@
           onClose={() => (editOpen = false)}
           onSaved={() => loadDetail()}
         />
+
+        {#if focusedCardId && focusedCard}
+          <EditCardModal
+            open={true}
+            card={focusedCard}
+            onClose={async () => {
+              const url = new URL($page.url);
+              url.searchParams.delete('card');
+              await goto(`${url.pathname}${url.search ? '?' + url.searchParams.toString() : ''}`, {
+                replaceState: true,
+                noScroll: true,
+              });
+            }}
+            onSave={async (patch) => {
+              if (!focusedCard) return;
+              await kanbanStore.updateCard(focusedCard.id, patch);
+            }}
+          />
+        {/if}
+
+        {#if focusedCardId && focusedCard && session}
+          <Card>
+            <CardCommentsPanel
+              cardId={focusedCard.id}
+              currentUserId={session.user.id}
+            />
+          </Card>
+        {/if}
       {/if}
     </div>
   </AppShell>

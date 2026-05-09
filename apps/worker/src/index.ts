@@ -9,6 +9,11 @@ import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
 import { authRoutes } from './routes/auth.js';
 import {
+  boardActivityRoutes,
+  cardActivityRoutes,
+  workspaceActivityRoutes,
+} from './routes/activity.js';
+import {
   boardInvitationAcceptRoutes,
   boardInvitationRoutes,
 } from './routes/board-invitations.js';
@@ -16,6 +21,8 @@ import { boardMemberRoutes } from './routes/board-members.js';
 import { boardPermissionRoutes } from './routes/board-permissions.js';
 import { boardRoutes, workspaceScopedBoardRoutes } from './routes/boards.js';
 import { cardRoutes, listScopedCardRoutes } from './routes/cards.js';
+import { cardCommentsRoutes, commentRoutes } from './routes/comments.js';
+import { commandCenterRoutes } from './routes/command-center.js';
 import { healthRoutes } from './routes/health.js';
 import { kanbanRoutes } from './routes/kanban.js';
 import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
@@ -59,15 +66,21 @@ app.route('/workspaces', workspaceRoutes);
 app.route('/workspaces', workspaceInvitationRoutes);
 app.route('/workspaces', workspaceMemberRoutes);
 app.route('/workspaces', workspaceScopedBoardRoutes);
+app.route('/workspaces', workspaceActivityRoutes);
 app.route('/boards', boardRoutes);
 app.route('/boards', boardInvitationRoutes);
 app.route('/boards', boardMemberRoutes);
 app.route('/boards', boardPermissionRoutes);
 app.route('/boards', boardScopedListRoutes);
 app.route('/boards', kanbanRoutes);
+app.route('/boards', boardActivityRoutes);
 app.route('/lists', listRoutes);
 app.route('/lists', listScopedCardRoutes);
 app.route('/cards', cardRoutes);
+app.route('/cards', cardActivityRoutes);
+app.route('/cards', cardCommentsRoutes);
+app.route('/comments', commentRoutes);
+app.route('/command-center', commandCenterRoutes);
 app.route('/invitations', invitationAcceptRoutes);
 app.route('/invitations', boardInvitationAcceptRoutes);
 app.route('/internal/realtime', realtimeRoutes);

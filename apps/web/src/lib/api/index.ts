@@ -115,3 +115,34 @@ export {
   getEffectivePermissions,
   type EffectivePermissionsResponse,
 } from './permission-api.js';
+
+export {
+  getWorkspaceActivity,
+  getBoardActivity,
+  getCardActivity,
+  type ActivityLogItem,
+  type ActivityQueryResponse,
+  type ActivityFilters,
+  type ActivityCategory,
+  type ActivityVisibilityScope,
+} from './activity-api.js';
+
+export {
+  searchCommandCenter,
+  type CommandResultGroup,
+  type CommandResultItem,
+  type CommandResultType,
+  type CommandSearchResponse,
+} from './command-api.js';
+
+export {
+  listCardComments,
+  createCardComment,
+  updateComment,
+  deleteComment,
+  type CommentRow,
+  type CommentVisibilityScope,
+  type CreateCardCommentInput,
+  type UpdateCommentInput,
+  type ListCardCommentsResponse,
+} from './comment-api.js';
