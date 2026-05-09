@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import AppShell from '$lib/components/layout/AppShell.svelte';
@@ -16,11 +16,13 @@
   import { workspaceStore } from '$lib/stores/workspace-store.js';
   import { boardStore } from '$lib/stores/board-store.js';
   import { kanbanStore } from '$lib/stores/kanban-store.js';
+  import { realtimeStore } from '$lib/stores/realtime-store.js';
   import {
     permissionSnapshotStore,
     permissionStore,
   } from '$lib/stores/permission-store.js';
   import KanbanBoard from '$lib/components/kanban/KanbanBoard.svelte';
+  import RealtimeStatusBadge from '$lib/components/common/RealtimeStatusBadge.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
@@ -70,6 +72,17 @@
     if (!boardId) return;
     void loadDetail();
     permissionStore.load({ workspaceId, boardId });
+  });
+
+  // Mulai/stop realtime saat boardId berubah. Gunakan onDestroy untuk
+  // membersihkan langganan saat user meninggalkan halaman.
+  $effect(() => {
+    if (!boardId || !workspaceId) return;
+    realtimeStore.startBoardRealtime({ workspaceId, boardId });
+  });
+
+  onDestroy(() => {
+    realtimeStore.stopAll();
   });
 
   $effect(() => {
@@ -161,11 +174,14 @@
                 <p class="mt-2 text-sm text-slate-600">{boardDetail.description}</p>
               {/if}
             </div>
-            {#if canUpdate}
-              <Button variant="secondary" onclick={() => (editOpen = true)}>
-                Ubah Papan
-              </Button>
-            {/if}
+            <div class="flex items-center gap-2">
+              {#if canUpdate}
+                <Button variant="secondary" onclick={() => (editOpen = true)}>
+                  Ubah Papan
+                </Button>
+              {/if}
+              <RealtimeStatusBadge />
+            </div>
           </div>
         </Card>
 

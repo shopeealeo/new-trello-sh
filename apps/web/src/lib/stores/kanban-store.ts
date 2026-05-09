@@ -42,6 +42,8 @@ import { createMutationId } from '../api/client.js';
 import { translateApiErrorCode } from '../i18n/errors.js';
 import { toastStore } from './toast-store.js';
 import { permissionStore } from './permission-store.js';
+import { applyRemoteEnvelope, REALTIME_APPLY_STATUS } from './kanban-realtime-apply.js';
+import type { RealtimeApplyResult, RealtimeEventEnvelope } from '@new-trello/shared';
 
 export interface KanbanStoreState {
   boardId: string | null;
@@ -78,6 +80,42 @@ function friendly(err: unknown, fallback: string): string {
 
 function createStore() {
   const inner = writable<KanbanStoreState>(initialState);
+  // Pending mutation yang dibuat frontend sendiri — event RTDB dengan
+  // mutation_id di sini akan di-ignore untuk menghindari double-apply.
+  // Simpan dengan timestamp supaya bisa di-prune setelah beberapa detik.
+  const knownMutationIds = new Map<string, number>();
+  // Event yang sudah di-apply. TTL sederhana melalui ukuran maksimum.
+  const processedEventIds = new Map<string, number>();
+  const PROCESSED_EVENTS_LIMIT = 1000;
+  const MUTATION_TTL_MS = 30_000;
+
+  function rememberMutationId(mutationId: string): void {
+    knownMutationIds.set(mutationId, Date.now());
+  }
+  function acknowledgeMutation(mutationId: string): void {
+    // Delay hapus sedikit supaya event RTDB yang datang setelah response
+    // tetap ter-ignore.
+    setTimeout(() => knownMutationIds.delete(mutationId), MUTATION_TTL_MS);
+  }
+  function rememberEventId(eventId: string): void {
+    processedEventIds.set(eventId, Date.now());
+    if (processedEventIds.size > PROCESSED_EVENTS_LIMIT) {
+      // Buang 10% entri tertua.
+      const cutoff = PROCESSED_EVENTS_LIMIT - Math.floor(PROCESSED_EVENTS_LIMIT / 10);
+      const entries = [...processedEventIds.entries()].sort(
+        (a, b) => a[1] - b[1],
+      );
+      for (let i = 0; i < entries.length - cutoff; i += 1) {
+        processedEventIds.delete(entries[i]![0]);
+      }
+    }
+  }
+  function snapshotMutationIds(): Set<string> {
+    return new Set(knownMutationIds.keys());
+  }
+  function snapshotEventIds(): Set<string> {
+    return new Set(processedEventIds.keys());
+  }
 
   function setSnapshot(snapshot: KanbanSnapshot) {
     inner.update((s) => ({ ...s, snapshot, error: null }));
@@ -89,10 +127,13 @@ function createStore() {
     merge?: (current: KanbanSnapshot, result: T) => KanbanSnapshot;
     fallbackErrorMessage: string;
     refetchPermissions?: { workspaceId: string; boardId: string } | null;
+    /** Mutation_id lokal untuk event echo ignore (opsional). */
+    mutationId?: string;
   }): Promise<T | null> {
     const state = get(inner);
     const snapshotBefore = state.snapshot ? cloneSnapshot(state.snapshot) : null;
     if (!snapshotBefore) return null;
+    if (params.mutationId) rememberMutationId(params.mutationId);
     inner.update((s) => ({
       ...s,
       snapshot: params.apply(cloneSnapshot(snapshotBefore)),
@@ -105,10 +146,12 @@ function createStore() {
           snapshot: s.snapshot ? params.merge!(s.snapshot, result) : s.snapshot,
         }));
       }
+      if (params.mutationId) acknowledgeMutation(params.mutationId);
       return result;
     } catch (err) {
       // Rollback.
       inner.update((s) => ({ ...s, snapshot: snapshotBefore }));
+      if (params.mutationId) acknowledgeMutation(params.mutationId);
       if (err instanceof ApiClientError) {
         if (err.status === 409) {
           toastStore.warning(
@@ -808,6 +851,47 @@ function createStore() {
     toastStore.success('Daftar berhasil dipulihkan.');
   }
 
+  /**
+   * Terapkan envelope event realtime ke state lokal. Dipanggil oleh
+   * realtime-store setelah event valid masuk. Return status untuk keperluan
+   * diagnostic/UX (misal memicu refetch saat `needs_refetch`).
+   */
+  function applyRemoteEvent(envelope: RealtimeEventEnvelope): RealtimeApplyResult {
+    const state = get(inner);
+    if (!state.snapshot) return REALTIME_APPLY_STATUS.UNKNOWN_ENTITY;
+    const result = applyRemoteEnvelope(envelope, state.snapshot, {
+      processedEventIds: snapshotEventIds(),
+      knownMutationIds: snapshotMutationIds(),
+    });
+    if (result.status === REALTIME_APPLY_STATUS.APPLIED && result.snapshot) {
+      rememberEventId(envelope.event_id);
+      inner.update((s) => ({ ...s, snapshot: result.snapshot ?? s.snapshot }));
+    } else if (
+      result.status === REALTIME_APPLY_STATUS.DUPLICATE ||
+      result.status === REALTIME_APPLY_STATUS.OWN_MUTATION ||
+      result.status === REALTIME_APPLY_STATUS.STALE
+    ) {
+      // Tetap catat event_id agar tidak diproses ulang.
+      rememberEventId(envelope.event_id);
+    } else if (result.status === REALTIME_APPLY_STATUS.NEEDS_REFETCH) {
+      rememberEventId(envelope.event_id);
+      void refetchBecauseOfRealtimeConflict(result.reason ?? 'event realtime tidak lengkap');
+    }
+    return result.status;
+  }
+
+  async function refetchBecauseOfRealtimeConflict(reason: string): Promise<void> {
+    const state = get(inner);
+    if (!state.boardId) return;
+    toastStore.info('Memuat ulang data terbaru...');
+    console.debug('[kanban] refetch karena realtime:', reason);
+    await load(state.boardId);
+  }
+
+  function registerLocalMutation(mutationId: string): void {
+    rememberMutationId(mutationId);
+  }
+
   return {
     subscribe: inner.subscribe,
     setSnapshot,
@@ -826,8 +910,14 @@ function createStore() {
     archiveCard,
     restoreCard,
     deleteCard,
+    applyRemoteEvent,
+    registerLocalMutation,
+    acknowledgeMutation,
+    refetchBecauseOfRealtimeConflict,
     reset(): void {
       inner.set(initialState);
+      knownMutationIds.clear();
+      processedEventIds.clear();
     },
   };
 }

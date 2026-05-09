@@ -20,3 +20,9 @@ export {
   type PermissionSnapshot,
 } from './permission-store.js';
 export { kanbanStore, kanbanSnapshotStore } from './kanban-store.js';
+export {
+  realtimeStore,
+  realtimeConnectionStatusStore,
+  realtimeStatusLabels,
+  type RealtimeStoreState,
+} from './realtime-store.js';

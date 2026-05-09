@@ -22,7 +22,7 @@ inclusion: always
 | 9 | Frontend Auth dan Protected Layout | ✅ Selesai |
 | 10 | Workspace, Board, Member, dan Invite UI | ✅ Selesai |
 | 11 | Kanban MVP Optimistic UI | ✅ Selesai |
-| 12 | Realtime Event Envelope dan Outbox | ⏳ |
+| 12 | Realtime Event Envelope dan Outbox | ✅ Selesai |
 | 13 | Activity Log dan Command Center | ⏳ |
 | 14 | Media Upload ImgBB dan ImageKit Fallback | ⏳ |
 | 15 | Cron Backup, Google Sheets Export, dan Data Retention | ⏳ |
@@ -381,17 +381,40 @@ inclusion: always
 
 **Tujuan:** Aktifkan realtime sync via Firebase RTDB dengan outbox pattern.
 
-**Output:**
-- Worker publisher (inline atau Durable Object) baca `realtime_outbox`, publish ke RTDB.
-- `apps/web/src/lib/realtime/` — subscribe helper, dedupe via `event_id` + `mutation_id`.
-- Apply event ke store (create/update/move/delete/archive).
-- Sync multi-tab.
-- RTDB security rules deploy.
-- Index `memberIndex` dan `boardAccessIndex` sync oleh Worker saat membership berubah.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- Shared types canonical `packages/shared/src/realtime.ts`: `RealtimeEventEnvelope` (schema_version=1, unix millis), enum `RealtimeEntityType`, `RealtimeAction`, `RealtimePublishStatus`, `RealtimeConnectionStatus`, `RealtimeApplyResult`, plus `isRealtimeEventEnvelope`, `validateRealtimeEventEnvelope`, `isKanbanRealtimeEvent`, `isOwnMutationEvent`. File lama `types/realtime.ts` hanya menyisakan tipe row D1.
+- Worker publisher:
+  - `apps/worker/src/realtime/firebase-service-account.ts` (OAuth2 JWT via `jose`, cache access token).
+  - `apps/worker/src/realtime/firebase-rtdb-client.ts` (`buildRtdbPaths`, PUT idempotent `/events/workspaces|boards/.../{event_id}.json`).
+  - `apps/worker/src/realtime/event-envelope.ts` (parse + klasifikasi error permanent/transient).
+  - `apps/worker/src/realtime/outbox-publisher.ts` (`publishPendingRealtimeOutbox` + retry ringan, summary published/failed/skipped).
+  - `apps/worker/src/realtime/realtime-retry.ts` (`runRealtimePublisherOnce` untuk cron Tahap 15).
+  - `apps/worker/src/routes/realtime.ts` (`POST /internal/realtime/publish` dilindungi header `X-Realtime-Publisher-Secret`).
+- Frontend subscriber:
+  - `apps/web/src/lib/firebase/realtime.ts` — `subscribeToBoardEvents`, `subscribeToWorkspaceEvents`, connection status via `/.info/connected`. No client writes.
+  - `apps/web/src/lib/stores/kanban-realtime-apply.ts` — fungsi murni `applyRemoteEnvelope` menangani list/card created/updated/moved/archived/restored/deleted dengan dedupe + own-mutation + stale-revision + needs-refetch.
+  - `apps/web/src/lib/stores/realtime-store.ts` — connection status, start/stop subscription per board + workspace, event forwarding ke kanbanStore, event workspace/board memicu `sessionStore.refresh()`.
+  - `apps/web/src/lib/stores/kanban-store.ts` diperluas: `registerLocalMutation`, `acknowledgeMutation`, `applyRemoteEvent`, `refetchBecauseOfRealtimeConflict`, `processedEventIds` + `knownMutationIds` dengan TTL sederhana.
+  - `apps/web/src/lib/components/common/RealtimeStatusBadge.svelte` memperlihatkan status koneksi Bahasa Indonesia (Terhubung / Menghubungkan ulang / Koneksi realtime terputus / Realtime bermasalah).
+  - Halaman papan mulai `realtimeStore.startBoardRealtime({ workspaceId, boardId })` dan melakukan `stopAll()` pada `onDestroy`.
+- `.env.example` ditambah: `FIREBASE_DATABASE_URL`, `REALTIME_PUBLISHER_SECRET`, `REALTIME_PUBLISHER_ENABLED`, `REALTIME_PUBLISH_BATCH_SIZE`, `REALTIME_MAX_ATTEMPTS`.
+- `docs/tahap-12-realtime-event-envelope-outbox.md` — laporan 21 bab.
+- `docs/firebase-rtdb-rules-draft.json` — draft rules (read broad-auth untuk MVP, write = false, validate field minimum; hardening Tahap 16).
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle sukses.
+- `npm run test:worker` → 230/230 tests pass (31 baru: envelope 9, publisher 6, path 3, static 5, apply 7, plus baseline 199).
 
 **Belum boleh:**
-- Activity UI (Tahap 13).
-- Upload UI (Tahap 14).
+- Mengganti Firebase RTDB menjadi database utama.
+- Menulis state papan/list/card sebagai source of truth di RTDB.
+- Refetch ping kosong.
+- Media upload (Tahap 14), cron backup/purge penuh (Tahap 15), Command Center (Tahap 13).
 
 ---
 

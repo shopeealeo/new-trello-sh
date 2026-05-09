@@ -20,6 +20,7 @@ import { healthRoutes } from './routes/health.js';
 import { kanbanRoutes } from './routes/kanban.js';
 import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
 import { permissionRoutes } from './routes/permissions.js';
+import { realtimeRoutes } from './routes/realtime.js';
 import { workspaceRoutes } from './routes/workspaces.js';
 import {
   invitationAcceptRoutes,
@@ -69,6 +70,7 @@ app.route('/lists', listScopedCardRoutes);
 app.route('/cards', cardRoutes);
 app.route('/invitations', invitationAcceptRoutes);
 app.route('/invitations', boardInvitationAcceptRoutes);
+app.route('/internal/realtime', realtimeRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);

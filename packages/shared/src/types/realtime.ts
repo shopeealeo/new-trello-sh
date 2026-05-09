@@ -1,4 +1,8 @@
 // packages/shared/src/types/realtime.ts
+//
+// Tipe row realtime_outbox di D1. Envelope (payload yang ditulis ke Firebase
+// RTDB) didefinisikan ulang di `../realtime.ts` sebagai sumber kebenaran
+// Tahap 12 — file ini sekarang hanya mengekspor tipe row database.
 
 import type { BackupRowStatus, RealtimeOutboxStatus } from '../enums.js';
 
@@ -22,44 +26,4 @@ export interface RealtimeOutboxRow {
   retention_month: string;
   backup_status: BackupRowStatus;
   purged_at: number | null;
-}
-
-/** Envelope published to Firebase Realtime Database. Mirrors the contract
- *  documented in .kiro/steering/realtime-envelope.md. `schema_version` lets
- *  older clients gracefully fall back to refetch when the shape evolves. */
-export interface RealtimeEventEnvelope<TPayload = unknown> {
-  event_id: string;
-  mutation_id: string | null;
-  workspace_id: string;
-  board_id: string | null;
-  entity_type:
-    | 'workspace'
-    | 'board'
-    | 'list'
-    | 'card'
-    | 'comment'
-    | 'attachment'
-    | 'member'
-    | 'permission'
-    | 'invitation'
-    | 'system';
-  entity_id: string;
-  action:
-    | 'created'
-    | 'updated'
-    | 'moved'
-    | 'archived'
-    | 'restored'
-    | 'deleted'
-    | 'commented'
-    | 'permission_changed';
-  payload: TPayload;
-  before: Record<string, unknown>;
-  after: Record<string, unknown>;
-  actor_id: string | null;
-  actor_name: string | null;
-  server_revision: number | null;
-  server_created_at: string; // ISO 8601
-  deep_link_uri: string | null;
-  schema_version: 1;
 }

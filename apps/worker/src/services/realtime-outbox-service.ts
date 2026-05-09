@@ -4,27 +4,17 @@
 // later pick up 'pending' rows and forward them to Firebase RTDB.
 
 import type { D1Database, D1PreparedStatement } from '@cloudflare/workers-types';
+import type {
+  RealtimeAction,
+  RealtimeEntityType,
+  RealtimeEventEnvelope,
+} from '@new-trello/shared';
 import { createId } from '../utils/ids.js';
 import { nowMillis, retentionMonthFor } from '../utils/time.js';
 
-export interface OutboxEventEnvelope<TPayload = Record<string, unknown>> {
-  event_id: string;
-  mutation_id: string | null;
-  workspace_id: string | null;
-  board_id: string | null;
-  entity_type: string;
-  entity_id: string;
-  action: string;
-  payload: TPayload;
-  before: Record<string, unknown>;
-  after: Record<string, unknown>;
-  actor_id: string | null;
-  actor_name: string | null;
-  server_revision: number | null;
-  server_created_at: string; // ISO 8601
-  deep_link_uri: string | null;
-  schema_version: 1;
-}
+export type OutboxEventEnvelope<
+  TPayload extends Record<string, unknown> = Record<string, unknown>,
+> = RealtimeEventEnvelope<TPayload>;
 
 export interface RealtimeOutboxInput<TPayload = Record<string, unknown>> {
   workspace_id: string | null;
@@ -47,22 +37,26 @@ export function buildEventEnvelope<T extends Record<string, unknown>>(
   createdAtMillis: number,
 ): OutboxEventEnvelope<T> {
   return {
+    schema_version: 1,
     event_id: createId(),
     mutation_id: input.mutation_id ?? null,
-    workspace_id: input.workspace_id,
+    // Publisher akan menolak outbox row yang workspace_id-nya null (system-only),
+    // namun builder tetap menulis nilai mentah ke DB untuk keperluan audit.
+    // Envelope di JSON dinormalkan menjadi string; kalau null, publisher akan
+    // menandai skipped saat validasi.
+    workspace_id: (input.workspace_id ?? '') as string,
     board_id: input.board_id,
-    entity_type: input.entity_type,
+    entity_type: input.entity_type as RealtimeEntityType,
     entity_id: input.entity_id,
-    action: input.action,
+    action: input.action as RealtimeAction,
     payload: input.payload,
     before: input.before ?? {},
     after: input.after ?? {},
     actor_id: input.actor_id,
     actor_name: input.actor_name,
     server_revision: input.server_revision,
-    server_created_at: new Date(createdAtMillis).toISOString(),
+    server_created_at: createdAtMillis,
     deep_link_uri: input.deep_link_uri ?? null,
-    schema_version: 1,
   };
 }
 

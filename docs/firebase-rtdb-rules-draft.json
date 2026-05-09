@@ -1,0 +1,31 @@
+{
+  "_comment": "Draft Firebase Realtime Database rules untuk Tahap 12. HANYA signaling. Production Tahap 16 harus mengetatkan rules ini — lihat docs/tahap-12-realtime-event-envelope-outbox.md bab 18.",
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "events": {
+      "workspaces": {
+        "$workspace_id": {
+          "_comment": "Broad authenticated read untuk MVP. Production: ganti dengan membership index yang dikelola Worker (lihat steering/realtime-envelope.md).",
+          ".read": "auth != null",
+          ".write": false,
+
+          "$event_id": {
+            ".validate": "newData.hasChildren(['schema_version','event_id','workspace_id','entity_type','action','server_created_at'])"
+          }
+        }
+      },
+      "boards": {
+        "$board_id": {
+          ".read": "auth != null",
+          ".write": false,
+
+          "$event_id": {
+            ".validate": "newData.hasChildren(['schema_version','event_id','workspace_id','entity_type','action','server_created_at'])"
+          }
+        }
+      }
+    }
+  }
+}

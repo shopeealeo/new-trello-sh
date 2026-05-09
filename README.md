@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 11 selesai, siap Tahap 12**
-> Kanban MVP aktif: List + Card CRUD, snapshot papan, drag-and-drop optimistic lewat svelte-dnd-action, rollback on error, refetch on 409 conflict, toast Bahasa Indonesia. Backend menulis activity_logs dan realtime_outbox di D1 batch, idempotency via mutation_id. 199 unit tests Worker pass, typecheck + Vite build 0 error. Tahap 12 akan membangun publisher RTDB + subscriber realtime.
+> Status project: **Tahap 12 selesai, siap Tahap 13**
+> Realtime signaling aktif: Worker publisher membaca realtime_outbox lalu PUT envelope ke Firebase RTDB via service account OAuth2; subscriber SvelteKit menerapkan event ke kanbanStore dengan dedupe event_id, ignore own mutation_id, dan conflict refetch saat revision basi. Badge status koneksi Bahasa Indonesia di header papan. 230 unit tests Worker pass, Vite build sukses, typecheck 0 error. Tahap 13 akan membangun Activity Log UI + Command Center.
 
 ---
 
@@ -142,6 +142,8 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec frontend auth + protected layout (Tahap 9): `docs/tahap-9-frontend-auth-protected-layout.md`
 - Spec workspace/board/member/invite UI (Tahap 10): `docs/tahap-10-workspace-board-member-invite-ui.md`
 - Spec Kanban MVP + List/Card API (Tahap 11): `docs/tahap-11-kanban-mvp-optimistic-ui.md`
+- Spec realtime event envelope + outbox publisher (Tahap 12): `docs/tahap-12-realtime-event-envelope-outbox.md`
+- Draft Firebase RTDB rules (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -162,7 +164,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 9 — Frontend Auth & Protected Layout
 - [x] Tahap 10 — Workspace, Board, Member, Invite UI
 - [x] Tahap 11 — Kanban MVP Optimistic UI
-- [ ] Tahap 12 — Realtime Event Envelope & Outbox
+- [x] Tahap 12 — Realtime Event Envelope & Outbox
 - [ ] Tahap 13 — Activity Log & Command Center
 - [ ] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
 - [ ] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention

@@ -18,6 +18,8 @@ export interface Env {
   // Present at runtime, absent in local dev unless .dev.vars is populated.
   FIREBASE_PRIVATE_KEY?: string;
   FIREBASE_CLIENT_EMAIL?: string;
+  FIREBASE_DATABASE_URL?: string;
+  REALTIME_PUBLISHER_SECRET?: string;
   IMGBB_API_KEY?: string;
   IMAGEKIT_PUBLIC_KEY?: string;
   IMAGEKIT_PRIVATE_KEY?: string;
@@ -44,6 +46,9 @@ export interface Env {
   MEDIA_UPLOAD_MAX_RETRY_DAYS?: string;
   R2_DELETE_AFTER_IMGBB_SUCCESS_DELAY_HOURS?: string;
   MASTER_ACCOUNT_EMAILS?: string;
+  REALTIME_PUBLISHER_ENABLED?: string;
+  REALTIME_PUBLISH_BATCH_SIZE?: string;
+  REALTIME_MAX_ATTEMPTS?: string;
 }
 
 export function isProduction(env: Env): boolean {
