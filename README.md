@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 9 selesai, siap Tahap 10**
-> Frontend SvelteKit + Tailwind + Firebase Auth + protected layout aktif. Login Google, bootstrap sesi via `POST /auth/session`, sidebar workspace/papan, halaman placeholder papan individu. 168 unit tests Worker tetap pass, Vite build sukses, `npm run typecheck:web` dan `npm run typecheck:worker` 0 error. Tahap 10 akan mengisi modal undangan + CRUD workspace/board/member UI.
+> Status project: **Tahap 10 selesai, siap Tahap 11**
+> UI manajemen lengkap: buat/ubah/arsipkan/pulihkan/hapus ruang kerja dan papan, kelola anggota, undangan, serta override izin per user per papan. Toast + confirm dialog Bahasa Indonesia, editor izin tujuh kelompok (Papan, Daftar, Kartu, Komentar, Lampiran, Media, Obrolan). 168 unit tests Worker tetap pass, Vite build sukses, typecheck 0 error di web + worker. Tahap 11 akan membangun Kanban MVP (list + card + drag-and-drop optimistic).
 
 ---
 
@@ -140,6 +140,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec workspace + invitation API (Tahap 7): `docs/tahap-7-workspace-invitation-api.md`
 - Spec board + board-scoped invitation API (Tahap 8): `docs/tahap-8-board-scoped-invitation-api.md`
 - Spec frontend auth + protected layout (Tahap 9): `docs/tahap-9-frontend-auth-protected-layout.md`
+- Spec workspace/board/member/invite UI (Tahap 10): `docs/tahap-10-workspace-board-member-invite-ui.md`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -158,7 +159,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 7 — Workspace & Invitation API
 - [x] Tahap 8 — Board & Board-Scoped Invite API
 - [x] Tahap 9 — Frontend Auth & Protected Layout
-- [ ] Tahap 10 — Workspace, Board, Member, Invite UI
+- [x] Tahap 10 — Workspace, Board, Member, Invite UI
 - [ ] Tahap 11 — Kanban MVP Optimistic UI
 - [ ] Tahap 12 — Realtime Event Envelope & Outbox
 - [ ] Tahap 13 — Activity Log & Command Center

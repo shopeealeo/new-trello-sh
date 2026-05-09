@@ -5,6 +5,7 @@
   import { browser } from '$app/environment';
   import AuthLoading from '$lib/components/auth/AuthLoading.svelte';
   import ErrorState from '$lib/components/common/ErrorState.svelte';
+  import ToastHost from '$lib/components/common/ToastHost.svelte';
   import { authStore } from '$lib/stores/auth-store.js';
   import { sessionStore, type SessionStoreState } from '$lib/stores/session-store.js';
   import { workspaceStore } from '$lib/stores/workspace-store.js';
@@ -31,21 +32,23 @@
       if (!state.ready) return;
 
       if (!state.firebaseUser) {
-        // Belum login Firebase → arahkan ke /login.
         await goto('/login', { replaceState: true });
         sessionStore.clear();
         workspaceStore.reset();
         return;
       }
 
-      // Sudah login Firebase — bootstrap sesi backend bila belum ready.
       const snap = sessionStore.snapshot();
-      if (snap.status === 'idle' || (snap.status === 'error' && snap.error?.code !== 'NOT_INVITED')) {
+      if (
+        snap.status === 'idle' ||
+        (snap.status === 'error' && snap.error?.code !== 'NOT_INVITED')
+      ) {
         const payload = await sessionStore.bootstrap();
         if (payload) {
           workspaceStore.hydrateFromSession({
             workspaces: payload.visible_workspaces,
             boards: payload.visible_boards,
+            canCreateWorkspace: payload.can_create_workspace,
           });
         }
       }
@@ -57,6 +60,7 @@
         workspaceStore.hydrateFromSession({
           workspaces: state.session.visible_workspaces,
           boards: state.session.visible_boards,
+          canCreateWorkspace: state.session.can_create_workspace,
         });
       }
       if (state.status === 'error' && state.error?.code === 'NOT_INVITED') {
@@ -76,10 +80,13 @@
       workspaceStore.hydrateFromSession({
         workspaces: payload.visible_workspaces,
         boards: payload.visible_boards,
+        canCreateWorkspace: payload.can_create_workspace,
       });
     }
   }
 </script>
+
+<ToastHost />
 
 {#if !authReady || !firebaseUser || sessionState.status === 'idle' || sessionState.status === 'loading'}
   <AuthLoading />

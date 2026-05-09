@@ -11,3 +11,11 @@ export {
   selectedWorkspaceStore,
   visibleBoardsForSelectedWorkspaceStore,
 } from './workspace-store.js';
+export { boardStore } from './board-store.js';
+export { toastStore, type ToastItem, type ToastTone } from './toast-store.js';
+export {
+  permissionStore,
+  permissionSnapshotStore,
+  type PermissionContext,
+  type PermissionSnapshot,
+} from './permission-store.js';

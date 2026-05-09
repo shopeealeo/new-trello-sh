@@ -6,48 +6,91 @@
   import Card from '$lib/components/common/Card.svelte';
   import EmptyState from '$lib/components/common/EmptyState.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
+  import Button from '$lib/components/common/Button.svelte';
   import LoadingState from '$lib/components/common/LoadingState.svelte';
   import ErrorState from '$lib/components/common/ErrorState.svelte';
+  import Tabs from '$lib/components/common/Tabs.svelte';
+  import BoardVisibilityBadge from '$lib/components/board/BoardVisibilityBadge.svelte';
+  import CreateBoardModal from '$lib/components/board/CreateBoardModal.svelte';
+  import WorkspaceSettingsPanel from '$lib/components/workspace/WorkspaceSettingsPanel.svelte';
   import { currentSessionStore } from '$lib/stores/session-store.js';
   import { workspaceStore } from '$lib/stores/workspace-store.js';
+  import { boardStore } from '$lib/stores/board-store.js';
+  import {
+    permissionSnapshotStore,
+    permissionStore,
+  } from '$lib/stores/permission-store.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
+  import {
+    ACCESS_SCOPE_LABELS,
+    BOARD_ROLE_LABELS,
+    WORKSPACE_ROLE_LABELS,
+  } from '$lib/permissions/permission-labels.js';
   import { getAppName } from '$lib/config/env.js';
-  import type { SessionPayload, VisibleBoard, VisibleWorkspace } from '$lib/api/auth-api.js';
-  import type { WorkspaceStoreState } from '$lib/stores/workspace-store.js';
+  import type { SessionPayload, VisibleWorkspace } from '$lib/api/auth-api.js';
+  import type { BoardSummary } from '$lib/api/board-api.js';
 
   let session = $state<SessionPayload | null>(null);
-  let workspaceState = $state<WorkspaceStoreState | null>(null);
   let workspaceId = $derived($page.params.workspaceId);
+
+  let boards = $state<BoardSummary[]>([]);
+  let loadingBoards = $state(false);
+  let boardsError = $state<string | null>(null);
+  let activeTab = $state<'boards' | 'settings'>('boards');
+  let createBoardOpen = $state(false);
 
   onMount(() => {
     const unsubSession = currentSessionStore.subscribe((s) => {
       session = s;
     });
-    const unsubWs = workspaceStore.subscribe((s) => {
-      workspaceState = s;
+    const unsubBoards = boardStore.subscribe((s) => {
+      if (workspaceId && s.byWorkspace[workspaceId]) {
+        boards = s.byWorkspace[workspaceId] ?? [];
+      }
     });
     return () => {
       unsubSession();
-      unsubWs();
+      unsubBoards();
     };
   });
 
   $effect(() => {
     if (!workspaceId) return;
     workspaceStore.selectWorkspace(workspaceId);
-    void workspaceStore.ensureBoardsLoaded(workspaceId);
+    void loadBoards();
+    void permissionStore.load({ workspaceId });
   });
+
+  async function loadBoards() {
+    if (!workspaceId) return;
+    loadingBoards = true;
+    boardsError = null;
+    const result = await boardStore.loadBoards(workspaceId);
+    if (result) {
+      boards = result;
+    } else {
+      boardsError = 'Gagal memuat daftar papan.';
+    }
+    loadingBoards = false;
+  }
+
+  const permissionSub = $derived(permissionSnapshotStore({ workspaceId }));
+
+  let workspacePermissions = $state<Record<string, boolean>>({});
+  $effect(() => {
+    const unsub = permissionSub.subscribe((snap) => {
+      workspacePermissions = snap.permissions;
+    });
+    return () => unsub();
+  });
+
+  const canCreateBoard = $derived(
+    workspacePermissions['workspace.create_board'] === true,
+  );
 
   let currentWorkspace = $derived<VisibleWorkspace | null>(
     session?.visible_workspaces.find((w) => w.id === workspaceId) ?? null,
   );
-
-  let boardsFromSession = $derived<VisibleBoard[]>(
-    (session?.visible_boards ?? []).filter((b) => b.workspace_id === workspaceId),
-  );
-
-  let loadingBoards = $derived(workspaceState?.loadingWorkspaceId === workspaceId);
-  let loadError = $derived(workspaceState?.loadError ?? null);
 
   async function handleSelectWorkspace(newId: string) {
     workspaceStore.selectWorkspace(newId);
@@ -58,8 +101,15 @@
     await goto(`/app/workspaces/${workspaceId}/boards/${boardId}`);
   }
 
-  async function handleRetry() {
-    if (workspaceId) await workspaceStore.ensureBoardsLoaded(workspaceId);
+  async function handleBoardCreated(boardId: string) {
+    if (workspaceId) {
+      await loadBoards();
+      await goto(`/app/workspaces/${workspaceId}/boards/${boardId}`);
+    }
+  }
+
+  async function handleWorkspaceDeleted() {
+    await goto('/app', { replaceState: true });
   }
 </script>
 
@@ -95,69 +145,111 @@
       boards={session.visible_boards}
       pageTitle={currentWorkspace.name}
     >
-      <div class="mx-auto flex max-w-4xl flex-col gap-6">
+      <div class="mx-auto flex max-w-5xl flex-col gap-6">
         <Card>
-          <div class="flex flex-wrap items-center gap-3">
-            <h2 class="text-lg font-semibold text-slate-900">{currentWorkspace.name}</h2>
-            <Badge tone="brand">{workspaceStrings.roleLabel[currentWorkspace.role]}</Badge>
-            <Badge tone="neutral">{workspaceStrings.accessScopeLabel[currentWorkspace.access_scope]}</Badge>
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="min-w-0">
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-lg font-semibold text-slate-900">{currentWorkspace.name}</h2>
+                <Badge tone="brand">
+                  {WORKSPACE_ROLE_LABELS[currentWorkspace.role] ?? currentWorkspace.role}
+                </Badge>
+                <Badge tone="neutral">
+                  {ACCESS_SCOPE_LABELS[currentWorkspace.access_scope] ?? currentWorkspace.access_scope}
+                </Badge>
+              </div>
+              <p class="mt-2 text-sm text-slate-600">
+                Pilih papan untuk membuka halaman papan, atau buka tab Pengaturan untuk mengelola anggota, undangan, dan pengaturan ruang kerja.
+              </p>
+            </div>
+            {#if canCreateBoard}
+              <Button variant="primary" onclick={() => (createBoardOpen = true)}>
+                Buat Papan
+              </Button>
+            {/if}
           </div>
-          <p class="mt-2 text-sm text-slate-600">
-            {workspaceStrings.boardList.title}. Papan yang Anda lihat ditentukan oleh peran dan cakupan akses Anda di ruang kerja ini.
-          </p>
         </Card>
 
-        <Card>
-          <div class="flex items-center justify-between">
-            <h3 class="text-sm font-semibold text-slate-800">{workspaceStrings.boardList.title}</h3>
-          </div>
+        <Tabs
+          tabs={[
+            { id: 'boards', label: 'Papan' },
+            { id: 'settings', label: 'Pengaturan' },
+          ]}
+          active={activeTab}
+          onChange={(id) => (activeTab = id as 'boards' | 'settings')}
+          ariaLabel="Navigasi ruang kerja"
+        />
 
-          {#if loadError}
-            <div class="mt-4">
-              <ErrorState message={loadError} onRetry={handleRetry} />
-            </div>
-          {:else if loadingBoards && boardsFromSession.length === 0}
+        {#if activeTab === 'boards'}
+          {#if boardsError}
+            <ErrorState
+              title="Gagal memuat papan"
+              message={boardsError}
+              onRetry={loadBoards}
+            />
+          {:else if loadingBoards && boards.length === 0}
             <LoadingState label="Memuat daftar papan..." />
-          {:else if boardsFromSession.length === 0}
-            <div class="mt-4">
-              <EmptyState
-                title={workspaceStrings.boardList.empty}
-                body="Anda belum memiliki papan di ruang kerja ini atau belum diberi akses ke papan tertentu."
-              />
-            </div>
+          {:else if boards.length === 0}
+            <EmptyState
+              title={workspaceStrings.boardList.empty}
+              body="Anda belum memiliki papan di ruang kerja ini atau belum diberi akses ke papan tertentu."
+            >
+              {#if canCreateBoard}
+                <Button variant="primary" onclick={() => (createBoardOpen = true)}>
+                  Buat Papan
+                </Button>
+              {/if}
+            </EmptyState>
           {:else}
-            <ul class="mt-3 divide-y divide-slate-100">
-              {#each boardsFromSession as board (board.id)}
-                <li>
-                  <button
-                    type="button"
-                    onclick={() => handleOpenBoard(board.id)}
-                    class="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50"
-                  >
-                    <div class="min-w-0">
-                      <p class="truncate text-sm font-medium text-slate-900">{board.name}</p>
-                      <p class="mt-0.5 truncate text-xs text-slate-500">
-                        {#if board.board_role}
-                          {workspaceStrings.roleLabel[board.board_role]}
-                        {:else}
-                          Mengikuti peran ruang kerja
-                        {/if}
-                      </p>
-                    </div>
-                    {#if board.visibility === 'private'}
-                      <Badge tone="warning">{workspaceStrings.boardList.privateBadge}</Badge>
-                    {:else if board.visibility === 'assigned_only'}
-                      <Badge tone="neutral">{workspaceStrings.boardList.assignedBadge}</Badge>
-                    {:else}
-                      <Badge tone="neutral">{workspaceStrings.boardList.workspaceBadge}</Badge>
+            <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {#each boards as board (board.id)}
+                <button
+                  type="button"
+                  onclick={() => handleOpenBoard(board.id)}
+                  class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-soft transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                >
+                  <div class="flex items-start justify-between gap-2">
+                    <h3 class="text-base font-semibold text-slate-900 truncate">
+                      {board.name}
+                    </h3>
+                    <BoardVisibilityBadge visibility={board.visibility} />
+                  </div>
+                  {#if board.description}
+                    <p class="line-clamp-2 text-sm text-slate-600">
+                      {board.description}
+                    </p>
+                  {/if}
+                  <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                    <span>{board.list_count} daftar</span>
+                    <span>{board.card_count} kartu</span>
+                    <span>{board.member_count} anggota</span>
+                    {#if board.board_role}
+                      <Badge tone="neutral">
+                        {BOARD_ROLE_LABELS[board.board_role] ?? board.board_role}
+                      </Badge>
                     {/if}
-                  </button>
-                </li>
+                    {#if board.archived_at}
+                      <Badge tone="warning">Diarsipkan</Badge>
+                    {/if}
+                  </div>
+                </button>
               {/each}
-            </ul>
+            </div>
           {/if}
-        </Card>
+        {:else}
+          <WorkspaceSettingsPanel
+            workspaceId={currentWorkspace.id}
+            onDeleted={handleWorkspaceDeleted}
+          />
+        {/if}
       </div>
     </AppShell>
+
+    <CreateBoardModal
+      open={createBoardOpen}
+      workspaceId={currentWorkspace.id}
+      onClose={() => (createBoardOpen = false)}
+      onCreated={handleBoardCreated}
+    />
   {/if}
 {/if}

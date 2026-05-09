@@ -78,6 +78,13 @@ function createSessionStore() {
       });
       return inflight;
     },
+    /** Paksa refresh sesi dari backend (tanpa re-claim undangan). */
+    async refresh(): Promise<SessionPayload | null> {
+      inflight = run().finally(() => {
+        inflight = null;
+      });
+      return inflight;
+    },
     clear(): void {
       inner.set({ ...initialState, hydrated: true });
     },

@@ -20,11 +20,7 @@ inclusion: always
 | 7 | Workspace dan Invitation API | ✅ Selesai |
 | 8 | Board dan Board-Scoped Invite API | ✅ Selesai |
 | 9 | Frontend Auth dan Protected Layout | ✅ Selesai |
-| 6 | Permission Engine | ⏳ |
-| 7 | Workspace dan Invitation API | ⏳ |
-| 8 | Board dan Board-Scoped Invite API | ⏳ |
-| 9 | Frontend Auth dan Protected Layout | ⏳ |
-| 10 | Workspace, Board, Member, dan Invite UI | ⏳ |
+| 10 | Workspace, Board, Member, dan Invite UI | ✅ Selesai |
 | 11 | Kanban MVP Optimistic UI | ⏳ (target MVP) |
 | 12 | Realtime Event Envelope dan Outbox | ⏳ |
 | 13 | Activity Log dan Command Center | ⏳ |
@@ -305,21 +301,42 @@ inclusion: always
 
 ## Tahap 10 — Workspace, Board, Member, dan Invite UI
 
-**Tujuan:** UI untuk melihat dan mengelola workspace, board, member, dan invitation.
+**Tujuan:** UI untuk melihat dan mengelola workspace, board, member, undangan, dan override izin papan.
 
-**Output:**
-- `/dashboard` — daftar workspace user.
-- `/w/[workspace_id]` — daftar board + tombol "Buat Papan" untuk yang berhak.
-- `/w/[workspace_id]/members` — daftar anggota + tombol undang.
-- `/w/[workspace_id]/invitations` — daftar undangan pending.
-- Modal undangan (workspace-level + board-level).
-- Tombol "Buat Ruang Kerja" hanya muncul untuk master account.
-- Halaman pengaturan peran & izin.
-- Semua string Bahasa Indonesia.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- API client lengkap di `apps/web/src/lib/api/`:
+  - `workspace-api.ts` — CRUD workspace, invitation, member, accept-invitation.
+  - `board-api.ts` — CRUD board, invitation, member, permission override (`getBoardUserPermissions`, `setBoardPermissionOverride`, `removeBoardPermissionOverride`).
+  - `client.ts` dilengkapi `apiPut` + `createMutationId()` (UUID v4) dipakai semua mutation; DELETE mendukung body JSON.
+- Svelte stores baru: `board-store.ts`, `permission-store.ts` (memoize `GET /permissions/effective` per konteks), `toast-store.ts` (`ToastHost`). `workspace-store.ts` diperluas dengan mutation CRUD, member, invitation, dan helper `ensureBoardsLoaded` kompat Tahap 9. `session-store.ts` menambah `refresh()` untuk memperbarui `visible_workspaces`/`visible_boards` setelah create/archive/delete.
+- Permission labels Bahasa Indonesia + kelompok izin: `apps/web/src/lib/permissions/permission-labels.ts` (izin workspace/board/list/card/comment/attachment/media/chat/routing/list-preference, plus `BOARD_PERMISSION_GROUPS` untuk editor).
+- Komponen umum baru: `Modal`, `ConfirmDialog`, `TextInput`, `TextArea`, `Select`, `Toggle`, `Checkbox`, `Tabs`, `DropdownMenu`, `Table`, `FormField`, `ToastHost`, `PermissionHint`.
+- Komponen workspace: `CreateWorkspaceModal`, `EditWorkspaceModal`, `WorkspaceSettingsPanel` (tab Umum/Anggota/Undangan/Bahaya), `WorkspaceMembersPanel`, `WorkspaceInvitationsPanel`, `InviteWorkspaceMemberModal`, `WorkspaceMemberRoleSelect`, `WorkspaceAccessScopeSelect`, `WorkspaceDangerZone`. Tamu Terbatas terkunci ke cakupan akses `assigned_boards_only` di UI.
+- Komponen board: `CreateBoardModal`, `EditBoardModal`, `BoardSettingsPanel` (tab Umum/Anggota/Undangan/Izin/Bahaya), `BoardMembersPanel`, `BoardInvitationsPanel`, `InviteBoardMemberModal`, `BoardMemberRoleSelect`, `BoardVisibilityBadge`, `BoardVisibilitySelect`, `BoardPermissionEditor` + `BoardPermissionGrid` (7 kelompok izin dengan segmented control "Ikuti Peran / Izinkan / Tolak"), `BoardDangerZone`.
+- Routes diperbarui:
+  - `/app` — tombol **Buat Ruang Kerja** aktif untuk Akun Master, empty state diperkaya.
+  - `/app/workspaces/:workspaceId` — tab Papan + Pengaturan, tombol **Buat Papan** hanya untuk user dengan `workspace.create_board`, grid papan dengan `BoardVisibilityBadge`.
+  - `/app/workspaces/:workspaceId/boards/:boardId` — tab Ringkasan + Pengaturan, header ubah papan, placeholder Kanban tetap di tab Ringkasan.
+  - `/accept-invitation` — login-based flow: memanggil `sessionStore.bootstrap()` dan menampilkan jumlah undangan yang diklaim.
+  - `/app/+layout.svelte` memasang `ToastHost` global.
+- `docs/tahap-10-workspace-board-member-invite-ui.md` — laporan 20 bab.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle sukses.
+- `npm run test:worker` → 168/168 tests pass.
+- Secret sweep + user-facing English sweep bersih.
 
 **Belum boleh:**
-- Kanban drag-drop (Tahap 11).
-- Komentar & attachment (Tahap 13/14).
+- Kanban list/card CRUD + drag-and-drop (Tahap 11).
+- Media upload, R2, ImgBB, ImageKit runtime (Tahap 14).
+- Realtime subscribe (Tahap 12).
+- Cron backup/purge (Tahap 15).
+- Chat room + Telegram sender runtime.
 
 ---
 

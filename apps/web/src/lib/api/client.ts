@@ -15,7 +15,7 @@ import {
 } from './errors.js';
 import type { ApiCallOptions, ApiEnvelope } from './types.js';
 
-type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'DELETE';
+type HttpMethod = 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE';
 
 /**
  * Generate mutation_id baru (UUID v4). Dipakai oleh helper frontend sebelum
@@ -187,6 +187,14 @@ export function apiPatch<T>(
   options?: ApiCallOptions,
 ): Promise<T> {
   return coreFetch<T>('PATCH', path, body, options);
+}
+
+export function apiPut<T>(
+  path: string,
+  body: unknown,
+  options?: ApiCallOptions,
+): Promise<T> {
+  return coreFetch<T>('PUT', path, body, options);
 }
 
 export function apiDelete<T>(
