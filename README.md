@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 4.1 selesai, siap Tahap 5**
-> Fondasi repository, seluruh Kiro steering files, tiga product spec Tahap 3, D1 schema awal + data lifecycle + backup/Telegram contract, dan addendum media/chat/routing sudah selesai. Tahap 5 akan scaffold Cloudflare Worker dengan Hono.js, verifikasi Firebase ID token, dan mapping user ke `users`/`master_accounts`/`*_members`/`*_invitations`.
+> Status project: **Tahap 5 selesai, siap Tahap 6**
+> Fondasi repository + steering files + product specs + D1 schema + media/chat/routing addendum + Firebase Auth verification Worker dengan endpoint `/health`, `/auth/session`, `/me` sudah selesai. Tahap 6 akan membangun permission engine penuh di Worker.
 
 ---
 
@@ -82,24 +82,32 @@ Namun **Bahasa Inggris tetap digunakan** untuk:
 > Catatan: perintah berikut belum bisa dijalankan di Tahap 1 karena dependencies dan source code belum dipasang. Ini adalah kontrak skrip yang akan diaktifkan pada tahap-tahap berikutnya.
 
 ```bash
-# Install dependencies (aktif mulai Tahap 2/3)
+# Install dependencies (root + workspaces)
 npm install
 
-# Jalankan frontend (SvelteKit) — aktif mulai Tahap 9
-npm run dev:web
-
-# Jalankan worker lokal (Wrangler) — aktif mulai Tahap 5
+# Jalankan Worker lokal via Wrangler (Tahap 5+)
 npm run dev:worker
 
-# Jalankan keduanya paralel — aktif mulai Tahap 9
-npm run dev
+# Jalankan frontend SvelteKit (aktif Tahap 9+)
+npm run dev:web
 
-# Build
-npm run build
+# Typecheck Worker
+npm run typecheck:worker
 
-# Type check & lint
-npm run typecheck
-npm run lint
+# Apply D1 migration lokal
+npm run migrate:local
+
+# Apply D1 migration remote (production)
+npm run migrate:remote
+
+# Build Worker (dry-run untuk validasi bundle)
+npm run build:worker
+
+# Deploy Worker
+npm run deploy:worker
+
+# Seed master account (print SQL, aman)
+MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 ```
 
 ---
@@ -113,6 +121,7 @@ npm run lint
 - Spec D1 schema + data lifecycle: `docs/tahap-4-d1-database-schema.md`
 - Spec backup GAS + Telegram contract: `docs/tahap-4-backup-gas-telegram-contract.md`
 - Spec media capture + chat + tag routing (addendum 4.1): `docs/tahap-4-1-media-chat-routing-design.md`
+- Spec Firebase Auth + user mapping (Tahap 5): `docs/tahap-5-auth-user-mapping.md`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -126,7 +135,8 @@ npm run lint
 - [x] Tahap 3 — Product Spec: Master Account, Invite, Permission
 - [x] Tahap 4 — D1 Database Schema
 - [x] Tahap 4.1 — Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum)
-- [ ] Tahap 5 — Firebase Auth Verification & User Mapping
+- [x] Tahap 5 — Firebase Auth Verification & User Mapping
+- [ ] Tahap 6 — Permission Engine
 - [ ] Tahap 5 — Firebase Auth Verification & User Mapping
 - [ ] Tahap 6 — Permission Engine
 - [ ] Tahap 7 — Workspace & Invitation API

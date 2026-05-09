@@ -1,0 +1,71 @@
+# ============================================================================
+# wrangler.toml — New Trello Cloudflare Worker
+# ----------------------------------------------------------------------------
+# Secrets (FIREBASE_*, IMGBB_*, IMAGEKIT_*, GOOGLE_*, GAS_*, TELEGRAM_*, etc)
+# are provided via `wrangler secret put <NAME>` per environment. Do NOT place
+# secrets in this file. This file is committed to the repository.
+#
+# Non-sensitive configuration (FIREBASE_PROJECT_ID, APP_ENV, ALLOWED_ORIGINS,
+# retention knobs) may live under [vars] but must use placeholders here. Real
+# values go into wrangler via `vars` set in the Cloudflare dashboard or via
+# separate .dev.vars (gitignored).
+# ============================================================================
+
+name = "new-trello-worker"
+main = "src/index.ts"
+compatibility_date = "2025-01-09"
+compatibility_flags = ["nodejs_compat"]
+
+# ---------------------------------------------------------------------------
+# D1 binding
+# ---------------------------------------------------------------------------
+# Create the database once with:
+#   wrangler d1 create new-trello
+# Paste the returned `database_id` below (or set per-environment). Migrations
+# under migrations/ are applied via:
+#   npm run migrate:local
+#   npm run migrate:remote
+[[d1_databases]]
+binding = "DB"
+database_name = "new-trello"
+database_id = "REPLACE_ME"
+migrations_dir = "../../migrations"
+
+# ---------------------------------------------------------------------------
+# Non-secret vars (development defaults)
+# ---------------------------------------------------------------------------
+# FIREBASE_PROJECT_ID is not a secret; it appears in the Firebase web config
+# shipped to the browser. Keep it here for convenience.
+[vars]
+APP_ENV = "development"
+FIREBASE_PROJECT_ID = "REPLACE_ME"
+ALLOWED_ORIGINS = "http://localhost:5173"
+
+# ---------------------------------------------------------------------------
+# Staging / Production environments (example scaffolding)
+# ---------------------------------------------------------------------------
+[env.staging]
+name = "new-trello-worker-staging"
+
+[env.staging.vars]
+APP_ENV = "staging"
+FIREBASE_PROJECT_ID = "REPLACE_ME"
+ALLOWED_ORIGINS = "https://staging.example.com"
+
+[env.production]
+name = "new-trello-worker-production"
+
+[env.production.vars]
+APP_ENV = "production"
+FIREBASE_PROJECT_ID = "REPLACE_ME"
+ALLOWED_ORIGINS = "https://app.example.com"
+
+# ---------------------------------------------------------------------------
+# Cron triggers (scheduled in Tahap 15; left commented-out for now).
+# ---------------------------------------------------------------------------
+# [triggers]
+# crons = [
+#   "0 18 1 * *",  # monthly_backup
+#   "0 19 * * *",  # daily_backup_retry
+#   "30 19 * * *"  # purge_after_backup
+# ]

@@ -1,4 +1,0 @@
-# Placeholder — folder ini akan berisi Cloudflare Worker backend.
-# Akan di-scaffold pada Tahap 5 (Firebase Auth Verification & User Mapping).
-# Routing akan menggunakan Hono.js (dipertimbangkan di Tahap 5).
-# Binding D1 akan ditambahkan di wrangler.toml pada Tahap 4-5.

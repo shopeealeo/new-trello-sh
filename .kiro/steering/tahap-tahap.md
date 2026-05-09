@@ -15,7 +15,8 @@ inclusion: always
 | 3 | Product Spec: Master Account, Invite, Permission | ✅ Selesai |
 | 4 | D1 Database Schema | ✅ Selesai |
 | 4.1 | Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum) | ✅ Selesai |
-| 5 | Firebase Auth Verification dan User Mapping | ⏳ |
+| 5 | Firebase Auth Verification dan User Mapping | ✅ Selesai |
+| 6 | Permission Engine | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
 | 8 | Board dan Board-Scoped Invite API | ⏳ |
@@ -145,24 +146,37 @@ inclusion: always
 
 ## Tahap 5 — Firebase Auth Verification dan User Mapping
 
-**Tujuan:** Scaffolding Worker dengan Hono.js dan endpoint `/auth/session` yang memverifikasi Firebase ID token dan memetakan user ke tabel `users`.
+**Tujuan:** Scaffold Cloudflare Worker dengan Hono.js dan endpoint untuk auth. Verify Firebase ID token, map user ke tabel `users`, klaim undangan yang cocok, dan kembalikan session payload.
 
-**Output:**
-- `apps/worker/src/index.ts` — Hono app dengan middleware CORS.
-- `apps/worker/src/middleware/auth.ts` — verify Firebase ID token via JWKS + cache.
-- `apps/worker/src/middleware/userContext.ts` — load user dari DB.
-- `apps/worker/src/routes/auth.ts` — endpoint `/auth/session`.
-- Logic mapping: cek `master_accounts`, `workspace_members`, `board_members`, `invitations`. Return 403 dengan pesan Bahasa Indonesia jika tidak berhak.
-- `wrangler.toml` dengan binding D1.
-- `apps/worker/.dev.vars` template.
-- Skrip `npm run dev:worker` aktif.
-- Seed script untuk master accounts: `scripts/seed-master-accounts.ts`.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `apps/worker/package.json`, `tsconfig.json`, `wrangler.toml`.
+- `apps/worker/src/index.ts` — Hono app + CORS + error handler + route mount.
+- `apps/worker/src/env.ts` — typed `Env`, helper `getAllowedOrigins`, `isProduction`.
+- `apps/worker/src/db/d1.ts` — one/all/run/batch helpers dengan typed error.
+- `apps/worker/src/http/cors.ts` — whitelist origin middleware, OPTIONS handler.
+- `apps/worker/src/http/errors.ts` — `ApiError` + factory `Errors.*` (11 error codes Bahasa Indonesia).
+- `apps/worker/src/http/response.ts` — `success()`, `failure()`, `failureFromUnknown()`.
+- `apps/worker/src/auth/firebase-token.ts` — `verifyFirebaseIdToken` via jose + x509 public certs Google, in-memory cert cache.
+- `apps/worker/src/auth/auth-middleware.ts` — `requireFirebaseAuth()`.
+- `apps/worker/src/auth/session-service.ts` — `createOrRefreshSession`, `getCurrentSession`, eligibility check, upsert users.
+- `apps/worker/src/auth/invitation-claim-service.ts` — `claimWorkspaceInvitations`, `claimBoardInvitations`, `expireOldInvitationsForEmail`, `countPendingInvitations`, `claimAllInvitations`.
+- `apps/worker/src/auth/visibility-service.ts` — `getVisibleWorkspaces`, `getVisibleBoards`.
+- `apps/worker/src/services/activity-log-service.ts` — `buildActivityLogInsert` helper.
+- `apps/worker/src/services/realtime-outbox-service.ts` — `buildEventEnvelope`, `buildRealtimeOutboxInsert` (envelope schema_version=1).
+- `apps/worker/src/services/idempotency-service.ts` — skeleton untuk mutation endpoints Tahap 7+.
+- `apps/worker/src/utils/{ids,time,email,crypto,json}.ts`.
+- `apps/worker/src/routes/health.ts`, `auth.ts`.
+- `scripts/seed-master-accounts.mjs` — print-sql default, `--execute --local|--remote`.
+- `docs/tahap-5-auth-user-mapping.md` — 19 bab dokumentasi.
+- Root `package.json` skrip: `dev:worker`, `build:worker`, `deploy:worker`, `typecheck:worker`, `migrate:local`, `migrate:remote`, `seed:master`.
 
 **Belum boleh:**
-- Permission engine penuh.
-- API workspace/board/card.
-- UI login (frontend).
-- Upload.
+- UI SvelteKit.
+- Workspace/board/list/card CRUD.
+- Permission engine penuh (matrix runtime).
+- Media/Telegram/chat/Backup runtime.
 
 ---
 

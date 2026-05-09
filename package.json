@@ -16,16 +16,21 @@
   "scripts": {
     "dev": "echo \"[placeholder] Jalankan dev:web dan dev:worker secara paralel (akan diaktifkan pada Tahap 9+).\" && exit 0",
     "dev:web": "echo \"[placeholder] SvelteKit dev server — aktif pada Tahap 9.\" && exit 0",
-    "dev:worker": "echo \"[placeholder] Wrangler dev server — aktif pada Tahap 5.\" && exit 0",
+    "dev:worker": "npm run dev --workspace=apps/worker",
     "build": "echo \"[placeholder] Build seluruh workspace — aktif pada Tahap 9+.\" && exit 0",
     "build:web": "echo \"[placeholder] Build SvelteKit — aktif pada Tahap 9.\" && exit 0",
-    "build:worker": "echo \"[placeholder] Build Worker — aktif pada Tahap 5.\" && exit 0",
+    "build:worker": "npm run build --workspace=apps/worker",
+    "deploy:worker": "npm run deploy --workspace=apps/worker",
     "lint": "echo \"[placeholder] ESLint + Prettier — dikonfigurasi pada Tahap 2/3.\" && exit 0",
-    "typecheck": "echo \"[placeholder] TypeScript check — dikonfigurasi pada Tahap 2/3.\" && exit 0",
+    "typecheck": "npm run typecheck:worker",
+    "typecheck:worker": "npm run typecheck --workspace=apps/worker",
     "test": "echo \"[placeholder] Test runner — dikonfigurasi pada Tahap 16.\" && exit 0",
-    "migrate": "echo \"[placeholder] Jalankan migrasi D1 — aktif pada Tahap 4.\" && exit 0",
+    "migrate": "echo \"[placeholder] Gunakan migrate:local atau migrate:remote di apps/worker.\" && exit 0",
+    "migrate:local": "npm run migrate:local --workspace=apps/worker",
+    "migrate:remote": "npm run migrate:remote --workspace=apps/worker",
     "migrate:create": "echo \"[placeholder] Buat migrasi D1 baru — aktif pada Tahap 4.\" && exit 0",
-    "seed": "echo \"[placeholder] Seed master accounts — aktif pada Tahap 4/5.\" && exit 0"
+    "seed": "echo \"[placeholder] Seed master accounts — gunakan seed:master.\" && exit 0",
+    "seed:master": "node scripts/seed-master-accounts.mjs"
   },
   "devDependencies": {},
   "dependencies": {}

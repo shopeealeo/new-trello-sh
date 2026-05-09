@@ -1,0 +1,43 @@
+// apps/worker/src/index.ts
+//
+// Cloudflare Worker entrypoint. Routes are mounted under /health, /auth.
+
+import { Hono } from 'hono';
+import type { Env } from './env.js';
+import { corsMiddleware } from './http/cors.js';
+import { ApiError } from './http/errors.js';
+import { failure, failureFromUnknown } from './http/response.js';
+import { authRoutes } from './routes/auth.js';
+import { healthRoutes } from './routes/health.js';
+
+const app = new Hono<{ Bindings: Env }>();
+
+app.use('*', corsMiddleware());
+
+app.onError((err, c) => {
+  if (err instanceof ApiError) {
+    return failure(c, err);
+  }
+  return failureFromUnknown(c, err);
+});
+
+app.notFound((c) => {
+  return c.json(
+    {
+      ok: false as const,
+      error: {
+        code: 'NOT_FOUND',
+        message: 'Endpoint tidak ditemukan.',
+      },
+    },
+    404,
+  );
+});
+
+app.route('/health', healthRoutes);
+app.route('/auth', authRoutes);
+// /me is exposed via the auth router (authRoutes) mounted above;
+// mount it again at root so both '/auth/me' and '/me' work.
+app.route('/', authRoutes);
+
+export default app;
