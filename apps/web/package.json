@@ -1,0 +1,29 @@
+{
+  "name": "@new-trello/web",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SvelteKit frontend untuk New Trello — auth, dashboard, Kanban.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "typecheck": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --fail-on-warnings",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "dependencies": {
+    "firebase": "10.14.1"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "3.3.1",
+    "@sveltejs/kit": "2.8.1",
+    "@sveltejs/vite-plugin-svelte": "4.0.1",
+    "autoprefixer": "10.4.20",
+    "postcss": "8.4.49",
+    "svelte": "5.28.2",
+    "svelte-check": "4.0.8",
+    "tailwindcss": "3.4.14",
+    "typescript": "5.7.2",
+    "vite": "5.4.11"
+  }
+}

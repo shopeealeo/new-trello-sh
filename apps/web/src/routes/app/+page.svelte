@@ -1,0 +1,108 @@
+<script lang="ts">
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import AppShell from '$lib/components/layout/AppShell.svelte';
+  import EmptyState from '$lib/components/common/EmptyState.svelte';
+  import Card from '$lib/components/common/Card.svelte';
+  import Badge from '$lib/components/common/Badge.svelte';
+  import { currentSessionStore } from '$lib/stores/session-store.js';
+  import { workspaceStore, selectedWorkspaceStore } from '$lib/stores/workspace-store.js';
+  import { workspaceStrings } from '$lib/i18n/workspace.js';
+  import { getAppName } from '$lib/config/env.js';
+  import type { SessionPayload } from '$lib/api/auth-api.js';
+
+  let session = $state<SessionPayload | null>(null);
+  let selectedWorkspaceId = $state<string | null>(null);
+
+  onMount(() => {
+    const unsubSession = currentSessionStore.subscribe((s) => {
+      session = s;
+    });
+    const unsubSelected = selectedWorkspaceStore.subscribe((ws) => {
+      selectedWorkspaceId = ws?.id ?? null;
+    });
+    return () => {
+      unsubSession();
+      unsubSelected();
+    };
+  });
+
+  async function handleSelectWorkspace(workspaceId: string) {
+    workspaceStore.selectWorkspace(workspaceId);
+    await goto(`/app/workspaces/${workspaceId}`);
+  }
+</script>
+
+<svelte:head>
+  <title>Dasbor — {getAppName()}</title>
+</svelte:head>
+
+{#if session}
+  <AppShell
+    user={session.user}
+    isMaster={session.is_master_account}
+    workspaces={session.visible_workspaces}
+    selectedWorkspaceId={selectedWorkspaceId}
+    onSelectWorkspace={handleSelectWorkspace}
+    boards={session.visible_boards}
+    pageTitle="Dasbor"
+  >
+    <div class="mx-auto flex max-w-4xl flex-col gap-6">
+      <Card>
+        <h2 class="text-lg font-semibold text-slate-900">
+          {workspaceStrings.dashboard.welcome(session.user.display_name ?? session.user.email)}
+        </h2>
+        <p class="mt-2 text-sm text-slate-600">
+          {#if session.visible_workspaces.length > 0}
+            {workspaceStrings.dashboard.pickWorkspace}
+          {:else if session.is_master_account}
+            {workspaceStrings.dashboard.noWorkspacesBodyMaster}
+          {:else}
+            {workspaceStrings.dashboard.noWorkspacesBodyGuest}
+          {/if}
+        </p>
+        {#if session.pending_invitations.workspace + session.pending_invitations.board > 0}
+          <p class="mt-3 text-xs text-slate-500">
+            Masih ada
+            <Badge tone="brand">
+              {session.pending_invitations.workspace + session.pending_invitations.board} undangan tertunda
+            </Badge>
+            untuk email Anda.
+          </p>
+        {/if}
+      </Card>
+
+      {#if session.visible_workspaces.length === 0}
+        <EmptyState
+          title={workspaceStrings.dashboard.noWorkspacesTitle}
+          body={session.is_master_account
+            ? workspaceStrings.dashboard.noWorkspacesBodyMaster
+            : workspaceStrings.dashboard.noWorkspacesBodyGuest}
+        />
+      {:else}
+        <Card>
+          <h3 class="text-sm font-semibold text-slate-800">Ruang Kerja Anda</h3>
+          <ul class="mt-3 divide-y divide-slate-100">
+            {#each session.visible_workspaces as ws (ws.id)}
+              <li>
+                <button
+                  type="button"
+                  onclick={() => handleSelectWorkspace(ws.id)}
+                  class="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50"
+                >
+                  <div class="min-w-0">
+                    <p class="truncate text-sm font-medium text-slate-900">{ws.name}</p>
+                    <p class="mt-0.5 truncate text-xs text-slate-500">
+                      {workspaceStrings.roleLabel[ws.role]} · {workspaceStrings.accessScopeLabel[ws.access_scope]}
+                    </p>
+                  </div>
+                  <span class="text-xs text-brand-700">{workspaceStrings.dashboard.pickWorkspace ? 'Buka' : ''}</span>
+                </button>
+              </li>
+            {/each}
+          </ul>
+        </Card>
+      {/if}
+    </div>
+  </AppShell>
+{/if}

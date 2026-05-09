@@ -1,0 +1,100 @@
+<script lang="ts">
+  import type { Snippet } from 'svelte';
+  import { onMount } from 'svelte';
+  import { goto } from '$app/navigation';
+  import { browser } from '$app/environment';
+  import AuthLoading from '$lib/components/auth/AuthLoading.svelte';
+  import ErrorState from '$lib/components/common/ErrorState.svelte';
+  import { authStore } from '$lib/stores/auth-store.js';
+  import { sessionStore, type SessionStoreState } from '$lib/stores/session-store.js';
+  import { workspaceStore } from '$lib/stores/workspace-store.js';
+
+  interface Props {
+    children?: Snippet;
+  }
+  let { children }: Props = $props();
+
+  let authReady = $state(false);
+  let firebaseUser = $state<{ email: string | null } | null>(null);
+  let sessionState = $state<SessionStoreState>({
+    status: 'idle',
+    session: null,
+    error: null,
+    hydrated: false,
+  });
+
+  onMount(() => {
+    if (!browser) return;
+    const unsubAuth = authStore.subscribe(async (state) => {
+      authReady = state.ready;
+      firebaseUser = state.firebaseUser;
+      if (!state.ready) return;
+
+      if (!state.firebaseUser) {
+        // Belum login Firebase → arahkan ke /login.
+        await goto('/login', { replaceState: true });
+        sessionStore.clear();
+        workspaceStore.reset();
+        return;
+      }
+
+      // Sudah login Firebase — bootstrap sesi backend bila belum ready.
+      const snap = sessionStore.snapshot();
+      if (snap.status === 'idle' || (snap.status === 'error' && snap.error?.code !== 'NOT_INVITED')) {
+        const payload = await sessionStore.bootstrap();
+        if (payload) {
+          workspaceStore.hydrateFromSession({
+            workspaces: payload.visible_workspaces,
+            boards: payload.visible_boards,
+          });
+        }
+      }
+    });
+
+    const unsubSession = sessionStore.subscribe(async (state) => {
+      sessionState = state;
+      if (state.status === 'ready' && state.session) {
+        workspaceStore.hydrateFromSession({
+          workspaces: state.session.visible_workspaces,
+          boards: state.session.visible_boards,
+        });
+      }
+      if (state.status === 'error' && state.error?.code === 'NOT_INVITED') {
+        await goto('/not-invited', { replaceState: true });
+      }
+    });
+
+    return () => {
+      unsubAuth();
+      unsubSession();
+    };
+  });
+
+  async function handleRetry() {
+    const payload = await sessionStore.bootstrap();
+    if (payload) {
+      workspaceStore.hydrateFromSession({
+        workspaces: payload.visible_workspaces,
+        boards: payload.visible_boards,
+      });
+    }
+  }
+</script>
+
+{#if !authReady || !firebaseUser || sessionState.status === 'idle' || sessionState.status === 'loading'}
+  <AuthLoading />
+{:else if sessionState.status === 'error' && sessionState.error?.code !== 'NOT_INVITED'}
+  <div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+    <div class="w-full max-w-lg">
+      <ErrorState
+        title="Gagal memuat sesi"
+        message={sessionState.error?.message ?? 'Terjadi kesalahan.'}
+        onRetry={handleRetry}
+      />
+    </div>
+  </div>
+{:else if sessionState.status === 'ready' && sessionState.session}
+  {#if children}{@render children()}{/if}
+{:else}
+  <AuthLoading />
+{/if}

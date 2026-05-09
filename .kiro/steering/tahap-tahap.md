@@ -19,7 +19,7 @@ inclusion: always
 | 6 | Permission Engine | ✅ Selesai |
 | 7 | Workspace dan Invitation API | ✅ Selesai |
 | 8 | Board dan Board-Scoped Invite API | ✅ Selesai |
-| 9 | Frontend Auth dan Protected Layout | ⏳ |
+| 9 | Frontend Auth dan Protected Layout | ✅ Selesai |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
 | 8 | Board dan Board-Scoped Invite API | ⏳ |
@@ -272,22 +272,32 @@ inclusion: always
 
 **Tujuan:** Scaffold SvelteKit + Tailwind. Login Google via Firebase, protected layout, halaman "Akun belum diundang".
 
-**Output:**
-- `apps/web/` scaffold: SvelteKit + Tailwind + TypeScript strict.
-- `apps/web/src/lib/auth/firebase.ts` — init Firebase client.
-- `apps/web/src/lib/stores/authStore.ts` — user + token store.
-- `apps/web/src/lib/api/client.ts` — fetch wrapper dengan auto-token.
-- `apps/web/src/lib/i18n/` — string Bahasa Indonesia common + errors + auth.
-- Routes:
-  - `/login` — halaman login.
-  - `/unauthorized` — akun belum diundang.
-  - `/accept-invitation?token=...`
-  - `(app)/` layout protected → redirect ke `/login`.
-- PWA manifest + service worker dasar.
-- Skrip `npm run dev:web` aktif.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `apps/web/` scaffold: SvelteKit 2.8 + Tailwind 3.4 + Svelte 5.28 + TypeScript strict. Adapter sementara `adapter-auto` (final diputuskan Tahap 16).
+- `apps/web/src/lib/config/env.ts` — reader `PUBLIC_*` dengan validasi Bahasa Indonesia bila konfigurasi Firebase hilang.
+- `apps/web/src/lib/firebase/client.ts` — singleton `initializeApp` + `getAuth` (lazy di browser saja) + `browserLocalPersistence`.
+- `apps/web/src/lib/firebase/auth.ts` — `signInWithGoogle` (popup + fallback redirect), `handleRedirectResultIfNeeded`, `getFreshIdToken`, `logoutFirebase`, wrapper `subscribeAuthState`. Error dipetakan Bahasa Indonesia lewat `translateFirebaseAuthCode`.
+- `apps/web/src/lib/api/*.ts` — fetch wrapper `{apiGet, apiPost, apiPatch, apiDelete, createMutationId}`, auto Bearer token, 401 → `goto('/login?reason=session_expired')`, 403 NOT_INVITED → `goto('/not-invited')`, DELETE menerima JSON body. `ApiClientError` membawa `friendlyMessage` Bahasa Indonesia. Module per domain: `auth-api`, `workspace-api`, `board-api`, `permission-api`.
+- Svelte stores: `authStore` (state Firebase), `sessionStore` (bootstrap `POST /auth/session` + `signOut`), `workspaceStore` (selected workspace + cache detail board).
+- `apps/web/src/lib/i18n/*.ts` — string Bahasa Indonesia untuk tombol, error, auth, workspace (label role + access scope mengikuti glosarium).
+- Komponen reusable: `common/{Badge,Button,Card,EmptyState,ErrorState,LoadingState}.svelte`, `auth/{AuthLoading,GoogleLoginButton,NotInvitedCard}.svelte`, `layout/{AppShell,Sidebar,Topbar,UserMenu,WorkspaceSwitcher,BoardList}.svelte`.
+- Routes: `/+page.svelte` redirector root; `/login`; `/not-invited`; `/accept-invitation` (placeholder Bahasa Indonesia); `/app/+layout.svelte` protected + auto-bootstrap sesi; `/app` dasbor; `/app/workspaces/[workspaceId]`; `/app/workspaces/[workspaceId]/boards/[boardId]` (placeholder Kanban).
+- `+layout.ts` utama dan `/app/+layout.ts` mematikan SSR (`ssr=false`, `csr=true`) karena aplikasi sepenuhnya client-side.
+- `apps/web/static/manifest.webmanifest` + `app.html` menautkan manifest dan `theme-color` untuk instalasi PWA dasar.
+- Root `package.json` skrip aktif: `dev:web`, `build:web`, `typecheck`, `typecheck:web`, `check:web`; `dev` menginstruksikan menjalankan `dev:web` dan `dev:worker` di dua terminal.
+- `docs/tahap-9-frontend-auth-protected-layout.md` — laporan 15 bab.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle sukses.
+- `npm run test:worker` → 168/168 tests pass.
 
 **Belum boleh:**
-- Workspace UI (Tahap 10).
+- Workspace UI mutation (Tahap 10).
 - Kanban (Tahap 11).
 - Realtime subscribe (Tahap 12).
 

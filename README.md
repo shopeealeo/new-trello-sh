@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 8 selesai, siap Tahap 9**
-> Backend Worker lengkap dari /auth sampai board + board invitation + board member + board permission override. 168 unit tests pass, wrangler dry-run bundle ~230 KiB (gz ~48 KiB). Tahap 9 akan scaffold SvelteKit frontend dengan Firebase Auth + protected layout.
+> Status project: **Tahap 9 selesai, siap Tahap 10**
+> Frontend SvelteKit + Tailwind + Firebase Auth + protected layout aktif. Login Google, bootstrap sesi via `POST /auth/session`, sidebar workspace/papan, halaman placeholder papan individu. 168 unit tests Worker tetap pass, Vite build sukses, `npm run typecheck:web` dan `npm run typecheck:worker` 0 error. Tahap 10 akan mengisi modal undangan + CRUD workspace/board/member UI.
 
 ---
 
@@ -85,14 +85,25 @@ Namun **Bahasa Inggris tetap digunakan** untuk:
 # Install dependencies (root + workspaces)
 npm install
 
-# Jalankan Worker lokal via Wrangler (Tahap 5+)
+# Jalankan Worker lokal via Wrangler
 npm run dev:worker
 
 # Jalankan frontend SvelteKit (aktif Tahap 9+)
 npm run dev:web
 
-# Typecheck Worker
+# Typecheck Worker + Web
+npm run typecheck
 npm run typecheck:worker
+npm run typecheck:web
+
+# svelte-check (tanpa --fail-on-warnings)
+npm run check:web
+
+# Build Worker (dry-run)
+npm run build:worker
+
+# Build frontend SvelteKit
+npm run build:web
 
 # Apply D1 migration lokal
 npm run migrate:local
@@ -128,6 +139,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec permission engine + middleware (Tahap 6): `docs/tahap-6-permission-engine.md`
 - Spec workspace + invitation API (Tahap 7): `docs/tahap-7-workspace-invitation-api.md`
 - Spec board + board-scoped invitation API (Tahap 8): `docs/tahap-8-board-scoped-invitation-api.md`
+- Spec frontend auth + protected layout (Tahap 9): `docs/tahap-9-frontend-auth-protected-layout.md`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -145,12 +157,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 6 — Permission Engine
 - [x] Tahap 7 — Workspace & Invitation API
 - [x] Tahap 8 — Board & Board-Scoped Invite API
-- [ ] Tahap 9 — Frontend Auth & Protected Layout
-- [ ] Tahap 5 — Firebase Auth Verification & User Mapping
-- [ ] Tahap 6 — Permission Engine
-- [ ] Tahap 7 — Workspace & Invitation API
-- [ ] Tahap 8 — Board & Board-Scoped Invite API
-- [ ] Tahap 9 — Frontend Auth & Protected Layout
+- [x] Tahap 9 — Frontend Auth & Protected Layout
 - [ ] Tahap 10 — Workspace, Board, Member, Invite UI
 - [ ] Tahap 11 — Kanban MVP Optimistic UI
 - [ ] Tahap 12 — Realtime Event Envelope & Outbox

@@ -1,0 +1,19 @@
+{
+  "name": "New Trello",
+  "short_name": "New Trello",
+  "description": "Manajemen proyek real-time bergaya Kanban dalam Bahasa Indonesia.",
+  "lang": "id",
+  "start_url": "/app",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#4f46e5",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
