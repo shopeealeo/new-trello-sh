@@ -17,7 +17,8 @@ inclusion: always
 | 4.1 | Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum) | ✅ Selesai |
 | 5 | Firebase Auth Verification dan User Mapping | ✅ Selesai |
 | 6 | Permission Engine | ✅ Selesai |
-| 7 | Workspace dan Invitation API | ⏳ |
+| 7 | Workspace dan Invitation API | ✅ Selesai |
+| 8 | Board dan Board-Scoped Invite API | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
 | 8 | Board dan Board-Scoped Invite API | ⏳ |
@@ -211,20 +212,30 @@ inclusion: always
 
 ## Tahap 7 — Workspace dan Invitation API
 
-**Tujuan:** Endpoint inti untuk workspace CRUD dan sistem undangan workspace-level. Menggunakan permission engine dan activity log service.
+**Tujuan:** Membangun Workspace API, Workspace Invitation API, dan Workspace Member API dengan `requirePermission()` + Activity_Logs + Realtime_Outbox + idempotency.
 
-**Output:**
-- `apps/worker/src/routes/workspaces.ts` — GET list, POST create (master only), GET detail, PATCH update, DELETE (soft).
-- `apps/worker/src/routes/invitations.ts` — POST invite, POST accept, POST revoke, GET list per workspace.
-- `apps/worker/src/services/activityLog.ts` — helper write log dalam transaction.
-- `apps/worker/src/services/realtime.ts` — **placeholder** untuk outbox insert (publisher belum aktif).
-- Semua endpoint validasi zod + permission check + activity log.
-- Unit test dasar permission scenario.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `apps/worker/src/routes/workspaces.ts` (7 endpoint: list, create, detail, patch, archive, restore, soft delete).
+- `apps/worker/src/routes/workspace-invitations.ts` (list, create, revoke) + `invitationAcceptRoutes` (accept).
+- `apps/worker/src/routes/workspace-members.ts` (list, update role, remove).
+- `apps/worker/src/workspaces/workspace-service.ts` — list/create/get/update/archive/restore/softDelete + master check.
+- `apps/worker/src/workspaces/workspace-invitation-service.ts` — list/create (idempotent resend)/revoke/accept + token hashing.
+- `apps/worker/src/workspaces/workspace-member-service.ts` — list/update/remove + ensureAtLeastOneOwner.
+- `apps/worker/src/workspaces/workspace-slug.ts` — slug utils.
+- `apps/worker/src/workspaces/workspace-idempotency.ts` — hashRequestPayload, beginIdempotentMutation, completeIdempotentMutation.
+- `apps/worker/src/workspaces/__tests__/*` — 50 new tests (slug 5, validators 17, routes static guards 23, idempotency 4, plus 1 acceptance metadata).
+- Validator tambahan di `packages/shared/src/validators/identity.ts`: validateCreateWorkspaceRequest, validateUpdateWorkspaceRequest, validateWorkspaceLifecycleInput, validateCreateWorkspaceInvitationRequest, validateRevokeInvitationRequest, validateAcceptInvitationRequest, validateUpdateWorkspaceMemberRequest, validateRemoveWorkspaceMemberRequest.
+- `docs/tahap-7-workspace-invitation-api.md` — 15 bab dokumentasi.
+- Route mount di `apps/worker/src/index.ts`.
 
 **Belum boleh:**
-- Board API (Tahap 8).
-- Publisher RTDB aktif (Tahap 12).
-- UI.
+- Board/list/card CRUD (Tahap 8+).
+- UI frontend.
+- Media upload runtime.
+- Telegram sender runtime.
+- Internal chat runtime.
 
 ---
 

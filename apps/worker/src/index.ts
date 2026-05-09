@@ -10,6 +10,12 @@ import { failure, failureFromUnknown } from './http/response.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
 import { permissionRoutes } from './routes/permissions.js';
+import { workspaceRoutes } from './routes/workspaces.js';
+import {
+  invitationAcceptRoutes,
+  workspaceInvitationRoutes,
+} from './routes/workspace-invitations.js';
+import { workspaceMemberRoutes } from './routes/workspace-members.js';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -38,6 +44,10 @@ app.notFound((c) => {
 app.route('/health', healthRoutes);
 app.route('/auth', authRoutes);
 app.route('/permissions', permissionRoutes);
+app.route('/workspaces', workspaceRoutes);
+app.route('/workspaces', workspaceInvitationRoutes);
+app.route('/workspaces', workspaceMemberRoutes);
+app.route('/invitations', invitationAcceptRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);
