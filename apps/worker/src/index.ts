@@ -15,7 +15,10 @@ import {
 import { boardMemberRoutes } from './routes/board-members.js';
 import { boardPermissionRoutes } from './routes/board-permissions.js';
 import { boardRoutes, workspaceScopedBoardRoutes } from './routes/boards.js';
+import { cardRoutes, listScopedCardRoutes } from './routes/cards.js';
 import { healthRoutes } from './routes/health.js';
+import { kanbanRoutes } from './routes/kanban.js';
+import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
 import { permissionRoutes } from './routes/permissions.js';
 import { workspaceRoutes } from './routes/workspaces.js';
 import {
@@ -59,6 +62,11 @@ app.route('/boards', boardRoutes);
 app.route('/boards', boardInvitationRoutes);
 app.route('/boards', boardMemberRoutes);
 app.route('/boards', boardPermissionRoutes);
+app.route('/boards', boardScopedListRoutes);
+app.route('/boards', kanbanRoutes);
+app.route('/lists', listRoutes);
+app.route('/lists', listScopedCardRoutes);
+app.route('/cards', cardRoutes);
 app.route('/invitations', invitationAcceptRoutes);
 app.route('/invitations', boardInvitationAcceptRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;

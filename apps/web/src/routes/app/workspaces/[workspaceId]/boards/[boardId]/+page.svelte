@@ -15,10 +15,12 @@
   import { currentSessionStore } from '$lib/stores/session-store.js';
   import { workspaceStore } from '$lib/stores/workspace-store.js';
   import { boardStore } from '$lib/stores/board-store.js';
+  import { kanbanStore } from '$lib/stores/kanban-store.js';
   import {
     permissionSnapshotStore,
     permissionStore,
   } from '$lib/stores/permission-store.js';
+  import KanbanBoard from '$lib/components/kanban/KanbanBoard.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
@@ -85,12 +87,28 @@
   const canUpdate = $derived(permissions['board.update'] === true);
   const canView = $derived(permissions['board.view'] === true);
 
+  // Kanban-specific permissions
+  const canCreateList = $derived(permissions['list.create'] === true);
+  const canUpdateList = $derived(permissions['list.update'] === true);
+  const canMoveList = $derived(permissions['list.move'] === true);
+  const canArchiveList = $derived(permissions['list.archive'] === true);
+  const canDeleteList = $derived(permissions['list.delete'] === true);
+  const canTogglePreference = $derived(
+    permissions['list.preference.update_own'] === true,
+  );
+  const canCreateCard = $derived(permissions['card.create'] === true);
+  const canUpdateCard = $derived(permissions['card.update'] === true);
+  const canMoveCard = $derived(permissions['card.move'] === true);
+  const canArchiveCard = $derived(permissions['card.archive'] === true);
+  const canDeleteCard = $derived(permissions['card.delete'] === true);
+
   async function handleSelectWorkspace(newId: string) {
     workspaceStore.selectWorkspace(newId);
     await goto(`/app/workspaces/${newId}`);
   }
 
   async function handleBoardDeleted() {
+    kanbanStore.reset();
     if (workspaceId) {
       await goto(`/app/workspaces/${workspaceId}`, { replaceState: true });
     }
@@ -162,15 +180,20 @@
         />
 
         {#if activeTab === 'overview'}
-          <Card>
-            <h3 class="text-sm font-semibold text-slate-800">{workspaceStrings.boardPlaceholder.title}</h3>
-            <p class="mt-2 text-sm text-slate-600">
-              {workspaceStrings.boardPlaceholder.body}
-            </p>
-            <p class="mt-3 text-xs text-slate-500">
-              Kanban akan tersedia pada tahap berikutnya.
-            </p>
-          </Card>
+          <KanbanBoard
+            boardId={boardDetail.id}
+            canCreateList={canCreateList}
+            canUpdateList={canUpdateList}
+            canArchiveList={canArchiveList}
+            canDeleteList={canDeleteList}
+            canMoveList={canMoveList}
+            canTogglePreference={canTogglePreference}
+            canCreateCard={canCreateCard}
+            canUpdateCard={canUpdateCard}
+            canArchiveCard={canArchiveCard}
+            canDeleteCard={canDeleteCard}
+            canMoveCard={canMoveCard}
+          />
         {:else}
           <BoardSettingsPanel
             boardId={boardDetail.id}

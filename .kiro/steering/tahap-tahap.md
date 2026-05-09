@@ -21,7 +21,7 @@ inclusion: always
 | 8 | Board dan Board-Scoped Invite API | ✅ Selesai |
 | 9 | Frontend Auth dan Protected Layout | ✅ Selesai |
 | 10 | Workspace, Board, Member, dan Invite UI | ✅ Selesai |
-| 11 | Kanban MVP Optimistic UI | ⏳ (target MVP) |
+| 11 | Kanban MVP Optimistic UI | ✅ Selesai |
 | 12 | Realtime Event Envelope dan Outbox | ⏳ |
 | 13 | Activity Log dan Command Center | ⏳ |
 | 14 | Media Upload ImgBB dan ImageKit Fallback | ⏳ |
@@ -342,21 +342,38 @@ inclusion: always
 
 ## Tahap 11 — Kanban MVP Optimistic UI ⭐ MVP
 
-**Tujuan:** Halaman board dengan list, card, drag-and-drop optimistic. MVP aplikasi.
+**Tujuan:** Halaman papan dengan list, card, drag-and-drop optimistic. MVP aplikasi.
 
-**Output:**
-- `/w/[workspace_id]/b/[board_id]` — kanban board.
-- Komponen: `BoardColumn`, `CardItem`, `AddListButton`, `AddCardButton`.
-- `apps/worker/src/routes/lists.ts` + `cards.ts` — CRUD + move.
-- Fractional index helper di `packages/shared`.
-- Store `boardStore` dengan optimistic move, rollback on error, conflict handling.
-- Inline edit title & deskripsi (debounced autosave).
-- Archive/restore UI + menu "Arsip".
-- `svelte-dnd-action` untuk drag-and-drop.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- Utility posisi fractional `packages/shared/src/position.ts` (getInitialPosition, getPositionAfter/Before/Between, sortByPosition, rebalancePositions, computePositionForIndex) — tidak memakai library eksternal. Barrel export diperbarui.
+- Validators Tahap 11 di `packages/shared/src/validators/kanban.ts`: validateCreateListInput, validateUpdateListInput, validateMoveListInput, validateListLifecycleInput, validateListPreferenceInput, validateCreateCardInput, validateUpdateCardInput, validateMoveCardInput, validateCardLifecycleInput.
+- Role matrix ditambah `list.preference.update_own` untuk semua board role aktif.
+- Backend Worker: `apps/worker/src/kanban/{list-service,card-service,kanban-service,position-service,kanban-idempotency}.ts` plus routes `routes/lists.ts`, `routes/cards.ts`, `routes/kanban.ts`. Setiap mutation menulis activity_logs + realtime_outbox dalam `db.batch([...])` dan melalui idempotency helper Tahap 7.
+- Endpoint baru: `GET /boards/:id/kanban` (snapshot), `GET/POST /boards/:id/lists`, `PATCH /lists/:id`, `PATCH /lists/:id/position`, `POST /lists/:id/archive|restore`, `DELETE /lists/:id`, `PATCH /lists/:id/preferences`, `GET/POST /lists/:id/cards`, `GET/PATCH /cards/:id`, `PATCH /cards/:id/move`, `POST /cards/:id/archive|restore`, `DELETE /cards/:id`.
+- Backend tests: 31 tes baru (position 10, validators 13, static guards 8) → total 199/199 pass.
+- Frontend API client di `apps/web/src/lib/api/board-api.ts`: getKanban, createList, updateList, moveList, archive/restore/deleteList, updateListPreference, listCardsByList, createCard, getCard, updateCard, moveCard, archive/restore/deleteCard.
+- Kanban store `apps/web/src/lib/stores/kanban-store.ts` dengan pola withOptimistic (snapshot + rollback + refetch on 409 + reload permission on 403).
+- Dependency baru: `svelte-dnd-action@0.9.52` (satu-satunya tambahan Tahap 11).
+- Komponen Kanban di `apps/web/src/lib/components/kanban/`: KanbanBoard, KanbanList, KanbanCard, AddListComposer, AddCardComposer, ListActionsMenu, CardActionsMenu, EditCardModal, KanbanSkeleton, KanbanEmptyState, KanbanConflictNotice. Drag-and-drop list + card via svelte-dnd-action, tanpa spinner saat movement.
+- Halaman papan `/app/workspaces/[workspaceId]/boards/[boardId]/+page.svelte` memakai KanbanBoard menggantikan placeholder Tahap 10; tab Pengaturan tetap seperti Tahap 10.
+- `docs/tahap-11-kanban-mvp-optimistic-ui.md` — laporan 20 bab.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle ~355 KiB / gz ~60 KiB.
+- `npm run test:worker` → 199/199 tests pass.
 
 **Belum boleh:**
-- Realtime subscribe (Tahap 12).
-- Komentar, assignee, label, due date (Tahap 13+).
+- Firebase RTDB publisher/subscriber (Tahap 12).
+- Realtime subscribe di frontend (Tahap 12).
+- Komentar kartu penuh / attachment upload (Tahap 13/14).
+- Media upload runtime (Tahap 14).
+- Cron backup/purge (Tahap 15).
+- Move list/card lintas papan (dokumentasikan, ditunda).
 
 ---
 

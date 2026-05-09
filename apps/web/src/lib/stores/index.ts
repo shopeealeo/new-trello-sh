@@ -19,3 +19,4 @@ export {
   type PermissionContext,
   type PermissionSnapshot,
 } from './permission-store.js';
+export { kanbanStore, kanbanSnapshotStore } from './kanban-store.js';

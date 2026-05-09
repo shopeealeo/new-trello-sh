@@ -313,3 +313,247 @@ export function removeBoardPermissionOverride(
     { mutation_id: mutationId },
   );
 }
+
+
+// ---------------- Kanban snapshot + Lists + Cards (Tahap 11) ---------------
+
+export type CardStatus = 'active' | 'completed' | 'archived' | 'deleted';
+export type CardPriority = 'low' | 'normal' | 'high' | 'urgent';
+
+export interface KanbanListRow {
+  id: string;
+  workspace_id: string;
+  board_id: string;
+  name: string;
+  position: string;
+  created_by: string;
+  created_at: number;
+  updated_at: number;
+  archived_at: number | null;
+  deleted_at: number | null;
+  server_revision: number;
+}
+
+export interface KanbanCardRow {
+  id: string;
+  workspace_id: string;
+  board_id: string;
+  list_id: string;
+  title: string;
+  description: string | null;
+  position: string;
+  status: CardStatus;
+  priority: CardPriority | null;
+  due_at: number | null;
+  completed_at: number | null;
+  created_by: string;
+  created_at: number;
+  updated_at: number;
+  archived_at: number | null;
+  deleted_at: number | null;
+  server_revision: number;
+}
+
+export interface KanbanListWithCards extends KanbanListRow {
+  is_collapsed: boolean;
+  card_count: number;
+  cards: KanbanCardRow[];
+}
+
+export interface KanbanSnapshot {
+  board: {
+    id: string;
+    workspace_id: string;
+    name: string;
+    slug: string;
+    visibility: BoardVisibility;
+    archived_at: number | null;
+    server_revision: number;
+  };
+  lists: KanbanListWithCards[];
+}
+
+export function getKanban(boardId: string): Promise<KanbanSnapshot> {
+  return apiGet<KanbanSnapshot>(`/boards/${boardId}/kanban`);
+}
+
+// ----- List endpoints ------------------------------------------------------
+
+export interface CreateListInput {
+  id: string;
+  mutation_id: string;
+  name: string;
+  position: string | null;
+}
+
+export function createList(
+  boardId: string,
+  input: CreateListInput,
+): Promise<{ list: KanbanListRow }> {
+  return apiPost<{ list: KanbanListRow }>(`/boards/${boardId}/lists`, input);
+}
+
+export interface UpdateListInput {
+  mutation_id: string;
+  expected_revision: number;
+  name?: string;
+}
+
+export function updateList(
+  listId: string,
+  input: UpdateListInput,
+): Promise<{ list: KanbanListRow }> {
+  return apiPatch<{ list: KanbanListRow }>(`/lists/${listId}`, input);
+}
+
+export interface MoveListInput {
+  mutation_id: string;
+  expected_revision: number;
+  position: string;
+  target_board_id?: string | null;
+}
+
+export function moveList(
+  listId: string,
+  input: MoveListInput,
+): Promise<{ list: KanbanListRow; message: string }> {
+  return apiPatch<{ list: KanbanListRow; message: string }>(
+    `/lists/${listId}/position`,
+    input,
+  );
+}
+
+export function archiveList(
+  listId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ list: KanbanListRow; message: string }> {
+  return apiPost<{ list: KanbanListRow; message: string }>(
+    `/lists/${listId}/archive`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}
+
+export function restoreList(
+  listId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ list: KanbanListRow; message: string }> {
+  return apiPost<{ list: KanbanListRow; message: string }>(
+    `/lists/${listId}/restore`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}
+
+export function deleteList(
+  listId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ list: KanbanListRow; message: string }> {
+  return apiDelete<{ list: KanbanListRow; message: string }>(
+    `/lists/${listId}`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}
+
+export function updateListPreference(
+  listId: string,
+  input: { is_collapsed: boolean },
+): Promise<{ preference: { list_id: string; user_id: string; is_collapsed: boolean } }> {
+  return apiPatch(`/lists/${listId}/preferences`, input);
+}
+
+export function listCardsByList(
+  listId: string,
+): Promise<{ cards: KanbanCardRow[] }> {
+  return apiGet<{ cards: KanbanCardRow[] }>(`/lists/${listId}/cards`);
+}
+
+// ----- Card endpoints ------------------------------------------------------
+
+export interface CreateCardInput {
+  id: string;
+  mutation_id: string;
+  title: string;
+  description?: string | null;
+  position?: string | null;
+  priority?: CardPriority | null;
+  due_at?: number | null;
+}
+
+export function createCard(
+  listId: string,
+  input: CreateCardInput,
+): Promise<{ card: KanbanCardRow }> {
+  return apiPost<{ card: KanbanCardRow }>(`/lists/${listId}/cards`, input);
+}
+
+export function getCard(cardId: string): Promise<{ card: KanbanCardRow }> {
+  return apiGet<{ card: KanbanCardRow }>(`/cards/${cardId}`);
+}
+
+export interface UpdateCardInput {
+  mutation_id: string;
+  expected_revision: number;
+  title?: string;
+  description?: string | null;
+  priority?: CardPriority | null;
+  due_at?: number | null;
+}
+
+export function updateCard(
+  cardId: string,
+  input: UpdateCardInput,
+): Promise<{ card: KanbanCardRow }> {
+  return apiPatch<{ card: KanbanCardRow }>(`/cards/${cardId}`, input);
+}
+
+export interface MoveCardInput {
+  mutation_id: string;
+  expected_revision: number;
+  target_list_id: string;
+  position: string;
+}
+
+export function moveCard(
+  cardId: string,
+  input: MoveCardInput,
+): Promise<{ card: KanbanCardRow; message: string }> {
+  return apiPatch<{ card: KanbanCardRow; message: string }>(
+    `/cards/${cardId}/move`,
+    input,
+  );
+}
+
+export function archiveCard(
+  cardId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ card: KanbanCardRow; message: string }> {
+  return apiPost<{ card: KanbanCardRow; message: string }>(
+    `/cards/${cardId}/archive`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}
+
+export function restoreCard(
+  cardId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ card: KanbanCardRow; message: string }> {
+  return apiPost<{ card: KanbanCardRow; message: string }>(
+    `/cards/${cardId}/restore`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}
+
+export function deleteCard(
+  cardId: string,
+  mutationId: string,
+  expectedRevision: number,
+): Promise<{ card: KanbanCardRow; message: string }> {
+  return apiDelete<{ card: KanbanCardRow; message: string }>(
+    `/cards/${cardId}`,
+    { mutation_id: mutationId, expected_revision: expectedRevision },
+  );
+}

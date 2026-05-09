@@ -12,7 +12,8 @@
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
   "dependencies": {
-    "firebase": "10.14.1"
+    "firebase": "10.14.1",
+    "svelte-dnd-action": "^0.9.52"
   },
   "devDependencies": {
     "@sveltejs/adapter-auto": "3.3.1",

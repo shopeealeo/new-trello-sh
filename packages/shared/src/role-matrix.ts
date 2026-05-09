@@ -125,6 +125,7 @@ export const BOARD_ROLE_MATRIX: Record<BoardRole, Record<string, boolean>> = {
     'list.restore': true,
     'list.delete': true,
     'list.move_to_board': true,
+    'list.preference.update_own': true,
     'card.view': true,
     'card.create': true,
     'card.update': true,
@@ -181,6 +182,7 @@ export const BOARD_ROLE_MATRIX: Record<BoardRole, Record<string, boolean>> = {
     'list.restore': true,
     'list.delete': false,
     'list.move_to_board': false,
+    'list.preference.update_own': true,
     'card.view': true,
     'card.create': true,
     'card.update': true,
@@ -216,6 +218,7 @@ export const BOARD_ROLE_MATRIX: Record<BoardRole, Record<string, boolean>> = {
     'list.create': true,
     'list.update': true,
     'list.move': true,
+    'list.preference.update_own': true,
     'card.view': true,
     'card.create': true,
     'card.update': true,
@@ -248,6 +251,7 @@ export const BOARD_ROLE_MATRIX: Record<BoardRole, Record<string, boolean>> = {
     'comment.update_own': true,
     'comment.delete_own': true,
     'media.attachment.view': true,
+    'list.preference.update_own': true,
   },
   viewer: {
     'board.view': true,
@@ -255,11 +259,13 @@ export const BOARD_ROLE_MATRIX: Record<BoardRole, Record<string, boolean>> = {
     'card.view': true,
     'card.view_activity': true,
     'media.attachment.view': true,
+    'list.preference.update_own': true,
   },
   external_client: {
     'board.view': true,
     'card.view': true,
     'media.attachment.view': true,
+    'list.preference.update_own': true,
     // Comments default DENIED for external_client; workspace owner/admin
     // must explicitly allow via board_permission_overrides or
     // board_members.permissions_json.
