@@ -121,3 +121,100 @@ export function getPermissionScope(
   }
   return 'board';
 }
+
+
+// ---------------------------------------------------------------------------
+// Tahap 4.1 additions — chat rooms, media routing, Telegram/label routing,
+// list preferences.
+// ---------------------------------------------------------------------------
+
+export const CHAT_PERMISSIONS = [
+  'chat.room.view',
+  'chat.room.send_message',
+  'chat.room.reply',
+  'chat.room.delete_own_message',
+  'chat.room.delete_any_message',
+  'chat.room.manage_members',
+  'chat.room.manage_settings',
+  'chat.room.view_history',
+  'chat.room.attach_file',
+] as const;
+
+export const MEDIA_PERMISSIONS = [
+  'media.capture.create',
+  'media.capture.finalize',
+  'media.attachment.view',
+  'media.attachment.delete',
+  'media.attachment.route_telegram',
+  'media.attachment.route_chat',
+  'media.attachment.retry_upload',
+  'media.attachment.manage_provider',
+] as const;
+
+export const TELEGRAM_TARGET_PERMISSIONS = [
+  'telegram.target.create',
+  'telegram.target.update',
+  'telegram.target.delete',
+  'telegram.target.enable',
+  'telegram.target.disable',
+] as const;
+
+export const LABEL_ROUTE_PERMISSIONS = [
+  'label.route.create',
+  'label.route.update',
+  'label.route.delete',
+  'label.route.enable',
+  'label.route.disable',
+] as const;
+
+export const LIST_PREFERENCE_PERMISSIONS = [
+  'list.preference.update_own',
+  'list.move_to_board',
+] as const;
+
+export const ALL_PERMISSIONS_TAHAP_4_1 = [
+  ...CHAT_PERMISSIONS,
+  ...MEDIA_PERMISSIONS,
+  ...TELEGRAM_TARGET_PERMISSIONS,
+  ...LABEL_ROUTE_PERMISSIONS,
+  ...LIST_PREFERENCE_PERMISSIONS,
+] as const;
+
+/**
+ * Master list of every permission key the application recognises.
+ * `ALL_PERMISSIONS` in this module is the Tahap 4 baseline; callers that need
+ * the fully expanded set (baseline + Tahap 4.1 additions) should use this
+ * array. Keeping the baseline untouched lets older code continue to work.
+ */
+export const ALL_PERMISSIONS_EXPANDED = [
+  ...ALL_PERMISSIONS,
+  ...ALL_PERMISSIONS_TAHAP_4_1,
+] as const;
+
+export type ChatPermissionKey = (typeof CHAT_PERMISSIONS)[number];
+export type MediaPermissionKey = (typeof MEDIA_PERMISSIONS)[number];
+export type TelegramTargetPermissionKey =
+  (typeof TELEGRAM_TARGET_PERMISSIONS)[number];
+export type LabelRoutePermissionKey =
+  (typeof LABEL_ROUTE_PERMISSIONS)[number];
+export type ListPreferencePermissionKey =
+  (typeof LIST_PREFERENCE_PERMISSIONS)[number];
+
+export type PermissionKeyExpanded =
+  | PermissionKey
+  | ChatPermissionKey
+  | MediaPermissionKey
+  | TelegramTargetPermissionKey
+  | LabelRoutePermissionKey
+  | ListPreferencePermissionKey;
+
+/** Runtime-safe Set covering both Tahap 4 baseline and Tahap 4.1 additions. */
+export const PERMISSION_KEY_SET_EXPANDED: ReadonlySet<string> = new Set(
+  ALL_PERMISSIONS_EXPANDED,
+);
+
+export function isPermissionKeyExpanded(
+  value: string,
+): value is PermissionKeyExpanded {
+  return PERMISSION_KEY_SET_EXPANDED.has(value);
+}

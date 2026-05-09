@@ -1,6 +1,8 @@
 # Spec Tahap 4 — Backup (Google Apps Script) & Telegram Notification Contract
 
 > Dokumen ini menetapkan kontrak antara Cloudflare Worker, Google Apps Script Web App, dan Telegram Bot untuk backup bulanan + purge + notifikasi. Kode produksi (GAS `doPost`, Telegram sender, cron handler) dibangun di Tahap 15; Tahap 4 hanya schema + kontrak + template pesan.
+>
+> **Catatan penting:** Telegram notification yang dibahas di sini adalah **system notification** untuk operasional backup/purge (dikirim ke `TELEGRAM_CHAT_ID` global). Ini berbeda dari **media routing Telegram** yang dibahas di [`docs/tahap-4-1-media-chat-routing-design.md`](./tahap-4-1-media-chat-routing-design.md), yang mengirim foto kartu (`sendPhoto`) ke target per-label (user/group/channel) via `telegram_targets` + `label_routes`. Keduanya memakai bot token yang sama (`TELEGRAM_BOT_TOKEN`) tapi target dan pipeline berbeda.
 
 ---
 

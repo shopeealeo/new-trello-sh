@@ -1,6 +1,8 @@
 # Spec Tahap 4 — D1 Database Schema & Data Lifecycle Foundation
 
 > Dokumen ini mendokumentasikan `migrations/0001_init.sql`, rancangan data lifecycle (retensi + backup + purge), dan fondasi Telegram notification. Tahap 4 **tidak** memasang cron runtime, Google Apps Script production code, atau Telegram sender penuh; itu di Tahap 15.
+>
+> **Addendum Tahap 4.1**: detail media capture (kamera HP → R2 → Telegram photo → ImgBB canonical), internal chat room, label/tag routing, dan list collapse/move dijabarkan di [`docs/tahap-4-1-media-chat-routing-design.md`](./tahap-4-1-media-chat-routing-design.md). Schema tambahannya di `migrations/0002_media_chat_routing.sql`.
 
 ---
 

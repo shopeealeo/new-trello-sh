@@ -14,9 +14,14 @@ export * from './types/realtime.js';
 export * from './types/backup.js';
 export * from './types/purge.js';
 export * from './types/notification.js';
+export * from './types/media.js';
+export * from './types/chat.js';
+export * from './types/list-preferences.js';
 
 export * from './validators/common.js';
 export * from './validators/identity.js';
 export * from './validators/invitation.js';
 export * from './validators/permission.js';
 export * from './validators/lifecycle.js';
+export * from './validators/media.js';
+export * from './validators/chat.js';

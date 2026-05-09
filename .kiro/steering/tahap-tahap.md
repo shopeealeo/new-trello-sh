@@ -14,6 +14,7 @@ inclusion: always
 | 2 | Kiro Steering Files | ✅ Selesai |
 | 3 | Product Spec: Master Account, Invite, Permission | ✅ Selesai |
 | 4 | D1 Database Schema | ✅ Selesai |
+| 4.1 | Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum) | ✅ Selesai |
 | 5 | Firebase Auth Verification dan User Mapping | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
@@ -110,6 +111,35 @@ inclusion: always
 - Cron implementation penuh.
 - Google Apps Script production code.
 - Telegram sender runtime.
+
+---
+
+## Tahap 4.1 — Media Capture, R2, Telegram, Internal Chat, dan Tag Routing Schema Addendum
+
+**Tujuan:** Addendum Tahap 4. Menambahkan schema dan foundation untuk kamera HP → temporary R2 staging → Telegram photo send → ImgBB canonical replacement, internal chat room seperti Slack, dan routing berdasarkan label/tag.
+
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `migrations/0002_media_chat_routing.sql` — ALTER `attachments` (15 kolom baru: list_id, checksum, canonical_*, source_*, r2_*, imgbb_*, imagekit_*, upload_status, retry_*) dan `labels` (5 kolom baru: color_name, color_hex, text_color_hex, position, is_active); 16 tabel baru (media_capture_sessions, media_capture_items, attachment_provider_assets, media_delivery_jobs, telegram_targets, label_routes, label_route_targets, chat_profiles, chat_rooms, chat_room_members, chat_room_permission_overrides, chat_messages, chat_message_attachments, chat_reactions, chat_read_receipts, user_list_preferences).
+- `packages/shared/src/enums.ts` — 12 enum union baru (MediaCaptureSessionStatus, MediaCaptureItemStatus, AttachmentProviderAssetStatus, AttachmentProviderExtended, MediaDeliveryJobType, MediaDeliveryJobStatus, TelegramTargetType, LabelRouteTargetType, ChatRoomType, ChatRoomVisibility, ChatRoomRole, ChatMessageType, ChatMessageSourceType, ChatMessageVisibilityScope).
+- `packages/shared/src/permissions.ts` — permission keys baru: CHAT_PERMISSIONS (9), MEDIA_PERMISSIONS (8), TELEGRAM_TARGET_PERMISSIONS (5), LABEL_ROUTE_PERMISSIONS (5), LIST_PREFERENCE_PERMISSIONS (2); `PermissionKeyExpanded` + `ALL_PERMISSIONS_EXPANDED`.
+- `packages/shared/src/types/media.ts` — 7 interfaces (MediaCaptureSessionRow, MediaCaptureItemRow, AttachmentProviderAssetRow, MediaDeliveryJobRow, TelegramTargetRow, LabelRouteRow, LabelRouteTargetRow) + `FinalCardSnapshot`.
+- `packages/shared/src/types/chat.ts` — 8 interfaces (ChatProfileRow, ChatRoomRow, ChatRoomMemberRow, ChatRoomPermissionOverrideRow, ChatMessageRow, ChatMessageAttachmentRow, ChatReactionRow, ChatReadReceiptRow).
+- `packages/shared/src/types/list-preferences.ts` — `UserListPreferenceRow`.
+- `packages/shared/src/validators/media.ts` — hand-rolled: validateCreateMediaCaptureSessionInput, validateFinalizeMediaCaptureSessionInput, validateCreateTelegramTargetInput, validateCreateLabelRouteInput, validateMediaDeliveryJobInput.
+- `packages/shared/src/validators/chat.ts` — hand-rolled: validateCreateChatRoomInput, validateCreateChatMessageInput, validateUpdateChatRoomMemberInput, validateChatPermissionOverrideInput.
+- `.env.example` — R2_BUCKET_NAME, R2_PUBLIC_BASE_URL, MEDIA_UPLOAD_MAX_ATTEMPTS_PER_DAY, MEDIA_UPLOAD_MAX_RETRY_DAYS, R2_DELETE_AFTER_IMGBB_SUCCESS_DELAY_HOURS, TELEGRAM_DEFAULT_CHAT_ID (placeholder).
+- `docs/tahap-4-1-media-chat-routing-design.md` — 20 bab desain media/chat/routing + diagram teks pipeline.
+- Cross-reference ditambah di `docs/tahap-4-d1-database-schema.md` dan `docs/tahap-4-backup-gas-telegram-contract.md`.
+
+**Belum boleh:**
+- Worker upload runtime.
+- UI chat room atau card drawer.
+- Telegram sender penuh (sendPhoto runtime).
+- ImgBB uploader runtime.
+- Cloudflare R2 runtime integration.
+- Cron penuh untuk retry ImgBB atau delete R2.
 
 ---
 
