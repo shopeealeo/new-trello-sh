@@ -1,0 +1,358 @@
+---
+inclusion: always
+---
+
+# Steering: Roadmap 16 Tahap New Trello
+
+> Ini roadmap canonical. Setiap tahap harus selesai dan dilaporkan sebelum lanjut ke tahap berikutnya. Tidak ada fitur yang dibangun "sekalian" di tahap yang salah.
+
+## Ringkasan
+
+| Tahap | Judul | Status |
+| --- | --- | --- |
+| 1 | Inisialisasi Project Baru dan Blueprint Arsitektur | ✅ Selesai |
+| 2 | Kiro Steering Files | ✅ Selesai |
+| 3 | Product Spec: Master Account, Invite, Permission | ✅ Selesai |
+| 4 | D1 Database Schema | ⏳ |
+| 5 | Firebase Auth Verification dan User Mapping | ⏳ |
+| 6 | Permission Engine | ⏳ |
+| 7 | Workspace dan Invitation API | ⏳ |
+| 8 | Board dan Board-Scoped Invite API | ⏳ |
+| 9 | Frontend Auth dan Protected Layout | ⏳ |
+| 10 | Workspace, Board, Member, dan Invite UI | ⏳ |
+| 11 | Kanban MVP Optimistic UI | ⏳ (target MVP) |
+| 12 | Realtime Event Envelope dan Outbox | ⏳ |
+| 13 | Activity Log dan Command Center | ⏳ |
+| 14 | Media Upload ImgBB dan ImageKit Fallback | ⏳ |
+| 15 | Cron Backup, Google Sheets Export, dan Data Retention | ⏳ |
+| 16 | Testing, Security Review, dan Deployment | ⏳ |
+
+---
+
+## Tahap 1 — Inisialisasi Project Baru dan Blueprint Arsitektur
+
+**Tujuan:** Menyiapkan fondasi repository, struktur folder monorepo, dan blueprint arsitektur lengkap sebagai referensi pengembangan.
+
+**Output:**
+- Monorepo root dengan `package.json` (npm workspaces).
+- Struktur folder `apps/web`, `apps/worker`, `packages/shared`, `migrations`, `scripts`, `docs`, `.kiro/steering`.
+- `README.md`, `.env.example` (placeholder-only), `.gitignore`.
+- `docs/tahap-1-blueprint-project.md` — blueprint 20 bab lengkap.
+
+**Belum boleh:**
+- Implementasi fitur apa pun.
+- Install dependency.
+- Schema D1 final.
+- Login Firebase.
+- Kanban UI.
+
+---
+
+## Tahap 2 — Kiro Steering Files
+
+**Tujuan:** Mengunci arsitektur, permission, konvensi, dan aturan bahasa dalam bentuk steering files agar pengembangan selanjutnya konsisten.
+
+**Output:**
+- 15 file di `.kiro/steering/`: `product.md`, `tech-stack.md`, `architecture.md`, `permissions.md`, `database-conventions.md`, `activity-log.md`, `realtime-envelope.md`, `optimistic-ui.md`, `media-upload.md`, `security.md`, `i18n-id.md`, `coding-conventions.md`, `build-deploy.md`, `tahap-tahap.md`, `anti-ai-drift.md`.
+- `.env.example` diperbaiki agar tidak mengandung email asli.
+- Opsional: `git init` + commit awal (tanpa remote GitHub).
+- **Tahap 2.1 cleanup** (dieksekusi di akhir Tahap 2):
+  - Klarifikasi `master_account` ≠ super admin global; istilah `platform_admin` dipisah (konsep, belum diimplementasikan).
+  - Standarisasi `access_scope` → `full_workspace` / `assigned_boards_only` (menghapus `all_boards`).
+  - Sinkronisasi status Tahap 2 di README + roadmap.
+
+**Belum boleh:**
+- Implementasi API, UI, schema, login, atau fitur apa pun.
+- Membuat GitHub repository remote.
+
+---
+
+## Tahap 3 — Product Spec: Master Account, Invite, Permission
+
+**Tujuan:** Menulis spesifikasi produk detail untuk tiga fitur fondasional: master account, sistem undangan (workspace + board), dan model permission. Ini adalah blueprint per-fitur sebelum schema dan kode ditulis.
+
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `docs/tahap-3-spec-master-account.md` — definisi master_account vs platform_admin, alur login master, alur create workspace, data model konseptual, 12 edge case, acceptance criteria.
+- `docs/tahap-3-spec-invitation-system.md` — workspace + board invitation flow, state machine (pending/accepted/revoked/expired), token hashing, duplicate rules, 15 edge case, data model konseptual, acceptance criteria.
+- `docs/tahap-3-spec-permission-model.md` — 6 role workspace + 6 role board, ~50 permission key, matrix lengkap workspace × permission dan board × permission, override rules, decision tree + pseudo-code algoritma, 14 skenario, acceptance criteria.
+
+**Belum boleh:**
+- Schema SQL.
+- Kode Worker.
+- UI.
+
+---
+
+## Tahap 4 — D1 Database Schema
+
+**Tujuan:** Mendesain dan menulis schema inti D1. Migration pertama yang bisa di-apply ke dev DB.
+
+**Output:**
+- `migrations/0001_init.sql` — seluruh tabel inti (master_accounts, users, workspaces, workspace_members, boards, board_members, board_permission_overrides, invitations, lists, cards, card_assignees, labels, card_labels, card_comments, attachments, activity_logs, realtime_outbox, backup_runs, purge_runs).
+- Index dan constraint sesuai `database-conventions.md`.
+- `packages/shared/src/types/` — TypeScript types untuk semua entitas.
+- `packages/shared/src/constants/` — enum role, action, status.
+- `packages/shared/src/validators/` — zod schemas awal untuk entitas.
+- Skrip `npm run migrate` aktif.
+- Dokumen `docs/tahap-4-schema-d1.md` dengan ER diagram sederhana.
+
+**Belum boleh:**
+- Worker logic (hanya schema, types, validators).
+- UI.
+- Auth verification.
+
+---
+
+## Tahap 5 — Firebase Auth Verification dan User Mapping
+
+**Tujuan:** Scaffolding Worker dengan Hono.js dan endpoint `/auth/session` yang memverifikasi Firebase ID token dan memetakan user ke tabel `users`.
+
+**Output:**
+- `apps/worker/src/index.ts` — Hono app dengan middleware CORS.
+- `apps/worker/src/middleware/auth.ts` — verify Firebase ID token via JWKS + cache.
+- `apps/worker/src/middleware/userContext.ts` — load user dari DB.
+- `apps/worker/src/routes/auth.ts` — endpoint `/auth/session`.
+- Logic mapping: cek `master_accounts`, `workspace_members`, `board_members`, `invitations`. Return 403 dengan pesan Bahasa Indonesia jika tidak berhak.
+- `wrangler.toml` dengan binding D1.
+- `apps/worker/.dev.vars` template.
+- Skrip `npm run dev:worker` aktif.
+- Seed script untuk master accounts: `scripts/seed-master-accounts.ts`.
+
+**Belum boleh:**
+- Permission engine penuh.
+- API workspace/board/card.
+- UI login (frontend).
+- Upload.
+
+---
+
+## Tahap 6 — Permission Engine
+
+**Tujuan:** Membangun permission service di Worker yang mengevaluasi role + override + action map sesuai `permissions.md`.
+
+**Output:**
+- `apps/worker/src/services/permission.ts` — `PermissionService.check()`.
+- `packages/shared/src/permissions/` — permission key enum, default matrix per role.
+- Middleware `requirePermission(action)` untuk Hono.
+- Helper `loadBoardContext(boardId)` untuk memuat resource + evaluasi context.
+- Unit test awal untuk matriks role × action (placeholder, Vitest di-setup ringkas).
+- Caching singkat user context (60 detik).
+
+**Belum boleh:**
+- Endpoint business logic (mutation).
+- Activity log service (walaupun bisa disiapkan interface-nya).
+- Realtime service.
+
+---
+
+## Tahap 7 — Workspace dan Invitation API
+
+**Tujuan:** Endpoint inti untuk workspace CRUD dan sistem undangan workspace-level. Menggunakan permission engine dan activity log service.
+
+**Output:**
+- `apps/worker/src/routes/workspaces.ts` — GET list, POST create (master only), GET detail, PATCH update, DELETE (soft).
+- `apps/worker/src/routes/invitations.ts` — POST invite, POST accept, POST revoke, GET list per workspace.
+- `apps/worker/src/services/activityLog.ts` — helper write log dalam transaction.
+- `apps/worker/src/services/realtime.ts` — **placeholder** untuk outbox insert (publisher belum aktif).
+- Semua endpoint validasi zod + permission check + activity log.
+- Unit test dasar permission scenario.
+
+**Belum boleh:**
+- Board API (Tahap 8).
+- Publisher RTDB aktif (Tahap 12).
+- UI.
+
+---
+
+## Tahap 8 — Board dan Board-Scoped Invite API
+
+**Tujuan:** Endpoint board CRUD, board member management, board permission override, dan board-scoped invitation.
+
+**Output:**
+- `apps/worker/src/routes/boards.ts` — GET list (filter by access), POST create, GET detail, PATCH, archive/restore, delete (soft).
+- `apps/worker/src/routes/boardMembers.ts` — add member, remove, role change.
+- `apps/worker/src/routes/boardPermissions.ts` — override add/remove.
+- Extend `invitations.ts` untuk `scope='board'` flow, termasuk auto-create `limited_guest` di workspace.
+- Filter list board untuk user `limited_guest` atau `assigned_boards_only`.
+- Semua endpoint pakai permission engine.
+
+**Belum boleh:**
+- List/Card CRUD (Tahap 11).
+- UI.
+- Realtime publisher.
+
+---
+
+## Tahap 9 — Frontend Auth dan Protected Layout
+
+**Tujuan:** Scaffold SvelteKit + Tailwind. Login Google via Firebase, protected layout, halaman "Akun belum diundang".
+
+**Output:**
+- `apps/web/` scaffold: SvelteKit + Tailwind + TypeScript strict.
+- `apps/web/src/lib/auth/firebase.ts` — init Firebase client.
+- `apps/web/src/lib/stores/authStore.ts` — user + token store.
+- `apps/web/src/lib/api/client.ts` — fetch wrapper dengan auto-token.
+- `apps/web/src/lib/i18n/` — string Bahasa Indonesia common + errors + auth.
+- Routes:
+  - `/login` — halaman login.
+  - `/unauthorized` — akun belum diundang.
+  - `/accept-invitation?token=...`
+  - `(app)/` layout protected → redirect ke `/login`.
+- PWA manifest + service worker dasar.
+- Skrip `npm run dev:web` aktif.
+
+**Belum boleh:**
+- Workspace UI (Tahap 10).
+- Kanban (Tahap 11).
+- Realtime subscribe (Tahap 12).
+
+---
+
+## Tahap 10 — Workspace, Board, Member, dan Invite UI
+
+**Tujuan:** UI untuk melihat dan mengelola workspace, board, member, dan invitation.
+
+**Output:**
+- `/dashboard` — daftar workspace user.
+- `/w/[workspace_id]` — daftar board + tombol "Buat Papan" untuk yang berhak.
+- `/w/[workspace_id]/members` — daftar anggota + tombol undang.
+- `/w/[workspace_id]/invitations` — daftar undangan pending.
+- Modal undangan (workspace-level + board-level).
+- Tombol "Buat Ruang Kerja" hanya muncul untuk master account.
+- Halaman pengaturan peran & izin.
+- Semua string Bahasa Indonesia.
+
+**Belum boleh:**
+- Kanban drag-drop (Tahap 11).
+- Komentar & attachment (Tahap 13/14).
+
+---
+
+## Tahap 11 — Kanban MVP Optimistic UI ⭐ MVP
+
+**Tujuan:** Halaman board dengan list, card, drag-and-drop optimistic. MVP aplikasi.
+
+**Output:**
+- `/w/[workspace_id]/b/[board_id]` — kanban board.
+- Komponen: `BoardColumn`, `CardItem`, `AddListButton`, `AddCardButton`.
+- `apps/worker/src/routes/lists.ts` + `cards.ts` — CRUD + move.
+- Fractional index helper di `packages/shared`.
+- Store `boardStore` dengan optimistic move, rollback on error, conflict handling.
+- Inline edit title & deskripsi (debounced autosave).
+- Archive/restore UI + menu "Arsip".
+- `svelte-dnd-action` untuk drag-and-drop.
+
+**Belum boleh:**
+- Realtime subscribe (Tahap 12).
+- Komentar, assignee, label, due date (Tahap 13+).
+
+---
+
+## Tahap 12 — Realtime Event Envelope dan Outbox
+
+**Tujuan:** Aktifkan realtime sync via Firebase RTDB dengan outbox pattern.
+
+**Output:**
+- Worker publisher (inline atau Durable Object) baca `realtime_outbox`, publish ke RTDB.
+- `apps/web/src/lib/realtime/` — subscribe helper, dedupe via `event_id` + `mutation_id`.
+- Apply event ke store (create/update/move/delete/archive).
+- Sync multi-tab.
+- RTDB security rules deploy.
+- Index `memberIndex` dan `boardAccessIndex` sync oleh Worker saat membership berubah.
+
+**Belum boleh:**
+- Activity UI (Tahap 13).
+- Upload UI (Tahap 14).
+
+---
+
+## Tahap 13 — Activity Log dan Command Center
+
+**Tujuan:** UI activity log + Command Center (Cmd+K) untuk navigasi dan quick action.
+
+**Output:**
+- Endpoint `/boards/:id/activity`, `/workspaces/:id/activity`, `/cards/:id/activity`.
+- UI activity per board + sidebar activity.
+- Renderer Bahasa Indonesia di `apps/web/src/lib/i18n/activity.ts`.
+- Deep link dari activity item → navigate + highlight.
+- Command Center: search resource (workspace, board, card, member), quick action (buat board, undang, dll).
+- Komentar UI dasar di card (karena terkait activity).
+
+**Belum boleh:**
+- Media upload (Tahap 14).
+- Cron backup (Tahap 15).
+
+---
+
+## Tahap 14 — Media Upload ImgBB dan ImageKit Fallback
+
+**Tujuan:** Aktifkan upload lampiran dengan ImgBB primary, ImageKit fallback.
+
+**Output:**
+- `apps/worker/src/routes/attachments.ts` — POST upload, DELETE.
+- `apps/worker/src/services/upload.ts` — ImgBB + ImageKit client + fallback logic.
+- Validasi MIME + size + filename sanitization.
+- UI drop-zone + placeholder + progress.
+- Preview thumbnail di card.
+- Activity log untuk upload/delete.
+
+**Belum boleh:**
+- Cron backup (Tahap 15).
+- Analytics.
+
+---
+
+## Tahap 15 — Cron Backup, Google Sheets Export, dan Data Retention
+
+**Tujuan:** Otomasi backup bulanan ke Google Sheets dan purge mingguan.
+
+**Output:**
+- `apps/worker/src/cron/backup.ts` — export tabel inti ke Google Sheets via service account.
+- `apps/worker/src/cron/purge.ts` — retention policy (activity_logs > 12 bulan arsip, outbox > 7 hari, invitations expired > 90 hari, soft-deleted cards > 30 hari, boards > 90 hari).
+- Tabel `backup_runs`, `purge_runs` diisi.
+- `wrangler.toml` `[triggers]` cron aktif.
+- UI read-only untuk master: status backup & purge.
+- Retry policy + notifikasi sederhana (dicatat di activity log).
+
+**Belum boleh:**
+- Analytics dashboard.
+- Mobile app.
+
+---
+
+## Tahap 16 — Testing, Security Review, dan Deployment
+
+**Tujuan:** Stabilitas & rilis. Test coverage minimum, security checklist tuntas, deployment pipeline.
+
+**Output:**
+- Unit test Worker: permission, activity, realtime outbox, upload fallback.
+- E2E Playwright: login, create workspace, invite+accept, drag card, conflict handling.
+- Security review checklist (`security.md`) tuntas.
+- CSP header production.
+- Rate limiting aktif.
+- Deploy:
+  - Worker production.
+  - Frontend (Cloudflare Pages atau Firebase Hosting, keputusan final).
+  - RTDB rules.
+  - Cron aktif.
+- Dokumen `docs/tahap-16-release-notes.md`.
+- (Opsional) Setup CI/CD GitHub Actions.
+- (Opsional) Init GitHub remote + push pertama.
+- Tag v1.0.0.
+
+**Belum boleh:**
+- Fitur baru di luar scope MVP.
+- Integrasi pihak ketiga (Slack, GitHub, dll).
+- Mobile app native.
+
+---
+
+## Aturan Antar-Tahap
+
+1. **Selesaikan tahap sebelum lanjut.** Setiap tahap wajib punya laporan tertulis sebelum dianggap selesai.
+2. **Jangan skip tahap.** Bahkan jika terlihat bisa digabung.
+3. **Jangan kerjakan fitur tahap lebih awal.** Contoh: jangan bikin UI Kanban di Tahap 9 karena "tanggung".
+4. **Jika ada blocker**, tulis di laporan tahap. Jangan pindah ke tahap berikut dengan blocker belum selesai.
+5. **Review sebelum lanjut.** Laporan tahap harus dibaca dan disetujui.

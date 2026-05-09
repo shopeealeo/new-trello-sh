@@ -1,0 +1,139 @@
+# ============================================================
+# Dependencies
+# ============================================================
+node_modules/
+.pnp
+.pnp.js
+.pnpm-store/
+
+# ============================================================
+# Package manager locks (pilih salah satu nanti saat install)
+# Biarkan semua tidak di-ignore agar lockfile ikut tercommit.
+# Uncomment jika ingin mengabaikan lockfile tertentu.
+# ============================================================
+# pnpm-lock.yaml
+# yarn.lock
+# package-lock.json
+# bun.lockb
+
+# ============================================================
+# SvelteKit
+# ============================================================
+.svelte-kit/
+apps/web/.svelte-kit/
+
+# ============================================================
+# Cloudflare Workers / Wrangler
+# ============================================================
+.wrangler/
+apps/worker/.wrangler/
+.dev.vars
+apps/worker/.dev.vars
+wrangler.toml.local
+
+# ============================================================
+# Build output
+# ============================================================
+dist/
+build/
+out/
+.output/
+.vercel/
+.netlify/
+apps/web/build/
+apps/web/dist/
+apps/worker/dist/
+packages/shared/dist/
+
+# ============================================================
+# Environment variables
+# JANGAN commit file .env asli. Yang di-commit hanya .env.example.
+# ============================================================
+.env
+.env.local
+.env.development
+.env.production
+.env.staging
+.env.*.local
+.env.*
+!.env.example
+
+# ============================================================
+# Firebase
+# ============================================================
+.firebase/
+.firebaserc.local
+firebase-debug.log
+firestore-debug.log
+database-debug.log
+ui-debug.log
+*-firebase-adminsdk-*.json
+service-account*.json
+
+# ============================================================
+# TypeScript
+# ============================================================
+*.tsbuildinfo
+.tsbuildinfo
+
+# ============================================================
+# Logs
+# ============================================================
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ============================================================
+# Testing & Coverage
+# ============================================================
+coverage/
+.nyc_output/
+.vitest/
+playwright-report/
+test-results/
+blob-report/
+
+# ============================================================
+# Playwright MCP artefak (dari sesi debug, bukan kode aplikasi)
+# ============================================================
+.playwright-mcp/
+
+# ============================================================
+# Editor & IDE
+# ============================================================
+.vscode/
+!.vscode/settings.json.example
+!.vscode/extensions.json
+.idea/
+*.swp
+*.swo
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+
+# ============================================================
+# OS-generated files
+# ============================================================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ============================================================
+# Temp & cache
+# ============================================================
+*.tmp
+*.temp
+.cache/
+.turbo/
+.parcel-cache/

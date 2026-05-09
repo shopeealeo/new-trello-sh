@@ -1,0 +1,140 @@
+# New Trello
+
+Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
+
+> Status project: **Tahap 3 selesai, siap Tahap 4**
+> Fondasi repository, seluruh Kiro steering files, dan spesifikasi produk untuk master account, sistem undangan, dan permission model sudah selesai. Tahap 4 akan menulis schema D1 awal berdasarkan tiga spec ini.
+
+---
+
+## Ringkasan Produk
+
+New Trello adalah web app manajemen kerja modern dengan fitur-fitur berikut (target akhir, dibangun bertahap):
+
+- Workspace, Board, List, Card dengan Kanban drag-and-drop
+- Login Google via Firebase Auth
+- Sistem master account (hanya email tertentu yang bisa membuat workspace; bukan super admin global)
+- Undangan berbasis Gmail (level workspace atau level board)
+- Permission per workspace dan per board (override board-level)
+- User bisa dibatasi hanya melihat board tertentu
+- Activity log dan audit log lengkap
+- Realtime update via Firebase Realtime Database (signaling only)
+- Optimistic UI untuk interaksi cepat
+- Media upload (ImgBB primary, ImageKit fallback)
+- Backup berkala ke Google Sheets
+- Command center
+- UI/UX modern dalam **Bahasa Indonesia**
+
+---
+
+## Target Stack
+
+| Lapisan | Teknologi |
+| --- | --- |
+| Frontend | SvelteKit + Tailwind CSS |
+| Auth | Firebase Auth (Google Provider) |
+| Backend API | Cloudflare Workers (opsional Hono.js untuk routing) |
+| Database utama | Cloudflare D1 (source of truth) |
+| Realtime signaling | Firebase Realtime Database (event envelope, bukan database utama) |
+| Media storage | ImgBB (primary), ImageKit (fallback) — metadata di D1 |
+| Automation | Cloudflare Workers Cron Triggers |
+| Backup | Google Sheets API (bulanan) |
+| Hosting frontend | Firebase Hosting atau Cloudflare Pages |
+
+---
+
+## Struktur Repository
+
+```
+new-trello/
+├── apps/
+│   ├── web/            # SvelteKit frontend (Tahap 9+)
+│   └── worker/         # Cloudflare Worker backend (Tahap 5+)
+├── packages/
+│   └── shared/         # Shared types, permission keys, event envelope types
+├── migrations/         # D1 SQL migrations (Tahap 4+)
+├── scripts/            # Utility scripts (seed, deploy, backup helpers)
+├── docs/               # Dokumentasi teknis dan blueprint tahap
+├── .kiro/
+│   └── steering/       # Kiro steering files (akan diisi di Tahap 2)
+├── .env.example        # Template environment variables
+├── .gitignore
+├── package.json        # Root monorepo (npm workspaces)
+└── README.md
+```
+
+---
+
+## Aturan Bahasa
+
+Aplikasi ini **wajib menggunakan Bahasa Indonesia** untuk seluruh teks yang dilihat pengguna:
+
+- Teks tombol, pesan error, halaman login, dashboard, empty state, modal undangan, pengaturan role/akses, activity log user-facing, teks onboarding, dan dokumentasi untuk user.
+
+Namun **Bahasa Inggris tetap digunakan** untuk:
+
+- Nama variabel, nama fungsi, nama file, nama tabel database, nama kolom, dan komentar teknis developer.
+
+---
+
+## Cara Development (Rencana)
+
+> Catatan: perintah berikut belum bisa dijalankan di Tahap 1 karena dependencies dan source code belum dipasang. Ini adalah kontrak skrip yang akan diaktifkan pada tahap-tahap berikutnya.
+
+```bash
+# Install dependencies (aktif mulai Tahap 2/3)
+npm install
+
+# Jalankan frontend (SvelteKit) — aktif mulai Tahap 9
+npm run dev:web
+
+# Jalankan worker lokal (Wrangler) — aktif mulai Tahap 5
+npm run dev:worker
+
+# Jalankan keduanya paralel — aktif mulai Tahap 9
+npm run dev
+
+# Build
+npm run build
+
+# Type check & lint
+npm run typecheck
+npm run lint
+```
+
+---
+
+## Dokumentasi
+
+- Blueprint lengkap: `docs/tahap-1-blueprint-project.md`
+- Spec master account: `docs/tahap-3-spec-master-account.md`
+- Spec sistem undangan: `docs/tahap-3-spec-invitation-system.md`
+- Spec permission model: `docs/tahap-3-spec-permission-model.md`
+- Rencana tahap-tahap berikutnya tercantum di blueprint.
+
+---
+
+## Status Pengembangan
+
+- [x] Tahap 1 — Blueprint & Inisialisasi Fondasi
+- [x] Tahap 2 — Kiro Steering Files
+- [x] Tahap 3 — Product Spec: Master Account, Invite, Permission
+- [ ] Tahap 4 — D1 Database Schema
+- [ ] Tahap 5 — Firebase Auth Verification & User Mapping
+- [ ] Tahap 6 — Permission Engine
+- [ ] Tahap 7 — Workspace & Invitation API
+- [ ] Tahap 8 — Board & Board-Scoped Invite API
+- [ ] Tahap 9 — Frontend Auth & Protected Layout
+- [ ] Tahap 10 — Workspace, Board, Member, Invite UI
+- [ ] Tahap 11 — Kanban MVP Optimistic UI
+- [ ] Tahap 12 — Realtime Event Envelope & Outbox
+- [ ] Tahap 13 — Activity Log & Command Center
+- [ ] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
+- [ ] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
+- [ ] Tahap 16 — Testing, Security Review, Deployment
+
+---
+
+## Lisensi
+
+Belum ditentukan. Akan ditetapkan pada Tahap 16.

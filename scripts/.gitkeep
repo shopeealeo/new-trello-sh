@@ -1,0 +1,5 @@
+# Placeholder — folder ini akan berisi utility scripts:
+# - seed-master-accounts.ts  (Tahap 4-5)
+# - run-migrations.sh        (Tahap 4)
+# - backup-to-sheets.ts      (Tahap 15)
+# - purge-expired-data.ts    (Tahap 15)
