@@ -32,6 +32,18 @@ database_id = "REPLACE_ME"
 migrations_dir = "../../migrations"
 
 # ---------------------------------------------------------------------------
+# R2 binding — media temporary storage (Tahap 14)
+# ---------------------------------------------------------------------------
+# Create the bucket with:
+#   wrangler r2 bucket create new-trello-media-dev
+# Bucket is used as the staging area before files are promoted to ImgBB /
+# ImageKit. Public read is DISABLED by default — files are served through an
+# authenticated Worker endpoint (/attachments/:id/file).
+[[r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "new-trello-media-dev"
+
+# ---------------------------------------------------------------------------
 # Non-secret vars (development defaults)
 # ---------------------------------------------------------------------------
 # FIREBASE_PROJECT_ID is not a secret; it appears in the Firebase web config

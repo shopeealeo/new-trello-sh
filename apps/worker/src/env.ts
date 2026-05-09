@@ -3,11 +3,12 @@
 // Bindings + vars exposed to the Worker. Keep this as the single source of
 // truth for what env.X is allowed to be.
 
-import type { D1Database } from '@cloudflare/workers-types';
+import type { D1Database, R2Bucket } from '@cloudflare/workers-types';
 
 export interface Env {
   // --- Bindings ---
   DB: D1Database;
+  MEDIA_BUCKET?: R2Bucket;
 
   // --- Non-secret vars (wrangler.toml [vars]) ---
   APP_ENV?: string;
@@ -34,6 +35,13 @@ export interface Env {
   TELEGRAM_DEFAULT_CHAT_ID?: string;
   R2_BUCKET_NAME?: string;
   R2_PUBLIC_BASE_URL?: string;
+  IMGBB_UPLOAD_URL?: string;
+  IMAGEKIT_UPLOAD_URL?: string;
+  MEDIA_PROCESSOR_SECRET?: string;
+  MEDIA_PROVIDER_PRIMARY?: string;
+  MEDIA_PROVIDER_FALLBACK?: string;
+  MEDIA_MAX_FILE_SIZE_BYTES?: string;
+  MEDIA_ALLOWED_MIME_TYPES?: string;
 
   // --- Non-secret retention / lifecycle knobs ---
   DATA_RETENTION_MODE?: string;

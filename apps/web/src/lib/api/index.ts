@@ -146,3 +146,17 @@ export {
   type UpdateCommentInput,
   type ListCardCommentsResponse,
 } from './comment-api.js';
+export {
+  listCardAttachments,
+  uploadCardAttachment,
+  getAttachment,
+  getAttachmentFileUrl,
+  deleteAttachment,
+  type AttachmentItem,
+  type AttachmentCanonicalProvider,
+  type AttachmentUploadStatus,
+  type CardAttachmentsResponse,
+  type UploadAttachmentInput,
+  type UploadAttachmentResponse,
+  type DeleteAttachmentResponse,
+} from './media-api.js';

@@ -9,6 +9,10 @@ import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
 import { authRoutes } from './routes/auth.js';
 import {
+  attachmentRoutes,
+  cardAttachmentRoutes,
+} from './routes/attachments.js';
+import {
   boardActivityRoutes,
   cardActivityRoutes,
   workspaceActivityRoutes,
@@ -26,6 +30,7 @@ import { commandCenterRoutes } from './routes/command-center.js';
 import { healthRoutes } from './routes/health.js';
 import { kanbanRoutes } from './routes/kanban.js';
 import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
+import { mediaRoutes } from './routes/media.js';
 import { permissionRoutes } from './routes/permissions.js';
 import { realtimeRoutes } from './routes/realtime.js';
 import { workspaceRoutes } from './routes/workspaces.js';
@@ -79,11 +84,14 @@ app.route('/lists', listScopedCardRoutes);
 app.route('/cards', cardRoutes);
 app.route('/cards', cardActivityRoutes);
 app.route('/cards', cardCommentsRoutes);
+app.route('/cards', cardAttachmentRoutes);
 app.route('/comments', commentRoutes);
+app.route('/attachments', attachmentRoutes);
 app.route('/command-center', commandCenterRoutes);
 app.route('/invitations', invitationAcceptRoutes);
 app.route('/invitations', boardInvitationAcceptRoutes);
 app.route('/internal/realtime', realtimeRoutes);
+app.route('/internal/media', mediaRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);

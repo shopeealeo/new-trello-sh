@@ -24,6 +24,7 @@ export * from './validators/invitation.js';
 export * from './validators/permission.js';
 export * from './validators/lifecycle.js';
 export * from './validators/media.js';
+export * from './validators/attachment.js';
 export * from './validators/chat.js';
 export * from './validators/kanban.js';
 export * from './validators/activity.js';

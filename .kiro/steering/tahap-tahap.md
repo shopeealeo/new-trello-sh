@@ -24,7 +24,7 @@ inclusion: always
 | 11 | Kanban MVP Optimistic UI | ✅ Selesai |
 | 12 | Realtime Event Envelope dan Outbox | ✅ Selesai |
 | 13 | Activity Log dan Command Center | ✅ Selesai |
-| 14 | Media Upload ImgBB dan ImageKit Fallback | ⏳ |
+| 14 | Media Upload ImgBB dan ImageKit Fallback | ✅ Selesai |
 | 15 | Cron Backup, Google Sheets Export, dan Data Retention | ⏳ |
 | 16 | Testing, Security Review, dan Deployment | ⏳ |
 
@@ -488,19 +488,54 @@ inclusion: always
 
 ## Tahap 14 — Media Upload ImgBB dan ImageKit Fallback
 
-**Tujuan:** Aktifkan upload lampiran dengan ImgBB primary, ImageKit fallback.
+**Tujuan:** Aktifkan upload lampiran kartu dengan Cloudflare R2 sebagai staging sementara, ImgBB sebagai canonical URL utama, ImageKit sebagai fallback, retry 3x per hari sampai 7 hari, dan UI panel lampiran di kartu.
 
-**Output:**
-- `apps/worker/src/routes/attachments.ts` — POST upload, DELETE.
-- `apps/worker/src/services/upload.ts` — ImgBB + ImageKit client + fallback logic.
-- Validasi MIME + size + filename sanitization.
-- UI drop-zone + placeholder + progress.
-- Preview thumbnail di card.
-- Activity log untuk upload/delete.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- Binding R2 `MEDIA_BUCKET` ditambahkan di `apps/worker/wrangler.toml` (bucket dev `new-trello-media-dev`).
+- `apps/worker/src/env.ts` mengekspos `MEDIA_BUCKET`, plus env tambahan `IMGBB_UPLOAD_URL`, `IMAGEKIT_UPLOAD_URL`, `MEDIA_PROCESSOR_SECRET`, `MEDIA_PROVIDER_PRIMARY`, `MEDIA_PROVIDER_FALLBACK`, `MEDIA_MAX_FILE_SIZE_BYTES`, `MEDIA_ALLOWED_MIME_TYPES`.
+- Validator shared baru `packages/shared/src/validators/attachment.ts` — `validateCreateAttachmentMetadata`, `validateDeleteAttachmentInput`, `validateMediaProcessRequest`, plus helper `sanitizeAttachmentFilename`, `validateAttachmentMimeType`, `validateAttachmentSize`, konstanta `ATTACHMENT_MAX_SIZE_BYTES`, `ATTACHMENT_ALLOWED_MIME_TYPES`, `ATTACHMENT_BLOCKED_EXTENSIONS`.
+- Modul Worker media di `apps/worker/src/media/`:
+  - `media-types.ts` — tipe `AttachmentRow`, `AttachmentView`, `ProviderUploadResult`, `ProviderUploadError`.
+  - `media-validation.ts` — `loadMediaConfig(env)`, `normalizeMultipartInputs`, `looksLikeDeclaredImage` (magic bytes).
+  - `r2-storage-service.ts` — `buildAttachmentObjectKey`, `putAttachmentObject`, `getAttachmentObject`, `deleteAttachmentObject` dengan sanitasi path.
+  - `imgbb-service.ts` — `uploadToImgBB` dengan timeout 20 detik dan klasifikasi retryable.
+  - `imagekit-service.ts` — `uploadToImageKit` dengan HTTP Basic + private key (Worker Secret only).
+  - `media-job-service.ts` — `buildEnqueueJobStatement`, `markJobRunning/Success/Failure`, `computeNextRetryState` (3x/hari × 7 hari), `loadPendingJobs`.
+  - `attachment-service.ts` — `listAttachmentsForCard`, `getAttachmentRow`, `toAttachmentView`, `buildInsertAttachmentStatement`, `applyCanonicalUpdate`, `markR2Deleted`, `markUploadFailure`, `softDeleteAttachment`.
+  - `media-upload-service.ts` — `storeAndQueueAttachment` (validasi + R2 put + `db.batch(insert attachments, insert attachment_provider_assets, enqueue job, activity_logs, realtime_outbox)`).
+  - `media-retry-service.ts` — `runMediaProcessor` untuk endpoint internal.
+  - `media-idempotency.ts` — re-export helper Tahap 7.
+- Route baru di `apps/worker/src/routes/`:
+  - `attachments.ts` → `GET /cards/:cardId/attachments`, `POST /cards/:cardId/attachments` (multipart), `GET /attachments/:id`, `GET /attachments/:id/file` (proxy R2 ter-autentikasi), `DELETE /attachments/:id` (soft delete).
+  - `media.ts` → `POST /internal/media/process` (dilindungi `X-Media-Processor-Secret`).
+- `apps/worker/src/index.ts` mount semua route baru.
+- Frontend API `apps/web/src/lib/api/media-api.ts` + `apiUpload` / `buildAbsoluteApiUrl` helper baru di `client.ts`.
+- Svelte store `apps/web/src/lib/stores/media-store.ts` — load / upload (optimistic dengan `URL.createObjectURL`) / delete / `applyRealtimeAttachmentEvent`.
+- `realtime-store.ts` meneruskan event `attachment` ke `mediaStore`.
+- Komponen UI `apps/web/src/lib/components/media/`: `AttachmentPanel.svelte`, `AttachmentUploader.svelte`, `CameraCaptureButton.svelte`, `FilePickerButton.svelte`, `AttachmentGrid.svelte`, `AttachmentItem.svelte`, `AttachmentPreview.svelte`, `AttachmentLightbox.svelte`, `AttachmentStatusBadge.svelte`, `AttachmentActionsMenu.svelte`.
+- Utility `apps/web/src/lib/utils/format-bytes.ts`.
+- Halaman papan `/app/workspaces/[workspaceId]/boards/[boardId]` merender `AttachmentPanel` di samping `CardCommentsPanel` saat URL memiliki `?card=<id>`.
+- `.env.example` diperbarui dengan placeholder lengkap Tahap 14; tidak ada key asli.
+- `docs/tahap-14-media-upload-imgbb-imagekit.md` — laporan 20 bab.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle ~475 KiB / gzip ~85 KiB.
+- `npm run test:worker` → 303/303 tests pass.
+- Secret scan + sweep user-facing Bahasa Indonesia bersih.
 
 **Belum boleh:**
-- Cron backup (Tahap 15).
-- Analytics.
+- Cron trigger otomatis untuk retry / delete R2 (Tahap 15).
+- Telegram photo send runtime (Tahap 15).
+- Runtime chat room penuh (post-MVP).
+- Hardening RTDB rules (Tahap 16).
+- OCR / transcoding / AI pipeline.
+- Attachment di komentar kartu.
+- Upload non-image (PDF, dokumen) — ditunda pasca MVP.
 
 ---
 

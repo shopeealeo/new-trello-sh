@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 13 selesai, siap Tahap 14**
-> Riwayat Aktivitas, Pusat Perintah, dan komentar kartu dasar sudah aktif: endpoint `GET /workspaces/:id/activity`, `GET /boards/:id/activity`, `GET /cards/:id/activity` membaca langsung dari `activity_logs` dengan filter visibility + kategori per peran. Pusat Perintah global (`Cmd+K` / `Ctrl+K`) mencari Ruang Kerja, Papan, Daftar, Kartu, dan Anggota yang terlihat oleh user (tanpa aksi destruktif). Komentar kartu teks-dasar menulis activity log + envelope realtime via pola outbox yang sama. Deep link `?card=<id>` membuka `EditCardModal` + panel komentar. 263 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses, typecheck 0 error / 0 warning. Tahap 14 akan membangun media upload ImgBB + ImageKit fallback.
+> Status project: **Tahap 14 selesai, siap Tahap 15**
+> Pipeline lampiran kartu aktif: upload multipart ke Worker disimpan ke Cloudflare R2 sebagai sumber sementara, lalu job internal mendorongnya ke ImgBB sebagai canonical URL (atau ImageKit bila ImgBB gagal). Retry 3x per hari selama maksimum 7 hari; R2 baru dihapus setelah canonical sukses dan jeda 24 jam terpenuhi. Tombol Ambil dari Kamera (input capture) dan Pilih Berkas tersedia di panel kartu, lengkap dengan pratinjau, lightbox, dan badge status Bahasa Indonesia. Semua mutasi media menulis Activity Log + Realtime Outbox dengan permission engine Worker sebagai otoritas akhir. 303 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~475 KiB / gzip ~85 KiB), typecheck 0 error / 0 warning. Tahap 15 berikutnya adalah cron backup, purge, retry jobs, dan Telegram notifications.
 
 ---
 
@@ -144,6 +144,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec Kanban MVP + List/Card API (Tahap 11): `docs/tahap-11-kanban-mvp-optimistic-ui.md`
 - Spec realtime event envelope + outbox publisher (Tahap 12): `docs/tahap-12-realtime-event-envelope-outbox.md`
 - Spec activity log + Pusat Perintah + komentar kartu dasar (Tahap 13): `docs/tahap-13-activity-log-command-center.md`
+- Spec media upload R2 + ImgBB + ImageKit fallback (Tahap 14): `docs/tahap-14-media-upload-imgbb-imagekit.md`
 - Draft Firebase RTDB rules (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
@@ -167,7 +168,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 11 — Kanban MVP Optimistic UI
 - [x] Tahap 12 — Realtime Event Envelope & Outbox
 - [x] Tahap 13 — Activity Log & Command Center
-- [ ] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
+- [x] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
 - [ ] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
 - [ ] Tahap 16 — Testing, Security Review, Deployment
 

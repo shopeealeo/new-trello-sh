@@ -204,3 +204,87 @@ export function apiDelete<T>(
 ): Promise<T> {
   return coreFetch<T>('DELETE', path, body ?? null, options);
 }
+
+// ---------------------------------------------------------------------------
+// Multipart upload helper — jangan set Content-Type manual, biarkan browser
+// memproduksi boundary. Dipakai oleh media-api.
+// ---------------------------------------------------------------------------
+
+export async function apiUpload<T>(
+  path: string,
+  form: FormData,
+  options: ApiCallOptions = {},
+): Promise<T> {
+  const authenticated = options.authenticated !== false;
+  const headers: Record<string, string> = {
+    Accept: 'application/json',
+    ...(options.headers ?? {}),
+  };
+  // Pastikan caller tidak menyisipkan Content-Type manual yang bisa merusak
+  // boundary multipart.
+  delete headers['Content-Type'];
+  delete headers['content-type'];
+
+  if (authenticated) {
+    try {
+      const token = await getFreshIdToken();
+      if (!token) {
+        const err = new ApiClientError({
+          status: 401,
+          code: 'UNAUTHORIZED',
+          message: 'Sesi Anda sudah berakhir. Silakan masuk kembali.',
+        });
+        await handleFailureSideEffects(err);
+        throw err;
+      }
+      headers.Authorization = `Bearer ${token}`;
+    } catch (err) {
+      if (err instanceof ApiClientError) throw err;
+      throw createNetworkError(err);
+    }
+  }
+
+  let res: Response;
+  try {
+    const fetchInit: RequestInit = {
+      method: 'POST',
+      headers,
+      body: form,
+    };
+    if (options.signal) fetchInit.signal = options.signal;
+    res = await fetch(buildUrl(path, options.query), fetchInit);
+  } catch (err) {
+    throw createNetworkError(err);
+  }
+
+  const envelope = await parseEnvelope<T>(res);
+  if ('ok' in envelope && envelope.ok === true) {
+    return envelope.data;
+  }
+  const apiError = new ApiClientError({
+    status: res.status,
+    code:
+      'error' in envelope && envelope.error?.code
+        ? envelope.error.code
+        : 'INTERNAL_ERROR',
+    message:
+      'error' in envelope && envelope.error?.message
+        ? envelope.error.message
+        : `HTTP ${res.status}`,
+    details:
+      'error' in envelope && envelope.error?.details !== undefined
+        ? envelope.error.details
+        : undefined,
+  });
+  await handleFailureSideEffects(apiError);
+  throw apiError;
+}
+
+// ---------------------------------------------------------------------------
+// URL helpers
+// ---------------------------------------------------------------------------
+
+/** Dapatkan URL absolut (dengan base API) untuk resource tertentu. */
+export function buildAbsoluteApiUrl(path: string): string {
+  return buildUrl(path);
+}

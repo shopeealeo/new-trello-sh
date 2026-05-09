@@ -29,3 +29,4 @@ export {
 export { activityStore, type ActivityStoreState, type ActivityScope } from './activity-store.js';
 export { commandStore, type CommandStoreState } from './command-store.js';
 export { commentStore, type CommentStoreState } from './comment-store.js';
+export { mediaStore, type CardAttachmentsState, type OptimisticUpload } from './media-store.js';

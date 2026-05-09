@@ -16,6 +16,7 @@ import {
   type SubscribeResult,
 } from '../firebase/realtime.js';
 import { kanbanStore } from './kanban-store.js';
+import { mediaStore } from './media-store.js';
 import { sessionStore } from './session-store.js';
 import { toastStore } from './toast-store.js';
 import { commentStore } from './comment-store.js';
@@ -79,6 +80,20 @@ function createRealtimeStore() {
       commentStore.applyRealtimeCommentEvent(envelope);
       // Refresh activity timeline bila sedang aktif dalam scope papan/kartu
       // yang sama (D1 tetap source of truth).
+      void activityStore.refresh();
+      return;
+    }
+    if (entity === 'attachment') {
+      mediaStore.applyRealtimeAttachmentEvent({
+        entity_type: envelope.entity_type,
+        action: envelope.action,
+        entity_id: envelope.entity_id,
+        workspace_id: envelope.workspace_id,
+        board_id: envelope.board_id,
+        payload: envelope.payload,
+        after: envelope.after,
+        mutation_id: envelope.mutation_id,
+      });
       void activityStore.refresh();
       return;
     }

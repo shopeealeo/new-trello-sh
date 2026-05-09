@@ -26,6 +26,7 @@
   import ActivityTimeline from '$lib/components/activity/ActivityTimeline.svelte';
   import EditCardModal from '$lib/components/kanban/EditCardModal.svelte';
   import CardCommentsPanel from '$lib/components/comments/CardCommentsPanel.svelte';
+  import AttachmentPanel from '$lib/components/media/AttachmentPanel.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
@@ -288,6 +289,12 @@
         {/if}
 
         {#if focusedCardId && focusedCard && session}
+          <Card>
+            <AttachmentPanel
+              cardId={focusedCard.id}
+              currentUserId={session.user.id}
+            />
+          </Card>
           <Card>
             <CardCommentsPanel
               cardId={focusedCard.id}
