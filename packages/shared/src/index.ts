@@ -1,0 +1,22 @@
+// packages/shared/src/index.ts
+// Barrel file for @new-trello/shared.
+
+export * from './enums.js';
+export * from './permissions.js';
+export * from './lifecycle.js';
+
+export * from './types/identity.js';
+export * from './types/workspace.js';
+export * from './types/board.js';
+export * from './types/kanban.js';
+export * from './types/activity.js';
+export * from './types/realtime.js';
+export * from './types/backup.js';
+export * from './types/purge.js';
+export * from './types/notification.js';
+
+export * from './validators/common.js';
+export * from './validators/identity.js';
+export * from './validators/invitation.js';
+export * from './validators/permission.js';
+export * from './validators/lifecycle.js';

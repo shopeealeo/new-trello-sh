@@ -1,8 +1,0 @@
-# Placeholder — folder ini akan berisi shared code untuk frontend dan worker.
-# Rencana isi:
-# - src/types/        — TypeScript types (User, Workspace, Board, List, Card, Invitation, ActivityLog)
-# - src/permissions/  — Permission keys enum dan definisi action
-# - src/events/       — Realtime event envelope types dan builder
-# - src/constants/    — Konstanta role, action_type, dll
-# - src/validators/   — Schema validation (zod) bersama
-# Akan di-scaffold pada Tahap 2/3.

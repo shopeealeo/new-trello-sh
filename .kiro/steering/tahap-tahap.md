@@ -13,7 +13,7 @@ inclusion: always
 | 1 | Inisialisasi Project Baru dan Blueprint Arsitektur | ✅ Selesai |
 | 2 | Kiro Steering Files | ✅ Selesai |
 | 3 | Product Spec: Master Account, Invite, Permission | ✅ Selesai |
-| 4 | D1 Database Schema | ⏳ |
+| 4 | D1 Database Schema | ✅ Selesai |
 | 5 | Firebase Auth Verification dan User Mapping | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
@@ -87,21 +87,29 @@ inclusion: always
 
 ## Tahap 4 — D1 Database Schema
 
-**Tujuan:** Mendesain dan menulis schema inti D1. Migration pertama yang bisa di-apply ke dev DB.
+**Tujuan:** Mendesain dan menulis schema inti D1 + foundation untuk data lifecycle, backup via Google Apps Script, purge, dan Telegram notification. Migration pertama yang siap di-apply ke dev D1.
 
-**Output:**
-- `migrations/0001_init.sql` — seluruh tabel inti (master_accounts, users, workspaces, workspace_members, boards, board_members, board_permission_overrides, invitations, lists, cards, card_assignees, labels, card_labels, card_comments, attachments, activity_logs, realtime_outbox, backup_runs, purge_runs).
-- Index dan constraint sesuai `database-conventions.md`.
-- `packages/shared/src/types/` — TypeScript types untuk semua entitas.
-- `packages/shared/src/constants/` — enum role, action, status.
-- `packages/shared/src/validators/` — zod schemas awal untuk entitas.
-- Skrip `npm run migrate` aktif.
-- Dokumen `docs/tahap-4-schema-d1.md` dengan ER diagram sederhana.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `migrations/0001_init.sql` — 35 tabel inti (identity, kanban, audit, realtime, notification, idempotency/job control, analytics/search foundation).
+- `packages/shared/src/enums.ts` — 20 enum union (roles, statuses, retention modes, dll).
+- `packages/shared/src/permissions.ts` — ~60 permission keys termasuk system scope.
+- `packages/shared/src/lifecycle.ts` — konstanta retention + helper `normalizeRetentionMonth`, `getTargetBackupMonth`, `isEligibleForHistoricalPurge`, `getActiveRetentionMonths`.
+- `packages/shared/src/types/` — 9 file types per domain.
+- `packages/shared/src/validators/` — hand-rolled validators (common, identity, invitation, permission, lifecycle) dengan `ValidationError` class; belum pakai zod (zod dipasang di Tahap 5 jika diperlukan).
+- `packages/shared/src/index.ts` — barrel export.
+- `packages/shared/package.json` — `@new-trello/shared` v0.1.0 tanpa dependency.
+- `.env.example` — tambah Telegram, GAS backup, data lifecycle placeholders.
+- `docs/tahap-4-d1-database-schema.md` — dokumentasi schema 20 bab.
+- `docs/tahap-4-backup-gas-telegram-contract.md` — kontrak Worker ↔ GAS ↔ Telegram dengan template pesan Bahasa Indonesia.
 
 **Belum boleh:**
-- Worker logic (hanya schema, types, validators).
+- Worker logic runtime.
 - UI.
-- Auth verification.
+- Cron implementation penuh.
+- Google Apps Script production code.
+- Telegram sender runtime.
 
 ---
 

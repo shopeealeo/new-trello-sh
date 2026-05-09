@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 3 selesai, siap Tahap 4**
-> Fondasi repository, seluruh Kiro steering files, dan spesifikasi produk untuk master account, sistem undangan, dan permission model sudah selesai. Tahap 4 akan menulis schema D1 awal berdasarkan tiga spec ini.
+> Status project: **Tahap 4 selesai, siap Tahap 5**
+> Fondasi repository, seluruh Kiro steering files, tiga product spec Tahap 3, dan D1 schema awal + data lifecycle + backup/Telegram contract foundation sudah selesai. Tahap 5 akan scaffold Cloudflare Worker dengan Hono.js, verifikasi Firebase ID token, dan mapping user ke `users`/`master_accounts`/`*_members`/`*_invitations`.
 
 ---
 
@@ -110,6 +110,9 @@ npm run lint
 - Spec master account: `docs/tahap-3-spec-master-account.md`
 - Spec sistem undangan: `docs/tahap-3-spec-invitation-system.md`
 - Spec permission model: `docs/tahap-3-spec-permission-model.md`
+- Spec D1 schema + data lifecycle: `docs/tahap-4-d1-database-schema.md`
+- Spec backup GAS + Telegram contract: `docs/tahap-4-backup-gas-telegram-contract.md`
+- Migration awal: `migrations/0001_init.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
 
 ---
@@ -119,7 +122,8 @@ npm run lint
 - [x] Tahap 1 — Blueprint & Inisialisasi Fondasi
 - [x] Tahap 2 — Kiro Steering Files
 - [x] Tahap 3 — Product Spec: Master Account, Invite, Permission
-- [ ] Tahap 4 — D1 Database Schema
+- [x] Tahap 4 — D1 Database Schema
+- [ ] Tahap 5 — Firebase Auth Verification & User Mapping
 - [ ] Tahap 5 — Firebase Auth Verification & User Mapping
 - [ ] Tahap 6 — Permission Engine
 - [ ] Tahap 7 — Workspace & Invitation API
