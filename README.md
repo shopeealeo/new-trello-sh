@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 7 selesai, siap Tahap 8**
-> Fondasi + Kiro steering + product specs + D1 schema + media/chat/routing + Firebase Auth Worker + permission engine + Workspace API & Workspace Invitation API sudah selesai. 97 unit tests pass, wrangler dry-run bundle 205 KiB (gz ~43 KiB). Tahap 8 akan membangun Board + Board-Scoped Invite API.
+> Status project: **Tahap 8 selesai, siap Tahap 9**
+> Backend Worker lengkap dari /auth sampai board + board invitation + board member + board permission override. 168 unit tests pass, wrangler dry-run bundle ~230 KiB (gz ~48 KiB). Tahap 9 akan scaffold SvelteKit frontend dengan Firebase Auth + protected layout.
 
 ---
 
@@ -127,6 +127,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec Firebase Auth + user mapping (Tahap 5): `docs/tahap-5-auth-user-mapping.md`
 - Spec permission engine + middleware (Tahap 6): `docs/tahap-6-permission-engine.md`
 - Spec workspace + invitation API (Tahap 7): `docs/tahap-7-workspace-invitation-api.md`
+- Spec board + board-scoped invitation API (Tahap 8): `docs/tahap-8-board-scoped-invitation-api.md`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -143,7 +144,8 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 5 — Firebase Auth Verification & User Mapping
 - [x] Tahap 6 — Permission Engine
 - [x] Tahap 7 — Workspace & Invitation API
-- [ ] Tahap 8 — Board & Board-Scoped Invite API
+- [x] Tahap 8 — Board & Board-Scoped Invite API
+- [ ] Tahap 9 — Frontend Auth & Protected Layout
 - [ ] Tahap 5 — Firebase Auth Verification & User Mapping
 - [ ] Tahap 6 — Permission Engine
 - [ ] Tahap 7 — Workspace & Invitation API

@@ -18,7 +18,8 @@ inclusion: always
 | 5 | Firebase Auth Verification dan User Mapping | ✅ Selesai |
 | 6 | Permission Engine | ✅ Selesai |
 | 7 | Workspace dan Invitation API | ✅ Selesai |
-| 8 | Board dan Board-Scoped Invite API | ⏳ |
+| 8 | Board dan Board-Scoped Invite API | ✅ Selesai |
+| 9 | Frontend Auth dan Protected Layout | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
 | 8 | Board dan Board-Scoped Invite API | ⏳ |
@@ -241,20 +242,29 @@ inclusion: always
 
 ## Tahap 8 — Board dan Board-Scoped Invite API
 
-**Tujuan:** Endpoint board CRUD, board member management, board permission override, dan board-scoped invitation.
+**Tujuan:** Board CRUD, board invitation flow, board member management, dan board permission override.
 
-**Output:**
-- `apps/worker/src/routes/boards.ts` — GET list (filter by access), POST create, GET detail, PATCH, archive/restore, delete (soft).
-- `apps/worker/src/routes/boardMembers.ts` — add member, remove, role change.
-- `apps/worker/src/routes/boardPermissions.ts` — override add/remove.
-- Extend `invitations.ts` untuk `scope='board'` flow, termasuk auto-create `limited_guest` di workspace.
-- Filter list board untuk user `limited_guest` atau `assigned_boards_only`.
-- Semua endpoint pakai permission engine.
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `apps/worker/src/routes/boards.ts` + `workspaceScopedBoardRoutes` untuk list/create per workspace.
+- `apps/worker/src/routes/board-invitations.ts` + `boardInvitationAcceptRoutes` untuk standalone accept.
+- `apps/worker/src/routes/board-members.ts`.
+- `apps/worker/src/routes/board-permissions.ts`.
+- `apps/worker/src/boards/board-service.ts` — list/create/get/update/archive/restore/softDelete + count summary.
+- `apps/worker/src/boards/board-invitation-service.ts` — list/create (idempotent resend)/revoke/accept + auto-create limited_guest.
+- `apps/worker/src/boards/board-member-service.ts` — list/update/remove + recoverability helper.
+- `apps/worker/src/boards/board-permission-service.ts` — getBoardUserPermissions/upsert/revoke override.
+- `apps/worker/src/boards/board-slug.ts` + `board-idempotency.ts` (re-export Tahap 7 helper).
+- Validator tambahan di `@new-trello/shared`: 11 helper baru (validateCreateBoardRequest, validateUpdateBoardRequest, validateBoardLifecycleInput, validateCreateBoardInvitationRequest, validateRevokeBoardInvitationRequest, validateAcceptBoardInvitationRequest, validateUpdateBoardMemberRequest, validateRemoveBoardMemberRequest, validateBoardPermissionOverrideRequest, validateDeleteBoardPermissionOverrideRequest) + isBoardApplicablePermission.
+- `apps/worker/src/boards/__tests__/*` — 71 tests baru (168 total).
+- `docs/tahap-8-board-scoped-invitation-api.md` — 18 bab.
 
 **Belum boleh:**
-- List/Card CRUD (Tahap 11).
-- UI.
-- Realtime publisher.
+- List/Card API penuh.
+- Drag-and-drop.
+- UI frontend.
+- Media runtime.
 
 ---
 

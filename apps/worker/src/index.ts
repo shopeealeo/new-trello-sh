@@ -8,6 +8,13 @@ import { corsMiddleware } from './http/cors.js';
 import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
 import { authRoutes } from './routes/auth.js';
+import {
+  boardInvitationAcceptRoutes,
+  boardInvitationRoutes,
+} from './routes/board-invitations.js';
+import { boardMemberRoutes } from './routes/board-members.js';
+import { boardPermissionRoutes } from './routes/board-permissions.js';
+import { boardRoutes, workspaceScopedBoardRoutes } from './routes/boards.js';
 import { healthRoutes } from './routes/health.js';
 import { permissionRoutes } from './routes/permissions.js';
 import { workspaceRoutes } from './routes/workspaces.js';
@@ -47,7 +54,13 @@ app.route('/permissions', permissionRoutes);
 app.route('/workspaces', workspaceRoutes);
 app.route('/workspaces', workspaceInvitationRoutes);
 app.route('/workspaces', workspaceMemberRoutes);
+app.route('/workspaces', workspaceScopedBoardRoutes);
+app.route('/boards', boardRoutes);
+app.route('/boards', boardInvitationRoutes);
+app.route('/boards', boardMemberRoutes);
+app.route('/boards', boardPermissionRoutes);
 app.route('/invitations', invitationAcceptRoutes);
+app.route('/invitations', boardInvitationAcceptRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);
