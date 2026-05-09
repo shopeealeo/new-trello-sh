@@ -16,7 +16,8 @@ inclusion: always
 | 4 | D1 Database Schema | ✅ Selesai |
 | 4.1 | Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum) | ✅ Selesai |
 | 5 | Firebase Auth Verification dan User Mapping | ✅ Selesai |
-| 6 | Permission Engine | ⏳ |
+| 6 | Permission Engine | ✅ Selesai |
+| 7 | Workspace dan Invitation API | ⏳ |
 | 6 | Permission Engine | ⏳ |
 | 7 | Workspace dan Invitation API | ⏳ |
 | 8 | Board dan Board-Scoped Invite API | ⏳ |
@@ -182,20 +183,29 @@ inclusion: always
 
 ## Tahap 6 — Permission Engine
 
-**Tujuan:** Membangun permission service di Worker yang mengevaluasi role + override + action map sesuai `permissions.md`.
+**Tujuan:** Membangun permission engine runtime, role matrix, context loaders, `requirePermission()` middleware, dan effective permission evaluator untuk UI.
 
-**Output:**
-- `apps/worker/src/services/permission.ts` — `PermissionService.check()`.
-- `packages/shared/src/permissions/` — permission key enum, default matrix per role.
-- Middleware `requirePermission(action)` untuk Hono.
-- Helper `loadBoardContext(boardId)` untuk memuat resource + evaluasi context.
-- Unit test awal untuk matriks role × action (placeholder, Vitest di-setup ringkas).
-- Caching singkat user context (60 detik).
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `packages/shared/src/role-matrix.ts` — WORKSPACE_ROLE_MATRIX, BOARD_ROLE_MATRIX, CHAT_ROOM_ROLE_MATRIX + helpers.
+- `apps/worker/src/permissions/permission-types.ts` — PermissionSubject, PermissionContext, LoadedPermissionContext, PermissionDecision, 15+ source/reason enums.
+- `apps/worker/src/permissions/permission-service.ts` — `hasPermission()` + `resolvePermission()` (pure) dengan 11 prioritas.
+- `apps/worker/src/permissions/permission-middleware.ts` — `requirePermission(key, getContext?)` + `loadPermissionSubject` (cached).
+- `apps/worker/src/permissions/permission-errors.ts` — `permissionDeniedError` dengan pesan Bahasa Indonesia per scope.
+- `apps/worker/src/permissions/effective-permissions-service.ts` — `getEffectivePermissions` batch evaluator.
+- `apps/worker/src/permissions/role-matrix.ts` — re-export shared matrix.
+- `apps/worker/src/context/{workspace,board,list,card,chat-room}-context.ts` — loaders dengan prepared statement.
+- `apps/worker/src/routes/permissions.ts` — `GET /permissions/effective` read-only endpoint.
+- `apps/worker/src/auth/visibility-service.ts` — `getVisibleBoards` refined (owner/admin full, member full_workspace non-private, assigned_boards_only via board_members).
+- `apps/worker/src/permissions/__tests__/*.ts` — 47 unit tests (role matrix + permission resolver + visibility-after-invite ordering).
+- `apps/worker/vitest.config.ts` — vitest config dengan alias `@new-trello/shared`.
+- `docs/tahap-6-permission-engine.md` — 18 bab dokumentasi.
 
 **Belum boleh:**
-- Endpoint business logic (mutation).
-- Activity log service (walaupun bisa disiapkan interface-nya).
-- Realtime service.
+- Mutation API (workspace/board/card/list CRUD).
+- Permission update API (override add/remove).
+- UI frontend.
 
 ---
 

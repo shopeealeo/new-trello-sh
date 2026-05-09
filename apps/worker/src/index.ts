@@ -9,6 +9,7 @@ import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
 import { authRoutes } from './routes/auth.js';
 import { healthRoutes } from './routes/health.js';
+import { permissionRoutes } from './routes/permissions.js';
 
 const app = new Hono<{ Bindings: Env }>();
 
@@ -36,6 +37,7 @@ app.notFound((c) => {
 
 app.route('/health', healthRoutes);
 app.route('/auth', authRoutes);
+app.route('/permissions', permissionRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);

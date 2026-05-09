@@ -60,11 +60,17 @@ export async function getVisibleWorkspaces(
 }
 
 /**
- * Boards visible to the user. Implements the simple MVP rule:
- *   - assigned_boards_only -> only boards in board_members.
- *   - full_workspace       -> boards in workspace where visibility != 'private'
- *                              OR user has explicit board_members entry.
- * Deleted boards and soft-archived workspaces are excluded.
+ * Boards visible to the user. Rules (mirrors priority in
+ * apps/worker/src/permissions/permission-service.ts):
+ *   - Always hidden: boards with deleted_at != NULL.
+ *   - Workspace owner/admin with full_workspace -> all non-deleted boards in
+ *     their workspaces (including 'private' / 'assigned_only' since owner
+ *     shortcut applies).
+ *   - Member/viewer with full_workspace -> boards whose visibility is
+ *     'workspace' (not 'private'/'assigned_only') OR where user has an
+ *     explicit board_members row.
+ *   - assigned_boards_only (incl. limited_guest) -> only boards present in
+ *     board_members for the user.
  */
 export async function getVisibleBoards(
   db: D1Database,
@@ -78,13 +84,15 @@ export async function getVisibleBoards(
     visibility: 'workspace' | 'private' | 'assigned_only';
     board_role: BoardRole | null;
     workspace_access_scope: AccessScope | null;
+    workspace_role: 'owner' | 'admin' | 'manager' | 'member' | 'viewer' | 'limited_guest' | null;
   }>(
     db
       .prepare(
         `SELECT
            b.id, b.workspace_id, b.name, b.slug, b.visibility,
-           bm.role        AS board_role,
-           wm.access_scope AS workspace_access_scope
+           bm.role         AS board_role,
+           wm.access_scope AS workspace_access_scope,
+           wm.role         AS workspace_role
          FROM boards b
          LEFT JOIN workspace_members wm
            ON wm.workspace_id = b.workspace_id
@@ -96,17 +104,25 @@ export async function getVisibleBoards(
           AND bm.status = 'active'
          WHERE b.deleted_at IS NULL
            AND (
+             -- Case A: explicit board membership — always visible.
              bm.id IS NOT NULL
              OR (
+               -- Case B: workspace owner/admin with full_workspace — all boards.
                wm.id IS NOT NULL
                AND wm.access_scope = 'full_workspace'
-               AND b.visibility <> 'private'
-               AND b.visibility <> 'assigned_only'
+               AND wm.role IN ('owner','admin')
+             )
+             OR (
+               -- Case C: regular full_workspace member — non-private/non-assigned.
+               wm.id IS NOT NULL
+               AND wm.access_scope = 'full_workspace'
+               AND b.visibility = 'workspace'
              )
            )
          ORDER BY b.workspace_id, b.position ASC`,
       )
       .bind(userId, userId),
   );
-  return rows;
+  // Drop the workspace_role helper field before returning.
+  return rows.map(({ workspace_role: _wr, ...rest }) => rest);
 }

@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 5 selesai, siap Tahap 6**
-> Fondasi repository + steering files + product specs + D1 schema + media/chat/routing addendum + Firebase Auth verification Worker dengan endpoint `/health`, `/auth/session`, `/me` sudah selesai. Tahap 6 akan membangun permission engine penuh di Worker.
+> Status project: **Tahap 6 selesai, siap Tahap 7**
+> Fondasi repository + steering files + product specs + D1 schema + media/chat/routing addendum + Firebase Auth Worker + permission engine dengan role matrix, context loaders, `requirePermission()` middleware, effective-permissions evaluator, dan 47 unit tests sudah selesai. Tahap 7 akan membangun Workspace dan Invitation API.
 
 ---
 
@@ -103,6 +103,9 @@ npm run migrate:remote
 # Build Worker (dry-run untuk validasi bundle)
 npm run build:worker
 
+# Test Worker (vitest)
+npm run test:worker
+
 # Deploy Worker
 npm run deploy:worker
 
@@ -122,6 +125,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec backup GAS + Telegram contract: `docs/tahap-4-backup-gas-telegram-contract.md`
 - Spec media capture + chat + tag routing (addendum 4.1): `docs/tahap-4-1-media-chat-routing-design.md`
 - Spec Firebase Auth + user mapping (Tahap 5): `docs/tahap-5-auth-user-mapping.md`
+- Spec permission engine + middleware (Tahap 6): `docs/tahap-6-permission-engine.md`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -136,7 +140,8 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 4 — D1 Database Schema
 - [x] Tahap 4.1 — Media Capture, R2, Telegram, Chat Room, Tag Routing (addendum)
 - [x] Tahap 5 — Firebase Auth Verification & User Mapping
-- [ ] Tahap 6 — Permission Engine
+- [x] Tahap 6 — Permission Engine
+- [ ] Tahap 7 — Workspace & Invitation API
 - [ ] Tahap 5 — Firebase Auth Verification & User Mapping
 - [ ] Tahap 6 — Permission Engine
 - [ ] Tahap 7 — Workspace & Invitation API

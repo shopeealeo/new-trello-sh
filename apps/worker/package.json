@@ -11,6 +11,8 @@
     "deploy": "wrangler deploy",
     "deploy:staging": "wrangler deploy --env staging",
     "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "migrate:local": "wrangler d1 migrations apply new-trello --local",
     "migrate:remote": "wrangler d1 migrations apply new-trello --remote"
   },
@@ -21,6 +23,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "4.20250109.0",
     "typescript": "5.7.2",
+    "vitest": "^4.1.5",
     "wrangler": "3.99.0"
   }
 }

@@ -25,3 +25,5 @@ export * from './validators/permission.js';
 export * from './validators/lifecycle.js';
 export * from './validators/media.js';
 export * from './validators/chat.js';
+
+export * from './role-matrix.js';
