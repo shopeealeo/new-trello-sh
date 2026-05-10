@@ -326,6 +326,7 @@ export interface KanbanListRow {
   board_id: string;
   name: string;
   position: string;
+  color?: string | null;
   created_by: string;
   created_at: number;
   updated_at: number;
@@ -340,6 +341,12 @@ export interface CardLabel {
   color: string;
 }
 
+export interface CardCover {
+  attachment_id: string;
+  url: string;
+  thumb_url: string | null;
+}
+
 export interface KanbanCardRow {
   id: string;
   workspace_id: string;
@@ -352,6 +359,7 @@ export interface KanbanCardRow {
   priority: CardPriority | null;
   due_at: number | null;
   completed_at: number | null;
+  cover_attachment_id?: string | null;
   created_by: string;
   created_at: number;
   updated_at: number;
@@ -359,6 +367,9 @@ export interface KanbanCardRow {
   deleted_at: number | null;
   server_revision: number;
   labels?: CardLabel[];
+  attachment_count?: number;
+  comment_count?: number;
+  cover?: CardCover | null;
 }
 
 export interface KanbanListWithCards extends KanbanListRow {
@@ -404,6 +415,7 @@ export interface UpdateListInput {
   mutation_id: string;
   expected_revision: number;
   name?: string;
+  color?: string | null;
 }
 
 export function updateList(
@@ -506,6 +518,7 @@ export interface UpdateCardInput {
   description?: string | null;
   priority?: CardPriority | null;
   due_at?: number | null;
+  cover_attachment_id?: string | null;
 }
 
 export function updateCard(

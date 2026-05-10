@@ -24,13 +24,19 @@ export interface BoardMinimalView {
 export interface ListWithCardsView extends ListRowView {
   is_collapsed: boolean;
   card_count: number;
-  cards: (CardRowView & { labels: CardLabelView[] })[];
+  cards: (CardRowView & { labels: CardLabelView[]; attachment_count: number; comment_count: number; cover: CardCoverView | null })[];
 }
 
 export interface CardLabelView {
   id: string;
   name: string;
   color: string;
+}
+
+export interface CardCoverView {
+  attachment_id: string;
+  url: string;
+  thumb_url: string | null;
 }
 
 export interface KanbanSnapshotView {
@@ -59,7 +65,7 @@ export async function getKanbanSnapshot(params: {
     throw Errors.forbidden('Papan tidak ditemukan atau Anda tidak memiliki akses.');
   }
 
-  const [lists, cards, preferences, cardLabels] = await Promise.all([
+  const [lists, cards, preferences, cardLabels, cardCounts, cardCovers] = await Promise.all([
     listListsForBoard(db, boardId, includeArchived ? { includeArchived: true } : {}),
     listCardsForBoard(db, boardId, includeArchived ? { includeArchived: true } : {}),
     all<{ list_id: string; is_collapsed: number }>(
@@ -86,6 +92,29 @@ export async function getKanbanSnapshot(params: {
         )
         .bind(boardId),
     ),
+    all<{ card_id: string; attachment_count: number; comment_count: number }>(
+      db
+        .prepare(
+          `SELECT c.id as card_id,
+                  (SELECT COUNT(*) FROM attachments a WHERE a.card_id = c.id AND a.deleted_at IS NULL) as attachment_count,
+                  (SELECT COUNT(*) FROM card_comments cc WHERE cc.card_id = c.id AND cc.deleted_at IS NULL) as comment_count
+             FROM cards c
+            WHERE c.board_id = ? AND c.deleted_at IS NULL`,
+        )
+        .bind(boardId),
+    ),
+    all<{ card_id: string; attachment_id: string; url: string; thumb_url: string | null }>(
+      db
+        .prepare(
+          `SELECT c.id as card_id, a.id as attachment_id, a.url, a.thumbnail_url as thumb_url
+             FROM cards c
+             JOIN attachments a ON a.id = c.cover_attachment_id
+            WHERE c.board_id = ?
+              AND c.deleted_at IS NULL
+              AND a.deleted_at IS NULL`,
+        )
+        .bind(boardId),
+    ),
   ]);
 
   const collapseMap = new Map<string, boolean>();
@@ -103,12 +132,33 @@ export async function getKanbanSnapshot(params: {
     });
   }
 
-  const cardsByList = new Map<string, (CardRowView & { labels: CardLabelView[] })[]>();
+  const countsByCard = new Map<string, { attachment_count: number; comment_count: number }>();
+  for (const cc of cardCounts) {
+    countsByCard.set(cc.card_id, {
+      attachment_count: cc.attachment_count,
+      comment_count: cc.comment_count,
+    });
+  }
+
+  const coverByCard = new Map<string, CardCoverView>();
+  for (const cover of cardCovers) {
+    coverByCard.set(cover.card_id, {
+      attachment_id: cover.attachment_id,
+      url: cover.url,
+      thumb_url: cover.thumb_url,
+    });
+  }
+
+  const cardsByList = new Map<string, (CardRowView & { labels: CardLabelView[]; attachment_count: number; comment_count: number; cover: CardCoverView | null })[]>();
   for (const c of cards) {
     if (!cardsByList.has(c.list_id)) cardsByList.set(c.list_id, []);
+    const counts = countsByCard.get(c.id) ?? { attachment_count: 0, comment_count: 0 };
     cardsByList.get(c.list_id)!.push({
       ...c,
       labels: labelsByCard.get(c.id) ?? [],
+      attachment_count: counts.attachment_count,
+      comment_count: counts.comment_count,
+      cover: coverByCard.get(c.id) ?? null,
     });
   }
 

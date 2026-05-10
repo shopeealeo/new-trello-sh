@@ -112,7 +112,7 @@ listRoutes.patch(
     const listId = c.req.param('listId');
 
     const requestHash = await hashRequestPayload({
-      listId, name: input.name ?? null,
+      listId, name: input.name ?? null, color: input.color ?? null,
       expected_revision: input.expected_revision,
     });
     const guard = await beginIdempotentMutation<{ list: ListRowView }>({
@@ -132,6 +132,7 @@ listRoutes.patch(
       input: {
         expected_revision: input.expected_revision,
         ...(input.name !== undefined ? { name: input.name } : {}),
+        ...(input.color !== undefined ? { color: input.color } : {}),
       },
     });
     const response = { list };

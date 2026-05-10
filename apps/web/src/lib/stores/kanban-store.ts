@@ -300,15 +300,17 @@ function createStore() {
 
   async function updateList(
     listId: string,
-    patch: { name: string },
+    patch: { name?: string; color?: string | null },
   ): Promise<void> {
     const state = get(inner);
     if (!state.snapshot) return;
     const existing = state.snapshot.lists.find((l) => l.id === listId);
     if (!existing) return;
 
-    const trimmed = patch.name.trim();
-    if (trimmed === existing.name) return;
+    const trimmed = patch.name?.trim();
+    const nameChanged = trimmed !== undefined && trimmed !== existing.name;
+    const colorChanged = patch.color !== undefined && patch.color !== existing.color;
+    if (!nameChanged && !colorChanged) return;
 
     await withOptimistic({
       fallbackErrorMessage: 'Gagal memperbarui daftar. Silakan coba lagi.',
@@ -321,14 +323,21 @@ function createStore() {
       apply: (cur) => ({
         ...cur,
         lists: cur.lists.map((l) =>
-          l.id === listId ? { ...l, name: trimmed } : l,
+          l.id === listId
+            ? {
+                ...l,
+                ...(nameChanged ? { name: trimmed! } : {}),
+                ...(colorChanged ? { color: patch.color! } : {}),
+              }
+            : l,
         ),
       }),
       run: () =>
         apiUpdateList(listId, {
           mutation_id: createMutationId(),
           expected_revision: existing.server_revision,
-          name: trimmed,
+          ...(nameChanged ? { name: trimmed } : {}),
+          ...(colorChanged ? { color: patch.color } : {}),
         }),
       merge: (cur, res) => {
         const serverList = (res as { list?: KanbanListWithCards }).list;
@@ -568,6 +577,7 @@ function createStore() {
       description?: string | null;
       priority?: CardPriority | null;
       due_at?: number | null;
+      cover_attachment_id?: string | null;
     },
   ): Promise<void> {
     const state = get(inner);
@@ -589,7 +599,8 @@ function createStore() {
       (patch.title !== undefined && patch.title !== existing.title) ||
       (patch.description !== undefined && patch.description !== existing.description) ||
       (patch.priority !== undefined && patch.priority !== existing.priority) ||
-      (patch.due_at !== undefined && patch.due_at !== existing.due_at);
+      (patch.due_at !== undefined && patch.due_at !== existing.due_at) ||
+      (patch.cover_attachment_id !== undefined && patch.cover_attachment_id !== existing.cover_attachment_id);
     if (!hasChange) return;
 
     await withOptimistic({
@@ -634,6 +645,7 @@ function createStore() {
           description?: string | null;
           priority?: CardPriority | null;
           due_at?: number | null;
+          cover_attachment_id?: string | null;
         } = {
           mutation_id: createMutationId(),
           expected_revision: existing!.server_revision,
@@ -642,6 +654,7 @@ function createStore() {
         if (patch.description !== undefined) body.description = patch.description;
         if (patch.priority !== undefined) body.priority = patch.priority;
         if (patch.due_at !== undefined) body.due_at = patch.due_at;
+        if (patch.cover_attachment_id !== undefined) body.cover_attachment_id = patch.cover_attachment_id;
         return apiUpdateCard(cardId, body);
       },
       merge: (cur, res) => {

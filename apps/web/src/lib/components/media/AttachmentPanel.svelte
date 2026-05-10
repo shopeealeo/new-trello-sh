@@ -14,8 +14,9 @@
   interface Props {
     cardId: string;
     currentUserId: string | null;
+    onSetAsCover?: (attachment: AttachmentItem) => void;
   }
-  let { cardId, currentUserId }: Props = $props();
+  let { cardId, currentUserId, onSetAsCover }: Props = $props();
 
   let panelState = $state<CardAttachmentsState>({
     loading: false,
@@ -149,6 +150,7 @@
   open={lightboxItem !== null}
   attachment={lightboxItem}
   onClose={() => (lightboxItem = null)}
+  onSetAsCover={onSetAsCover ? (a) => { onSetAsCover(a); lightboxItem = null; } : undefined}
 />
 
 <ConfirmDialog

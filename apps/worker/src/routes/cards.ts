@@ -156,6 +156,7 @@ cardRoutes.patch(
         ...(input.description !== undefined ? { description: input.description } : {}),
         ...(input.priority !== undefined ? { priority: input.priority } : {}),
         ...(input.due_at !== undefined ? { due_at: input.due_at } : {}),
+        ...(input.cover_attachment_id !== undefined ? { cover_attachment_id: input.cover_attachment_id } : {}),
       },
     });
     const response = { card };

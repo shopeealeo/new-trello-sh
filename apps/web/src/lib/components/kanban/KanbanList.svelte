@@ -174,10 +174,45 @@
   }
 
   onDestroy(() => unsubSnapshot());
+
+  // Map list color ID ke Tailwind background
+  const LIST_COLOR_BG: Record<string, string> = {
+    green: 'bg-emerald-50',
+    yellow: 'bg-amber-50',
+    orange: 'bg-orange-50',
+    red: 'bg-rose-50',
+    purple: 'bg-violet-50',
+    blue: 'bg-blue-50',
+    teal: 'bg-teal-50',
+    lime: 'bg-lime-50',
+    pink: 'bg-pink-50',
+    gray: 'bg-slate-100',
+  };
+  const listBg = $derived(list.color ? (LIST_COLOR_BG[list.color] ?? 'bg-slate-100') : 'bg-slate-100');
+
+  // Color swatch picker state
+  let colorPickerOpen = $state(false);
+  const AVAILABLE_COLORS = [
+    { id: 'green', hex: '#10b981' },
+    { id: 'yellow', hex: '#f59e0b' },
+    { id: 'orange', hex: '#f97316' },
+    { id: 'red', hex: '#f43f5e' },
+    { id: 'purple', hex: '#8b5cf6' },
+    { id: 'blue', hex: '#3b82f6' },
+    { id: 'teal', hex: '#14b8a6' },
+    { id: 'lime', hex: '#84cc16' },
+    { id: 'pink', hex: '#ec4899' },
+    { id: 'gray', hex: '#64748b' },
+  ];
+
+  async function handleSetColor(colorId: string | null) {
+    await kanbanStore.updateList(list.id, { color: colorId });
+    colorPickerOpen = false;
+  }
 </script>
 
 <section
-  class="flex w-72 shrink-0 flex-col gap-1.5 rounded-xl bg-slate-100 p-2 shadow-sm ring-1 ring-black/[0.04]"
+  class="flex w-72 shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.04] {listBg}"
   aria-label={`Daftar ${list.name}`}
 >
   <header class="flex items-center gap-1 px-1 py-0.5">
@@ -226,6 +261,51 @@
     </div>
 
     <span class="text-xs text-slate-500">{list.card_count}</span>
+
+    <!-- Color swatch picker -->
+    {#if canUpdateList}
+      <div class="relative">
+        <button
+          type="button"
+          onclick={() => (colorPickerOpen = !colorPickerOpen)}
+          class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200"
+          aria-label="Ubah warna daftar"
+          title="Ubah warna daftar"
+        >
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="10" cy="10" r="6" />
+            <path d="M10 4v12M4 10h12" />
+          </svg>
+        </button>
+        {#if colorPickerOpen}
+          <div
+            class="absolute right-0 top-8 z-20 w-48 rounded-lg border border-slate-200 bg-white p-2 shadow-lg"
+            role="dialog"
+            aria-label="Pilih warna daftar"
+          >
+            <div class="grid grid-cols-5 gap-1.5">
+              {#each AVAILABLE_COLORS as color (color.id)}
+                <button
+                  type="button"
+                  onclick={() => handleSetColor(color.id)}
+                  class="h-7 w-7 rounded-md ring-offset-1 transition-all {list.color === color.id ? 'ring-2 ring-brand-500' : 'hover:scale-110'}"
+                  style="background-color: {color.hex};"
+                  aria-label={color.id}
+                  title={color.id}
+                ></button>
+              {/each}
+            </div>
+            <button
+              type="button"
+              onclick={() => handleSetColor(null)}
+              class="mt-2 flex w-full items-center justify-center gap-1 rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+            >
+              Hapus warna
+            </button>
+          </div>
+        {/if}
+      </div>
+    {/if}
 
     <ListActionsMenu
       canUpdate={canUpdateList}

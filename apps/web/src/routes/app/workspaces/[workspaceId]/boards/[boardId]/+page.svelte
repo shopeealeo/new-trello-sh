@@ -416,6 +416,12 @@
                 <AttachmentPanel
                   cardId={focusedCard.id}
                   currentUserId={session.user.id}
+                  onSetAsCover={async (attachment) => {
+                    if (!focusedCard) return;
+                    await kanbanStore.updateCard(focusedCard.id, {
+                      cover_attachment_id: attachment.id,
+                    });
+                  }}
                 />
                 <!-- Comments -->
                 <CardCommentsPanel

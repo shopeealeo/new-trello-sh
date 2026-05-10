@@ -20,6 +20,7 @@ export interface ListRowView {
   board_id: string;
   name: string;
   position: string;
+  color: string | null;
   created_by: string;
   created_at: number;
   updated_at: number;
@@ -49,7 +50,7 @@ async function loadListRow(db: D1Database, listId: string): Promise<ListRowView>
   const row = await one<ListRowView>(
     db
       .prepare(
-        `SELECT id, workspace_id, board_id, name, position,
+        `SELECT id, workspace_id, board_id, name, position, color,
                 created_by, created_at, updated_at,
                 archived_at, deleted_at, server_revision
            FROM lists WHERE id = ?`,
@@ -74,7 +75,7 @@ export async function listListsForBoard(
   return all<ListRowView>(
     db
       .prepare(
-        `SELECT id, workspace_id, board_id, name, position,
+        `SELECT id, workspace_id, board_id, name, position, color,
                 created_by, created_at, updated_at,
                 archived_at, deleted_at, server_revision
            FROM lists
@@ -162,7 +163,7 @@ export interface UpdateListParams {
   listId: string;
   userId: string;
   actorName: string | null;
-  input: { name?: string; expected_revision: number };
+  input: { name?: string; color?: string | null; expected_revision: number };
 }
 
 export async function updateList(params: UpdateListParams): Promise<ListRowView> {
@@ -178,7 +179,10 @@ export async function updateList(params: UpdateListParams): Promise<ListRowView>
   }
 
   const nextName = input.name ?? before.name;
-  if (nextName === before.name) {
+  const nextColor = input.color !== undefined ? input.color : before.color;
+  const nameChanged = nextName !== before.name;
+  const colorChanged = nextColor !== before.color;
+  if (!nameChanged && !colorChanged) {
     throw Errors.validation('Tidak ada perubahan yang dikirim.');
   }
   const now = nowMillis();
@@ -188,10 +192,10 @@ export async function updateList(params: UpdateListParams): Promise<ListRowView>
     db
       .prepare(
         `UPDATE lists
-            SET name = ?, updated_at = ?, server_revision = ?
+            SET name = ?, color = ?, updated_at = ?, server_revision = ?
           WHERE id = ? AND server_revision = ?`,
       )
-      .bind(nextName, now, nextRevision, listId, before.server_revision),
+      .bind(nextName, nextColor, now, nextRevision, listId, before.server_revision),
     buildActivityLogInsert(db, {
       workspace_id: before.workspace_id,
       board_id: before.board_id,
@@ -201,8 +205,8 @@ export async function updateList(params: UpdateListParams): Promise<ListRowView>
       action_type: 'list.updated',
       category: 'edits',
       summary: `${actorName ?? 'Pengguna'} memperbarui daftar ${nextName}.`,
-      before_json: JSON.stringify({ name: before.name }),
-      after_json: JSON.stringify({ name: nextName }),
+      before_json: JSON.stringify({ name: before.name, color: before.color }),
+      after_json: JSON.stringify({ name: nextName, color: nextColor }),
       visibility_scope: 'board_members',
       deep_link_uri: `/w/${before.workspace_id}/b/${before.board_id}`,
     }),
@@ -213,8 +217,8 @@ export async function updateList(params: UpdateListParams): Promise<ListRowView>
       entity_id: listId,
       action: 'updated',
       payload: { board_id: before.board_id, list_id: listId },
-      before: { name: before.name },
-      after: { name: nextName },
+      before: { name: before.name, color: before.color },
+      after: { name: nextName, color: nextColor },
       actor_id: userId,
       actor_name: actorName,
       server_revision: nextRevision,

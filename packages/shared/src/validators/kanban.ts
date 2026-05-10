@@ -85,7 +85,13 @@ export interface UpdateListRequestInput {
   mutation_id: string;
   expected_revision: number;
   name?: string;
+  color?: string | null;
 }
+
+const LIST_COLOR_VALUES = new Set([
+  'green', 'yellow', 'orange', 'red', 'purple',
+  'blue', 'teal', 'lime', 'pink', 'gray',
+]);
 
 export function validateUpdateListInput(input: unknown): UpdateListRequestInput {
   if (typeof input !== 'object' || input === null) {
@@ -101,7 +107,16 @@ export function validateUpdateListInput(input: unknown): UpdateListRequestInput 
     assertString(obj.name, 'name', { min: 1, max: 120 });
     out.name = (obj.name as string).trim();
   }
-  if (out.name === undefined) {
+  if (obj.color !== undefined) {
+    if (obj.color === null) {
+      out.color = null;
+    } else if (typeof obj.color === 'string' && LIST_COLOR_VALUES.has(obj.color)) {
+      out.color = obj.color;
+    } else {
+      throw new ValidationError('color tidak valid.', 'color');
+    }
+  }
+  if (out.name === undefined && out.color === undefined) {
     throw new ValidationError('Minimal satu bidang harus diubah.');
   }
   return out;
@@ -215,6 +230,7 @@ export interface UpdateCardRequestInput {
   description?: string | null;
   priority?: 'low' | 'normal' | 'high' | 'urgent' | null;
   due_at?: number | null;
+  cover_attachment_id?: string | null;
 }
 
 export function validateUpdateCardInput(input: unknown): UpdateCardRequestInput {
@@ -244,11 +260,20 @@ export function validateUpdateCardInput(input: unknown): UpdateCardRequestInput 
   if (obj.due_at !== undefined) {
     out.due_at = assertOptionalDueAt(obj.due_at);
   }
+  if (obj.cover_attachment_id !== undefined) {
+    if (obj.cover_attachment_id === null) {
+      out.cover_attachment_id = null;
+    } else {
+      assertUuid(obj.cover_attachment_id, 'cover_attachment_id');
+      out.cover_attachment_id = obj.cover_attachment_id as string;
+    }
+  }
   if (
     out.title === undefined &&
     out.description === undefined &&
     out.priority === undefined &&
-    out.due_at === undefined
+    out.due_at === undefined &&
+    out.cover_attachment_id === undefined
   ) {
     throw new ValidationError('Minimal satu bidang harus diubah.');
   }

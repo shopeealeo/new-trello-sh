@@ -26,6 +26,7 @@ export interface CardRowView {
   priority: 'low' | 'normal' | 'high' | 'urgent' | null;
   due_at: number | null;
   completed_at: number | null;
+  cover_attachment_id: string | null;
   created_by: string;
   created_at: number;
   updated_at: number;
@@ -39,7 +40,7 @@ async function loadCardRow(db: D1Database, cardId: string): Promise<CardRowView>
     db
       .prepare(
         `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at,
+                position, status, priority, due_at, completed_at, cover_attachment_id,
                 created_by, created_at, updated_at, archived_at, deleted_at,
                 server_revision
            FROM cards WHERE id = ?`,
@@ -85,7 +86,7 @@ export async function listCardsForList(
     db
       .prepare(
         `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at,
+                position, status, priority, due_at, completed_at, cover_attachment_id,
                 created_by, created_at, updated_at, archived_at, deleted_at,
                 server_revision
            FROM cards
@@ -107,7 +108,7 @@ export async function listCardsForBoard(
     db
       .prepare(
         `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at,
+                position, status, priority, due_at, completed_at, cover_attachment_id,
                 created_by, created_at, updated_at, archived_at, deleted_at,
                 server_revision
            FROM cards
@@ -226,6 +227,7 @@ export interface UpdateCardParams {
     description?: string | null;
     priority?: 'low' | 'normal' | 'high' | 'urgent' | null;
     due_at?: number | null;
+    cover_attachment_id?: string | null;
     expected_revision: number;
   };
 }
@@ -247,6 +249,8 @@ export async function updateCard(params: UpdateCardParams): Promise<CardRowView>
   const nextPriority =
     input.priority === undefined ? before.priority : input.priority;
   const nextDueAt = input.due_at === undefined ? before.due_at : input.due_at;
+  const nextCoverId =
+    input.cover_attachment_id === undefined ? before.cover_attachment_id : input.cover_attachment_id;
 
   const changed: Record<string, { before: unknown; after: unknown }> = {};
   if (input.title !== undefined && input.title !== before.title) {
@@ -261,6 +265,9 @@ export async function updateCard(params: UpdateCardParams): Promise<CardRowView>
   if (input.due_at !== undefined && input.due_at !== before.due_at) {
     changed.due_at = { before: before.due_at, after: nextDueAt };
   }
+  if (input.cover_attachment_id !== undefined && input.cover_attachment_id !== before.cover_attachment_id) {
+    changed.cover_attachment_id = { before: before.cover_attachment_id, after: nextCoverId };
+  }
 
   if (Object.keys(changed).length === 0) {
     throw Errors.validation('Tidak ada perubahan yang dikirim.');
@@ -274,11 +281,13 @@ export async function updateCard(params: UpdateCardParams): Promise<CardRowView>
       .prepare(
         `UPDATE cards
             SET title = ?, description = ?, priority = ?, due_at = ?,
+                cover_attachment_id = ?,
                 updated_at = ?, server_revision = ?
           WHERE id = ? AND server_revision = ?`,
       )
       .bind(
         nextTitle, nextDescription, nextPriority, nextDueAt,
+        nextCoverId,
         now, nextRevision, cardId, before.server_revision,
       ),
     buildActivityLogInsert(db, {
