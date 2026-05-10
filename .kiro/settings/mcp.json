@@ -1,0 +1,28 @@
+{
+  "mcpServers": {
+    "playwright": {
+      "command": "npx",
+      "args": [
+        "@playwright/mcp@latest"
+      ],
+      "disabled": false,
+      "autoApprove": [
+        "browser_navigate",
+        "browser_snapshot",
+        "browser_click",
+        "browser_type",
+        "browser_tab_list",
+        "browser_tab_create",
+        "browser_close",
+        "browser_resize",
+        "browser_scroll_down",
+        "browser_scroll_up",
+        "browser_take_screenshot",
+        "browser_wait",
+        "browser_wait_for",
+        "browser_console_messages",
+        "browser_evaluate"
+      ]
+    }
+  }
+}

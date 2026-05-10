@@ -1,15 +1,22 @@
+# =============================================================================
+# Cloudflare Pages — Custom Response Headers
+# =============================================================================
+# Referensi: https://developers.cloudflare.com/pages/configuration/headers/
+# File ini di-deploy oleh @sveltejs/adapter-cloudflare ke output Cloudflare Pages.
+
+# --- Semua halaman ---
 /*
   X-Content-Type-Options: nosniff
-  Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
+  Referrer-Policy: strict-origin-when-cross-origin
   Permissions-Policy: camera=(self), microphone=(), geolocation=()
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
 
-# Asset immutable bisa di-cache lama.
+# --- Immutable assets (hashed filenames dari Vite) ---
 /_app/immutable/*
   Cache-Control: public, max-age=31536000, immutable
 
-# Manifest PWA butuh MIME eksplisit.
+# --- PWA manifest ---
 /manifest.webmanifest
   Content-Type: application/manifest+json
   Cache-Control: public, max-age=3600

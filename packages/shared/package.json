@@ -16,8 +16,10 @@
     "./validators/*": "./src/validators/*.ts"
   },
   "scripts": {
-    "typecheck": "echo \"[placeholder] Tambahkan tsc --noEmit setelah tsconfig dibuat di Tahap 5.\" && exit 0"
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {},
-  "devDependencies": {}
+  "devDependencies": {
+    "typescript": "5.7.2"
+  }
 }
