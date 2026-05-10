@@ -12,6 +12,8 @@
     activeBoardId?: string | null;
     mobileOpen?: boolean;
     onMobileClose?: () => void;
+    collapsed?: boolean;
+    onToggleCollapse?: () => void;
   }
   let {
     workspaces,
@@ -21,6 +23,8 @@
     activeBoardId = null,
     mobileOpen = false,
     onMobileClose,
+    collapsed = false,
+    onToggleCollapse,
   }: Props = $props();
 
   function handleOverlayClick() {
@@ -47,24 +51,37 @@
   }
 </script>
 
-<!-- Desktop sidebar -->
-<aside class="hidden min-h-screen w-72 shrink-0 border-r border-slate-200 bg-white md:flex md:flex-col">
-  <div class="flex h-14 items-center border-b border-slate-200 px-4">
-    <span class="text-base font-semibold text-slate-900">New Trello</span>
-  </div>
-  <div class="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
-    <WorkspaceSwitcher
-      {workspaces}
-      {selectedWorkspaceId}
-      onSelect={onSelectWorkspace}
-    />
-    <BoardList
-      {boards}
-      workspaceId={selectedWorkspaceId}
-      {activeBoardId}
-    />
-  </div>
-</aside>
+<!-- Desktop sidebar — collapsible -->
+{#if !collapsed}
+  <aside class="hidden min-h-screen w-64 shrink-0 border-r border-slate-200/80 bg-white md:flex md:flex-col">
+    <div class="flex h-12 items-center justify-between border-b border-slate-100 px-3">
+      <span class="text-sm font-semibold text-slate-800">New Trello</span>
+      <button
+        type="button"
+        onclick={onToggleCollapse}
+        class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        aria-label="Sembunyikan panel navigasi"
+        title="Sembunyikan panel navigasi"
+      >
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 4l-6 6 6 6" />
+        </svg>
+      </button>
+    </div>
+    <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-3">
+      <WorkspaceSwitcher
+        {workspaces}
+        {selectedWorkspaceId}
+        onSelect={onSelectWorkspace}
+      />
+      <BoardList
+        {boards}
+        workspaceId={selectedWorkspaceId}
+        {activeBoardId}
+      />
+    </div>
+  </aside>
+{/if}
 
 <!-- Mobile sidebar overlay -->
 {#if mobileOpen}
@@ -77,12 +94,12 @@
       onclick={handleOverlayClick}
     ></button>
     <aside class="relative z-50 flex h-full w-72 max-w-[80vw] flex-col bg-white shadow-xl">
-      <div class="flex h-14 items-center justify-between border-b border-slate-200 px-4">
-        <span class="text-base font-semibold text-slate-900">New Trello</span>
+      <div class="flex h-12 items-center justify-between border-b border-slate-100 px-3">
+        <span class="text-sm font-semibold text-slate-800">New Trello</span>
         <button
           type="button"
           onclick={handleOverlayClick}
-          class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100"
+          class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
           aria-label="Tutup menu"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -90,7 +107,7 @@
           </svg>
         </button>
       </div>
-      <div class="flex flex-1 flex-col gap-6 overflow-y-auto px-3 py-4">
+      <div class="flex flex-1 flex-col gap-5 overflow-y-auto px-2.5 py-3">
         <WorkspaceSwitcher
           {workspaces}
           {selectedWorkspaceId}
