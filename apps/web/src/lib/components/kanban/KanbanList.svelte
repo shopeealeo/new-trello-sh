@@ -175,27 +175,26 @@
 
   onDestroy(() => unsubSnapshot());
 
-  // Map list color ID ke Tailwind background saturated + text contrast.
-  // Prinsip: 500-level saturated dengan text white, kecuali yellow/lime
-  // (terlalu terang) → text slate-900.
+  // Map list color ID ke Tailwind — dark tone (-700) dengan text light tint
+  // dari hue yang sama (Trello-style). Yellow/lime pakai -600 karena -700 terlalu gelap.
   const LIST_COLOR_BG: Record<string, { bg: string; text: string; textMuted: string }> = {
-    green:  { bg: 'bg-emerald-500',  text: 'text-white',       textMuted: 'text-white/80' },
-    yellow: { bg: 'bg-amber-400',    text: 'text-slate-900',   textMuted: 'text-slate-700' },
-    orange: { bg: 'bg-orange-500',   text: 'text-white',       textMuted: 'text-white/80' },
-    red:    { bg: 'bg-rose-500',     text: 'text-white',       textMuted: 'text-white/80' },
-    purple: { bg: 'bg-violet-500',   text: 'text-white',       textMuted: 'text-white/80' },
-    blue:   { bg: 'bg-blue-500',     text: 'text-white',       textMuted: 'text-white/80' },
-    teal:   { bg: 'bg-teal-500',     text: 'text-white',       textMuted: 'text-white/80' },
-    lime:   { bg: 'bg-lime-400',     text: 'text-slate-900',   textMuted: 'text-slate-700' },
-    pink:   { bg: 'bg-pink-500',     text: 'text-white',       textMuted: 'text-white/80' },
-    gray:   { bg: 'bg-slate-500',    text: 'text-white',       textMuted: 'text-white/80' },
+    green:  { bg: 'bg-emerald-700', text: 'text-emerald-50', textMuted: 'text-emerald-200' },
+    yellow: { bg: 'bg-amber-600',   text: 'text-amber-50',   textMuted: 'text-amber-200' },
+    orange: { bg: 'bg-orange-700',  text: 'text-orange-50',  textMuted: 'text-orange-200' },
+    red:    { bg: 'bg-rose-700',    text: 'text-rose-50',    textMuted: 'text-rose-200' },
+    purple: { bg: 'bg-violet-700',  text: 'text-violet-50',  textMuted: 'text-violet-200' },
+    blue:   { bg: 'bg-blue-700',    text: 'text-blue-50',    textMuted: 'text-blue-200' },
+    teal:   { bg: 'bg-teal-700',    text: 'text-teal-50',    textMuted: 'text-teal-200' },
+    lime:   { bg: 'bg-lime-600',    text: 'text-lime-50',    textMuted: 'text-lime-200' },
+    pink:   { bg: 'bg-pink-700',    text: 'text-pink-50',    textMuted: 'text-pink-200' },
+    gray:   { bg: 'bg-slate-600',   text: 'text-slate-50',   textMuted: 'text-slate-300' },
   };
   const DEFAULT_LIST_STYLE = { bg: 'bg-slate-100', text: 'text-slate-800', textMuted: 'text-slate-500' };
   const listStyle = $derived(
     list.color && LIST_COLOR_BG[list.color] ? LIST_COLOR_BG[list.color] : DEFAULT_LIST_STYLE,
   );
-  // Hover state untuk button di dalam list berwarna: gunakan overlay transparan
-  const hoverBg = $derived(list.color && LIST_COLOR_BG[list.color] ? 'hover:bg-black/10' : 'hover:bg-slate-200');
+  // Hover state untuk button di dalam list berwarna: overlay dark 20%
+  const hoverBg = $derived(list.color && LIST_COLOR_BG[list.color] ? 'hover:bg-black/20' : 'hover:bg-slate-200');
 
   // Color swatch picker state
   let colorPickerOpen = $state(false);

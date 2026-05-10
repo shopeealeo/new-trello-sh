@@ -64,16 +64,15 @@
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
-  <!-- Cover image at top — contain (tidak crop), area kosong = hitam -->
+  <!-- Cover image at top — Trello-style: width fit, height natural up to max-h-64.
+       Image portrait ekstrem akan ter-crop (object-cover), landscape/square tampil penuh. -->
   {#if hasCover && card.cover}
-    <div class="h-32 w-full bg-slate-950">
-      <img
-        src={resolveThumbUrl(card.cover)}
-        alt=""
-        class="h-full w-full object-contain"
-        loading="lazy"
-      />
-    </div>
+    <img
+      src={resolveThumbUrl(card.cover)}
+      alt=""
+      class="block w-full max-h-64 object-cover"
+      loading="lazy"
+    />
   {/if}
 
   <div class="flex flex-col gap-1.5 px-3 py-2">

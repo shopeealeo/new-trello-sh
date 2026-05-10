@@ -1,7 +1,20 @@
 import type { Config } from 'tailwindcss';
 
+// Safelist warna list dynamic (bg/text/ring) — generate dari palette yg dipakai
+// KanbanList LIST_COLOR_BG. Tailwind JIT tidak auto-generate class yg hanya
+// muncul di lookup map, jadi kita daftarkan eksplisit di sini.
+const LIST_COLORS_SAFELIST: string[] = [];
+const LIST_HUES = ['emerald', 'amber', 'orange', 'rose', 'violet', 'blue', 'teal', 'lime', 'pink', 'slate'];
+for (const hue of LIST_HUES) {
+  // Background shades untuk list
+  LIST_COLORS_SAFELIST.push(`bg-${hue}-600`, `bg-${hue}-700`);
+  // Text shades (name + muted)
+  LIST_COLORS_SAFELIST.push(`text-${hue}-50`, `text-${hue}-100`, `text-${hue}-200`, `text-${hue}-300`);
+}
+
 export default {
   content: ['./src/**/*.{html,js,svelte,ts}'],
+  safelist: LIST_COLORS_SAFELIST,
   theme: {
     extend: {
       colors: {
