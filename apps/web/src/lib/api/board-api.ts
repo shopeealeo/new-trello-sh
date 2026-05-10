@@ -334,6 +334,12 @@ export interface KanbanListRow {
   server_revision: number;
 }
 
+export interface CardLabel {
+  id: string;
+  name: string;
+  color: string;
+}
+
 export interface KanbanCardRow {
   id: string;
   workspace_id: string;
@@ -352,6 +358,7 @@ export interface KanbanCardRow {
   archived_at: number | null;
   deleted_at: number | null;
   server_revision: number;
+  labels?: CardLabel[];
 }
 
 export interface KanbanListWithCards extends KanbanListRow {

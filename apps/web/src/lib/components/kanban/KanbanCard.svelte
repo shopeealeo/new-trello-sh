@@ -1,6 +1,6 @@
 <script lang="ts">
-  import Badge from '../common/Badge.svelte';
   import CardActionsMenu from './CardActionsMenu.svelte';
+  import { getLabelStyle } from '$lib/constants/label-colors.js';
   import type { CardPriority, KanbanCardRow } from '$lib/api/board-api.js';
 
   interface Props {
@@ -31,14 +31,14 @@
     high: 'Tinggi',
     urgent: 'Mendesak',
   };
-  const PRIORITY_TONE: Record<
-    CardPriority,
-    'neutral' | 'brand' | 'warning' | 'danger' | 'success'
-  > = {
-    low: 'neutral',
-    normal: 'brand',
-    high: 'warning',
-    urgent: 'danger',
+
+  // Priority accent di outer card — left border warna + optional dot.
+  // Prinsip Trello: priority ditampilkan jelas tapi tidak norak.
+  const PRIORITY_ACCENT: Record<CardPriority, { border: string; dot: string; label: string }> = {
+    low: { border: 'border-l-slate-300', dot: 'bg-slate-400', label: 'text-slate-500' },
+    normal: { border: 'border-l-blue-400', dot: 'bg-blue-500', label: 'text-blue-700' },
+    high: { border: 'border-l-amber-400', dot: 'bg-amber-500', label: 'text-amber-700' },
+    urgent: { border: 'border-l-rose-500', dot: 'bg-rose-600', label: 'text-rose-700' },
   };
 
   function formatDue(due: number): string {
@@ -47,16 +47,34 @@
       month: 'short',
     });
   }
+
+  const priorityAccent = $derived(card.priority ? PRIORITY_ACCENT[card.priority] : null);
+  const hasLabels = $derived((card.labels?.length ?? 0) > 0);
 </script>
 
 <div
-  class="group flex flex-col gap-2 rounded-lg bg-white px-3 py-2.5 shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer"
+  class="group flex flex-col gap-1.5 rounded-lg bg-white px-3 py-2 shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
   onclick={onOpenDetail}
   onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
   role="button"
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
+  <!-- Label color bars at top (Trello-style compact) -->
+  {#if hasLabels}
+    <div class="flex flex-wrap gap-1">
+      {#each card.labels ?? [] as label (label.id)}
+        <span
+          class="h-2 w-10 rounded-full"
+          style="background-color: {getLabelStyle(label.color).backgroundColor};"
+          title={label.name}
+          aria-label={label.name}
+        ></span>
+      {/each}
+    </div>
+  {/if}
+
+  <!-- Title + actions menu -->
   <div class="flex items-start justify-between gap-2">
     <div class="min-w-0 flex-1 text-left">
       <h4 class="break-words text-sm font-medium text-slate-900">{card.title}</h4>
@@ -71,28 +89,31 @@
     />
   </div>
 
-  <div class="flex flex-wrap items-center gap-1.5 text-xs">
-    {#if card.priority}
-      <Badge tone={PRIORITY_TONE[card.priority]}>
-        {PRIORITY_LABELS[card.priority]}
-      </Badge>
-    {/if}
-    {#if card.description}
-      <span class="inline-flex items-center gap-1 text-slate-500" title="Memiliki deskripsi">
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
-          <path d="M4 6h12M4 10h12M4 14h8" />
-        </svg>
-        Deskripsi
-      </span>
-    {/if}
-    {#if card.due_at}
-      <span class="inline-flex items-center gap-1 rounded-full bg-slate-100 px-2 py-0.5 text-slate-700">
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
-          <rect x="3" y="4" width="14" height="13" rx="2" />
-          <path d="M7 3v4M13 3v4M3 9h14" />
-        </svg>
-        {formatDue(card.due_at)}
-      </span>
-    {/if}
-  </div>
+  <!-- Metadata row: priority + description + due date -->
+  {#if card.priority || card.description || card.due_at}
+    <div class="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
+      {#if card.priority && priorityAccent}
+        <span class="inline-flex items-center gap-1 {priorityAccent.label}">
+          <span class="h-1.5 w-1.5 rounded-full {priorityAccent.dot}"></span>
+          <span class="font-medium">{PRIORITY_LABELS[card.priority]}</span>
+        </span>
+      {/if}
+      {#if card.description}
+        <span class="inline-flex items-center text-slate-400" title="Memiliki deskripsi" aria-label="Memiliki deskripsi">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <path d="M4 6h12M4 10h12M4 14h8" />
+          </svg>
+        </span>
+      {/if}
+      {#if card.due_at}
+        <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+            <rect x="3" y="4" width="14" height="13" rx="2" />
+            <path d="M7 3v4M13 3v4M3 9h14" />
+          </svg>
+          {formatDue(card.due_at)}
+        </span>
+      {/if}
+    </div>
+  {/if}
 </div>

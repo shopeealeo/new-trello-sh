@@ -24,7 +24,13 @@ export interface BoardMinimalView {
 export interface ListWithCardsView extends ListRowView {
   is_collapsed: boolean;
   card_count: number;
-  cards: CardRowView[];
+  cards: (CardRowView & { labels: CardLabelView[] })[];
+}
+
+export interface CardLabelView {
+  id: string;
+  name: string;
+  color: string;
 }
 
 export interface KanbanSnapshotView {
@@ -53,7 +59,7 @@ export async function getKanbanSnapshot(params: {
     throw Errors.forbidden('Papan tidak ditemukan atau Anda tidak memiliki akses.');
   }
 
-  const [lists, cards, preferences] = await Promise.all([
+  const [lists, cards, preferences, cardLabels] = await Promise.all([
     listListsForBoard(db, boardId, includeArchived ? { includeArchived: true } : {}),
     listCardsForBoard(db, boardId, includeArchived ? { includeArchived: true } : {}),
     all<{ list_id: string; is_collapsed: number }>(
@@ -68,6 +74,18 @@ export async function getKanbanSnapshot(params: {
         )
         .bind(userId, boardId),
     ),
+    all<{ card_id: string; label_id: string; name: string; color: string }>(
+      db
+        .prepare(
+          `SELECT cl.card_id, l.id as label_id, l.name, l.color
+             FROM card_labels cl
+             JOIN labels l ON l.id = cl.label_id
+            WHERE cl.removed_at IS NULL
+              AND l.deleted_at IS NULL
+              AND l.board_id = ?`,
+        )
+        .bind(boardId),
+    ),
   ]);
 
   const collapseMap = new Map<string, boolean>();
@@ -75,10 +93,23 @@ export async function getKanbanSnapshot(params: {
     collapseMap.set(p.list_id, p.is_collapsed === 1);
   }
 
-  const cardsByList = new Map<string, CardRowView[]>();
+  const labelsByCard = new Map<string, CardLabelView[]>();
+  for (const cl of cardLabels) {
+    if (!labelsByCard.has(cl.card_id)) labelsByCard.set(cl.card_id, []);
+    labelsByCard.get(cl.card_id)!.push({
+      id: cl.label_id,
+      name: cl.name,
+      color: cl.color,
+    });
+  }
+
+  const cardsByList = new Map<string, (CardRowView & { labels: CardLabelView[] })[]>();
   for (const c of cards) {
     if (!cardsByList.has(c.list_id)) cardsByList.set(c.list_id, []);
-    cardsByList.get(c.list_id)!.push(c);
+    cardsByList.get(c.list_id)!.push({
+      ...c,
+      labels: labelsByCard.get(c.id) ?? [],
+    });
   }
 
   const listsWithCards: ListWithCardsView[] = lists.map((l) => {
