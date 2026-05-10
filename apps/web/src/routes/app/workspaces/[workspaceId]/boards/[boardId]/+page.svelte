@@ -207,7 +207,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="mx-auto flex w-full max-w-5xl flex-col gap-2">
+    <div class="flex w-full flex-col gap-2">
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}

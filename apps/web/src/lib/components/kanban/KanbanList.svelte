@@ -177,7 +177,7 @@
 </script>
 
 <section
-  class="flex w-72 shrink-0 flex-col gap-2 rounded-xl bg-slate-100/70 p-2 ring-1 ring-slate-200"
+  class="flex w-72 shrink-0 flex-col gap-1.5 rounded-xl bg-slate-100 p-2 shadow-sm ring-1 ring-black/[0.04]"
   aria-label={`Daftar ${list.name}`}
 >
   <header class="flex items-center gap-1 px-1 py-0.5">
@@ -279,7 +279,18 @@
       </div>
     {/if}
   {:else}
-    <p class="px-2 pb-1 text-xs text-slate-500">{list.card_count} kartu</p>
+    <button
+      type="button"
+      onclick={handleToggleCollapse}
+      class="flex items-center gap-1 rounded-lg px-2 py-2 text-xs text-slate-600 hover:bg-slate-200"
+      aria-label="Buka daftar {list.name}"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 -rotate-90 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M5 8l5 5 5-5" />
+      </svg>
+      <span class="font-medium">{list.name}</span>
+      <span class="text-slate-400">· {list.card_count}</span>
+    </button>
   {/if}
 </section>
 

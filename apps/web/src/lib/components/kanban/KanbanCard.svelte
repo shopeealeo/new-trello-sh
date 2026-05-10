@@ -50,7 +50,7 @@
 </script>
 
 <div
-  class="group flex flex-col gap-2 rounded-lg bg-white p-3 shadow-soft ring-1 ring-slate-200 transition-shadow hover:ring-brand-200 cursor-pointer"
+  class="group flex flex-col gap-2 rounded-lg bg-white px-3 py-2.5 shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer"
   onclick={onOpenDetail}
   onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
   role="button"
