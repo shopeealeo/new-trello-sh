@@ -49,18 +49,18 @@
   }
 </script>
 
-<article
-  class="group flex flex-col gap-2 rounded-lg bg-white p-3 shadow-soft ring-1 ring-slate-200 transition-shadow hover:ring-brand-200"
+<div
+  class="group flex flex-col gap-2 rounded-lg bg-white p-3 shadow-soft ring-1 ring-slate-200 transition-shadow hover:ring-brand-200 cursor-pointer"
+  onclick={onOpenDetail}
+  onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
+  role="button"
+  tabindex="0"
+  aria-label="Buka detail kartu: {card.title}"
 >
   <div class="flex items-start justify-between gap-2">
-    <button
-      type="button"
-      onclick={onOpenDetail}
-      class="min-w-0 flex-1 text-left"
-      aria-label="Buka detail kartu"
-    >
+    <div class="min-w-0 flex-1 text-left">
       <h4 class="break-words text-sm font-medium text-slate-900">{card.title}</h4>
-    </button>
+    </div>
     <CardActionsMenu
       onEdit={onEdit}
       onArchive={onArchive}
@@ -95,4 +95,4 @@
       </span>
     {/if}
   </div>
-</article>
+</div>

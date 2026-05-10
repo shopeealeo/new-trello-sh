@@ -295,12 +295,44 @@
           onSaved={() => loadDetail()}
         />
 
+        <!-- Card detail slide-over sheet -->
         {#if focusedCardId && focusedCard && session}
-          <Card>
-            <div class="flex flex-wrap items-start justify-between gap-3">
-              <div class="min-w-0">
+          <div class="fixed inset-0 z-50 flex items-stretch justify-end">
+            <button
+              type="button"
+              class="absolute inset-0 h-full w-full bg-slate-900/40"
+              aria-label="Tutup detail kartu"
+              tabindex="-1"
+              onclick={closeCardDetail}
+            ></button>
+            <div
+              class="relative z-10 flex w-full flex-col overflow-y-auto bg-white shadow-xl sm:max-w-lg md:max-w-xl"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Detail kartu: {focusedCard.title}"
+            >
+              <header class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-3">
+                <h3 class="min-w-0 truncate text-base font-semibold text-slate-900">{focusedCard.title}</h3>
+                <div class="flex shrink-0 items-center gap-2">
+                  {#if canUpdateCard}
+                    <Button size="sm" variant="secondary" onclick={() => (detailEditOpen = true)}>
+                      Ubah
+                    </Button>
+                  {/if}
+                  <button
+                    type="button"
+                    onclick={closeCardDetail}
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    aria-label="Tutup detail kartu"
+                  >
+                    <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+                      <path d="M5 5l10 10M15 5l-10 10" />
+                    </svg>
+                  </button>
+                </div>
+              </header>
+              <div class="flex flex-1 flex-col gap-5 px-5 py-4">
                 <div class="flex flex-wrap items-center gap-2">
-                  <h3 class="text-base font-semibold text-slate-900">{focusedCard.title}</h3>
                   {#if focusedCard.priority}
                     <Badge tone="brand">
                       {focusedCard.priority === 'low'
@@ -319,39 +351,25 @@
                   {/if}
                 </div>
                 {#if focusedCard.description}
-                  <p class="mt-2 whitespace-pre-wrap text-sm text-slate-600">
+                  <p class="whitespace-pre-wrap text-sm text-slate-600">
                     {focusedCard.description}
                   </p>
                 {:else}
-                  <p class="mt-2 text-sm text-slate-500">
+                  <p class="text-sm text-slate-500">
                     Belum ada deskripsi pada kartu ini.
                   </p>
                 {/if}
-              </div>
-              <div class="flex items-center gap-2">
-                {#if canUpdateCard}
-                  <Button variant="secondary" onclick={() => (detailEditOpen = true)}>
-                    Ubah Kartu
-                  </Button>
-                {/if}
-                <Button variant="ghost" onclick={closeCardDetail}>
-                  Tutup Detail
-                </Button>
+                <AttachmentPanel
+                  cardId={focusedCard.id}
+                  currentUserId={session.user.id}
+                />
+                <CardCommentsPanel
+                  cardId={focusedCard.id}
+                  currentUserId={session.user.id}
+                />
               </div>
             </div>
-          </Card>
-          <Card>
-            <AttachmentPanel
-              cardId={focusedCard.id}
-              currentUserId={session.user.id}
-            />
-          </Card>
-          <Card>
-            <CardCommentsPanel
-              cardId={focusedCard.id}
-              currentUserId={session.user.id}
-            />
-          </Card>
+          </div>
         {/if}
 
         {#if focusedCardId && focusedCard}

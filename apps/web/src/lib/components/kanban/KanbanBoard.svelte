@@ -52,6 +52,15 @@
   });
   let unsub: (() => void) | null = null;
 
+  // Long-press activation delay untuk touch devices (ms).
+  // Mencegah konflik antara tap-to-open dan drag-to-move.
+  const TOUCH_DRAG_DELAY_MS = 200;
+
+  function isTouchDevice(): boolean {
+    if (typeof window === 'undefined') return false;
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  }
+
   onMount(() => {
     unsub = kanbanStore.subscribe((v) => (state = v));
     if (boardId) void kanbanStore.load(boardId);
@@ -107,6 +116,7 @@
           dropTargetStyle: {},
           flipDurationMs: 120,
           dragDisabled: !canMoveList,
+          ...(isTouchDevice() ? { dragDelay: TOUCH_DRAG_DELAY_MS } : {}),
         }}
         onconsider={handleListConsider}
         onfinalize={handleListFinalize}

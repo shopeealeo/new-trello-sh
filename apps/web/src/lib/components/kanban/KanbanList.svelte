@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { dndzone, type DndEvent } from 'svelte-dnd-action';
   import { flip } from 'svelte/animate';
   import KanbanCard from './KanbanCard.svelte';
@@ -38,6 +39,15 @@
     onOpenCard,
     dragFlipDurationMs = 120,
   }: Props = $props();
+
+  // Long-press activation delay untuk touch devices (ms).
+  // Mencegah konflik antara tap-to-open dan drag-to-move.
+  const TOUCH_DRAG_DELAY_MS = 200;
+
+  function isTouchDevice(): boolean {
+    if (typeof window === 'undefined') return false;
+    return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
+  }
 
   let editingName = $state(false);
   let nameDraft = $state('');
@@ -163,7 +173,6 @@
     return snapshotCardToList;
   }
 
-  import { onDestroy } from 'svelte';
   onDestroy(() => unsubSnapshot());
 </script>
 
@@ -238,6 +247,9 @@
         dropTargetStyle: {},
         flipDurationMs: dragFlipDurationMs,
         dragDisabled: !canMoveCard,
+        dropFromOthersDisabled: !canMoveCard,
+        morphDisabled: true,
+        ...(isTouchDevice() ? { dragDelay: TOUCH_DRAG_DELAY_MS } : {}),
       }}
       onconsider={handleConsider}
       onfinalize={handleFinalize}
