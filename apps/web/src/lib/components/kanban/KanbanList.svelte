@@ -42,7 +42,7 @@
 
   // Long-press activation delay untuk touch devices (ms).
   // Mencegah konflik antara tap-to-open dan drag-to-move.
-  const TOUCH_DRAG_DELAY_MS = 200;
+  const TOUCH_DRAG_DELAY_MS = 300;
 
   function isTouchDevice(): boolean {
     if (typeof window === 'undefined') return false;

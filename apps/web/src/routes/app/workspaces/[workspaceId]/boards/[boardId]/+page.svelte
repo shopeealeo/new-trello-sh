@@ -288,27 +288,48 @@
           onSaved={() => loadDetail()}
         />
 
-        <!-- Card detail slide-over sheet -->
+        <!-- Card detail centered modal (Trello-style) -->
         {#if focusedCardId && focusedCard && session}
-          <div class="fixed inset-0 z-50 flex items-stretch justify-end">
+          <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-2 pb-8 pt-12 md:px-0 md:pt-14">
             <button
               type="button"
-              class="absolute inset-0 h-full w-full bg-slate-900/40"
+              class="fixed inset-0 h-full w-full bg-slate-900/50"
               aria-label="Tutup detail kartu"
               tabindex="-1"
               onclick={closeCardDetail}
             ></button>
             <div
-              class="relative z-10 flex w-full flex-col overflow-y-auto bg-white shadow-xl sm:max-w-lg md:max-w-xl"
+              class="relative z-10 flex w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/5 md:max-w-3xl"
               role="dialog"
               aria-modal="true"
               aria-label="Detail kartu: {focusedCard.title}"
             >
-              <header class="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-slate-100 bg-white px-5 py-3">
-                <h3 class="min-w-0 truncate text-base font-semibold text-slate-900">{focusedCard.title}</h3>
-                <div class="flex shrink-0 items-center gap-2">
+              <!-- Header -->
+              <header class="flex items-start justify-between gap-3 px-5 pb-3 pt-5 md:px-6 md:pt-6">
+                <div class="min-w-0 flex-1">
+                  <h3 class="text-lg font-semibold text-slate-900 md:text-xl">{focusedCard.title}</h3>
+                  <div class="mt-1.5 flex flex-wrap items-center gap-2">
+                    {#if focusedCard.priority}
+                      <Badge tone="brand">
+                        {focusedCard.priority === 'low'
+                          ? 'Prioritas rendah'
+                          : focusedCard.priority === 'normal'
+                            ? 'Prioritas normal'
+                            : focusedCard.priority === 'high'
+                              ? 'Prioritas tinggi'
+                              : 'Prioritas mendesak'}
+                      </Badge>
+                    {/if}
+                    {#if focusedCard.due_at}
+                      <Badge tone="neutral">
+                        Tenggat {new Date(focusedCard.due_at).toLocaleDateString('id-ID')}
+                      </Badge>
+                    {/if}
+                  </div>
+                </div>
+                <div class="flex shrink-0 items-center gap-1.5">
                   {#if canUpdateCard}
-                    <Button size="sm" variant="secondary" onclick={() => (detailEditOpen = true)}>
+                    <Button size="sm" variant="ghost" onclick={() => (detailEditOpen = true)}>
                       Ubah
                     </Button>
                   {/if}
@@ -324,38 +345,24 @@
                   </button>
                 </div>
               </header>
-              <div class="flex flex-1 flex-col gap-5 px-5 py-4">
-                <div class="flex flex-wrap items-center gap-2">
-                  {#if focusedCard.priority}
-                    <Badge tone="brand">
-                      {focusedCard.priority === 'low'
-                        ? 'Prioritas rendah'
-                        : focusedCard.priority === 'normal'
-                          ? 'Prioritas normal'
-                          : focusedCard.priority === 'high'
-                            ? 'Prioritas tinggi'
-                            : 'Prioritas mendesak'}
-                    </Badge>
-                  {/if}
-                  {#if focusedCard.due_at}
-                    <Badge tone="neutral">
-                      Tenggat {new Date(focusedCard.due_at).toLocaleDateString('id-ID')}
-                    </Badge>
-                  {/if}
-                </div>
+              <!-- Body -->
+              <div class="flex flex-col gap-5 overflow-y-auto px-5 pb-5 md:px-6 md:pb-6" style="max-height: calc(100vh - 10rem);">
+                <!-- Description -->
                 {#if focusedCard.description}
-                  <p class="whitespace-pre-wrap text-sm text-slate-600">
+                  <p class="whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
                     {focusedCard.description}
                   </p>
                 {:else}
-                  <p class="text-sm text-slate-500">
-                    Belum ada deskripsi pada kartu ini.
+                  <p class="text-sm text-slate-400 italic">
+                    Belum ada deskripsi.
                   </p>
                 {/if}
+                <!-- Attachments -->
                 <AttachmentPanel
                   cardId={focusedCard.id}
                   currentUserId={session.user.id}
                 />
+                <!-- Comments -->
                 <CardCommentsPanel
                   cardId={focusedCard.id}
                   currentUserId={session.user.id}
