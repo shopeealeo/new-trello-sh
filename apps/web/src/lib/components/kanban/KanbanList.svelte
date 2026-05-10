@@ -365,21 +365,21 @@
       </div>
     {/if}
   {:else}
-    <!-- Collapsed state: narrow vertical strip seperti Trello -->
+    <!-- Collapsed state: narrow strip, tinggi mengikuti panjang nama (Trello-style) -->
     <button
       type="button"
       onclick={handleToggleCollapse}
-      class="flex min-h-[8rem] w-full flex-col items-center gap-2 rounded-lg py-2 text-xs {listStyle.text} {hoverBg}"
+      class="flex w-full flex-col items-center gap-2 rounded-lg py-2 text-xs {listStyle.text} {hoverBg}"
       aria-label="Buka daftar {list.name}"
     >
-      <!-- Chevron ikon (rotated) -->
+      <!-- Chevron ikon -->
       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 {listStyle.textMuted} -rotate-90" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 8l5 5 5-5" />
       </svg>
-      <!-- Nama list — writing-mode vertical + rotate 180 agar baca dari bawah ke atas -->
+      <!-- Nama list — writing-mode vertical-rl (head-to-right, baca miring ke kanan, Trello-style) -->
       <span
-        class="min-w-0 flex-1 truncate font-semibold"
-        style="writing-mode: vertical-rl; transform: rotate(180deg);"
+        class="whitespace-nowrap font-semibold"
+        style="writing-mode: vertical-rl;"
       >
         {list.name}
       </span>
