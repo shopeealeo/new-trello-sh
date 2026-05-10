@@ -139,10 +139,10 @@
       </div>
     </header>
 
-    <!-- Image area: max 80vw × 80vh, centered, with scroll for zoom -->
+    <!-- Image area: max 80vw × 80vh, centered, vertical scroll only -->
     <div class="pointer-events-none absolute inset-0 flex items-center justify-center p-[10vh_10vw]">
       <div
-        class="pointer-events-auto relative max-h-[80vh] max-w-[80vw] overflow-auto rounded-lg"
+        class="pointer-events-auto relative max-h-[80vh] w-[80vw] max-w-[80vw] overflow-y-auto overflow-x-hidden rounded-lg"
         role="presentation"
         onclick={(e) => e.stopPropagation()}
       >
@@ -150,7 +150,7 @@
           <img
             src={displayUrl}
             alt={attachment.filename}
-            class="block max-w-none select-none transition-transform"
+            class="block w-full select-none transition-transform"
             style="transform: scale({zoom}); transform-origin: top left;"
             draggable="false"
           />

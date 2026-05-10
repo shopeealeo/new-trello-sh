@@ -175,20 +175,27 @@
 
   onDestroy(() => unsubSnapshot());
 
-  // Map list color ID ke Tailwind background
-  const LIST_COLOR_BG: Record<string, string> = {
-    green: 'bg-emerald-50',
-    yellow: 'bg-amber-50',
-    orange: 'bg-orange-50',
-    red: 'bg-rose-50',
-    purple: 'bg-violet-50',
-    blue: 'bg-blue-50',
-    teal: 'bg-teal-50',
-    lime: 'bg-lime-50',
-    pink: 'bg-pink-50',
-    gray: 'bg-slate-100',
+  // Map list color ID ke Tailwind background saturated + text contrast.
+  // Prinsip: 500-level saturated dengan text white, kecuali yellow/lime
+  // (terlalu terang) → text slate-900.
+  const LIST_COLOR_BG: Record<string, { bg: string; text: string; textMuted: string }> = {
+    green:  { bg: 'bg-emerald-500',  text: 'text-white',       textMuted: 'text-white/80' },
+    yellow: { bg: 'bg-amber-400',    text: 'text-slate-900',   textMuted: 'text-slate-700' },
+    orange: { bg: 'bg-orange-500',   text: 'text-white',       textMuted: 'text-white/80' },
+    red:    { bg: 'bg-rose-500',     text: 'text-white',       textMuted: 'text-white/80' },
+    purple: { bg: 'bg-violet-500',   text: 'text-white',       textMuted: 'text-white/80' },
+    blue:   { bg: 'bg-blue-500',     text: 'text-white',       textMuted: 'text-white/80' },
+    teal:   { bg: 'bg-teal-500',     text: 'text-white',       textMuted: 'text-white/80' },
+    lime:   { bg: 'bg-lime-400',     text: 'text-slate-900',   textMuted: 'text-slate-700' },
+    pink:   { bg: 'bg-pink-500',     text: 'text-white',       textMuted: 'text-white/80' },
+    gray:   { bg: 'bg-slate-500',    text: 'text-white',       textMuted: 'text-white/80' },
   };
-  const listBg = $derived(list.color ? (LIST_COLOR_BG[list.color] ?? 'bg-slate-100') : 'bg-slate-100');
+  const DEFAULT_LIST_STYLE = { bg: 'bg-slate-100', text: 'text-slate-800', textMuted: 'text-slate-500' };
+  const listStyle = $derived(
+    list.color && LIST_COLOR_BG[list.color] ? LIST_COLOR_BG[list.color] : DEFAULT_LIST_STYLE,
+  );
+  // Hover state untuk button di dalam list berwarna: gunakan overlay transparan
+  const hoverBg = $derived(list.color && LIST_COLOR_BG[list.color] ? 'hover:bg-black/10' : 'hover:bg-slate-200');
 
   // Color swatch picker state
   let colorPickerOpen = $state(false);
@@ -212,15 +219,15 @@
 </script>
 
 <section
-  class="flex w-72 shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.04] {listBg}"
+  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'w-10 cursor-pointer items-center' : 'w-72'}"
   aria-label={`Daftar ${list.name}`}
 >
-  <header class="flex items-center gap-1 px-1 py-0.5">
+  <header class="flex items-center gap-1 px-1 py-0.5 {isCollapsed ? 'hidden' : ''}">
     <button
       type="button"
       onclick={handleToggleCollapse}
       aria-label={isCollapsed ? 'Buka daftar' : 'Sembunyikan daftar'}
-      class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg} disabled:cursor-not-allowed disabled:opacity-50"
       disabled={!canTogglePreference}
     >
       <svg
@@ -246,21 +253,21 @@
           onkeydown={handleRenameKey}
           maxlength={120}
           aria-label="Nama daftar"
-          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-sm focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
       {:else}
         <button
           type="button"
           onclick={() => (canUpdateList ? startRename() : undefined)}
           disabled={!canUpdateList}
-          class="w-full truncate rounded-md px-2 py-1 text-left text-sm font-semibold text-slate-800 hover:bg-slate-200 disabled:cursor-default disabled:hover:bg-transparent"
+          class="w-full truncate rounded-md px-2 py-1 text-left text-sm font-semibold {listStyle.text} {hoverBg} disabled:cursor-default disabled:hover:bg-transparent"
         >
           {list.name}
         </button>
       {/if}
     </div>
 
-    <span class="text-xs text-slate-500">{list.card_count}</span>
+    <span class="text-xs {listStyle.textMuted}">{list.card_count}</span>
 
     <!-- Color swatch picker -->
     {#if canUpdateList}
@@ -268,7 +275,7 @@
         <button
           type="button"
           onclick={() => (colorPickerOpen = !colorPickerOpen)}
-          class="flex h-7 w-7 items-center justify-center rounded-md text-slate-500 hover:bg-slate-200"
+          class="flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg}"
           aria-label="Ubah warna daftar"
           title="Ubah warna daftar"
         >
@@ -359,17 +366,26 @@
       </div>
     {/if}
   {:else}
+    <!-- Collapsed state: narrow vertical strip seperti Trello -->
     <button
       type="button"
       onclick={handleToggleCollapse}
-      class="flex items-center gap-1 rounded-lg px-2 py-2 text-xs text-slate-600 hover:bg-slate-200"
+      class="flex min-h-[8rem] w-full flex-col items-center gap-2 rounded-lg py-2 text-xs {listStyle.text} {hoverBg}"
       aria-label="Buka daftar {list.name}"
     >
-      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 -rotate-90 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Chevron ikon (rotated) -->
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 {listStyle.textMuted} -rotate-90" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
         <path d="M5 8l5 5 5-5" />
       </svg>
-      <span class="font-medium">{list.name}</span>
-      <span class="text-slate-400">· {list.card_count}</span>
+      <!-- Nama list — writing-mode vertical + rotate 180 agar baca dari bawah ke atas -->
+      <span
+        class="min-w-0 flex-1 truncate font-semibold"
+        style="writing-mode: vertical-rl; transform: rotate(180deg);"
+      >
+        {list.name}
+      </span>
+      <!-- Card count di bawah -->
+      <span class="shrink-0 text-[11px] tabular-nums {listStyle.textMuted}">{list.card_count}</span>
     </button>
   {/if}
 </section>

@@ -328,7 +328,7 @@
               {#if focusedCard.cover}
                 <button
                   type="button"
-                  class="relative block h-48 w-full cursor-zoom-in overflow-hidden bg-slate-100 md:h-56"
+                  class="relative block h-48 w-full cursor-zoom-in overflow-hidden bg-slate-950 md:h-56"
                   onclick={() => {
                     if (!focusedCard?.cover) return;
                     const cid = focusedCard.id;
@@ -343,7 +343,7 @@
                   <img
                     src={resolveFullUrl(focusedCard.cover)}
                     alt=""
-                    class="h-full w-full object-cover"
+                    class="h-full w-full object-contain"
                   />
                 </button>
               {/if}

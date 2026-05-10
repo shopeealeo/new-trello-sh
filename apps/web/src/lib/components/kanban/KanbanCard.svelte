@@ -64,14 +64,16 @@
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
-  <!-- Cover image at top -->
+  <!-- Cover image at top — contain (tidak crop), area kosong = hitam -->
   {#if hasCover && card.cover}
-    <img
-      src={resolveThumbUrl(card.cover)}
-      alt=""
-      class="h-32 w-full object-cover"
-      loading="lazy"
-    />
+    <div class="h-32 w-full bg-slate-950">
+      <img
+        src={resolveThumbUrl(card.cover)}
+        alt=""
+        class="h-full w-full object-contain"
+        loading="lazy"
+      />
+    </div>
   {/if}
 
   <div class="flex flex-col gap-1.5 px-3 py-2">
