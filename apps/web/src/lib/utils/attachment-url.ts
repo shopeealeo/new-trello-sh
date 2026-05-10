@@ -11,9 +11,16 @@ export interface AttachmentUrlSource {
   thumb_url?: string | null;
 }
 
-/** URL untuk thumbnail kecil (outer card cover).  */
+/**
+ * URL untuk outer card cover (kanban view).
+ *
+ * CATATAN: ImgBB thumbnail_url adalah **square crop 144×144 / 320×240**,
+ * bukan proporsional. Kalau dipakai di outer card, image portrait/landscape
+ * akan ter-crop jadi square dan merusak visual. Jadi kita **tidak pakai
+ * thumb_url** untuk cover outer card — pakai canonical_url (ukuran asli
+ * proporsional dari ImgBB). Fallback ke R2 proxy saat belum promoted.
+ */
 export function resolveThumbUrl(src: AttachmentUrlSource): string {
-  if (src.thumb_url) return src.thumb_url;
   if (src.canonical_url) return src.canonical_url;
   return buildAbsoluteApiUrl(`/attachments/${src.attachment_id}/file`);
 }
