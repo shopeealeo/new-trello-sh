@@ -97,7 +97,7 @@ export async function getKanbanSnapshot(params: {
         .prepare(
           `SELECT c.id as card_id,
                   (SELECT COUNT(*) FROM attachments a WHERE a.card_id = c.id AND a.deleted_at IS NULL) as attachment_count,
-                  (SELECT COUNT(*) FROM card_comments cc WHERE cc.card_id = c.id AND cc.deleted_at IS NULL) as comment_count
+                  (SELECT COUNT(*) FROM comments cc WHERE cc.card_id = c.id AND cc.deleted_at IS NULL) as comment_count
              FROM cards c
             WHERE c.board_id = ? AND c.deleted_at IS NULL`,
         )
