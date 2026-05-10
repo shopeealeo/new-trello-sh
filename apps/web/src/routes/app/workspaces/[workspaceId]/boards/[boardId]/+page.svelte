@@ -26,10 +26,13 @@
   import EditCardModal from '$lib/components/kanban/EditCardModal.svelte';
   import CardCommentsPanel from '$lib/components/comments/CardCommentsPanel.svelte';
   import AttachmentPanel from '$lib/components/media/AttachmentPanel.svelte';
+  import LabelPicker from '$lib/components/labels/LabelPicker.svelte';
+  import LabelBadge from '$lib/components/labels/LabelBadge.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
   import type { BoardDetail } from '$lib/api/board-api.js';
+  import { listCardLabels, type LabelRow } from '$lib/api/label-api.js';
   import type { SessionPayload } from '$lib/api/auth-api.js';
 
   let session = $state<SessionPayload | null>(null);
@@ -42,6 +45,8 @@
   let editOpen = $state(false);
   let focusedCardId = $state<string | null>(null);
   let detailEditOpen = $state(false);
+  let labelPickerOpen = $state(false);
+  let focusedCardLabels = $state<import('$lib/api/label-api.js').LabelRow[]>([]);
 
   const permissionSub = $derived(
     permissionSnapshotStore({ workspaceId, boardId }),
@@ -107,8 +112,15 @@
     const id = focusedCardId;
     if (!id) {
       focusedCard = null;
+      focusedCardLabels = [];
       return;
     }
+    // Load labels for focused card
+    void listCardLabels(id).then((labels) => {
+      focusedCardLabels = labels;
+    }).catch(() => {
+      focusedCardLabels = [];
+    });
     const unsub = kanbanStore.subscribe((snap) => {
       const s = snap.snapshot;
       if (!s) {
@@ -179,6 +191,8 @@
     const url = new URL($page.url);
     url.searchParams.delete('card');
     detailEditOpen = false;
+    labelPickerOpen = false;
+    focusedCardLabels = [];
     await goto(
       `${url.pathname}${url.searchParams.size > 0 ? `?${url.searchParams.toString()}` : ''}`,
       {
@@ -347,6 +361,47 @@
               </header>
               <!-- Body -->
               <div class="flex flex-col gap-5 overflow-y-auto px-5 pb-5 md:px-6 md:pb-6" style="max-height: calc(100vh - 10rem);">
+                <!-- Labels section -->
+                <div class="flex flex-col gap-2">
+                  <div class="flex items-center gap-2">
+                    <h4 class="text-xs font-medium uppercase tracking-wide text-slate-500">Label</h4>
+                    <button
+                      type="button"
+                      onclick={() => (labelPickerOpen = !labelPickerOpen)}
+                      class="flex h-6 items-center gap-1 rounded-md bg-slate-100 px-2 text-xs text-slate-600 hover:bg-slate-200"
+                    >
+                      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                        <path d="M10 4v12M4 10h12" />
+                      </svg>
+                      Kelola
+                    </button>
+                  </div>
+                  {#if focusedCardLabels.length > 0}
+                    <div class="flex flex-wrap gap-1.5">
+                      {#each focusedCardLabels as label (label.id)}
+                        <LabelBadge name={label.name} color={label.color} />
+                      {/each}
+                    </div>
+                  {/if}
+                  {#if labelPickerOpen && boardDetail}
+                    <div class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+                      <LabelPicker
+                        boardId={boardDetail.id}
+                        workspaceId={boardDetail.workspace_id}
+                        cardId={focusedCard.id}
+                        onClose={() => {
+                          labelPickerOpen = false;
+                          const cid = focusedCardId;
+                          if (cid) {
+                            void listCardLabels(cid).then((labels) => {
+                              focusedCardLabels = labels;
+                            });
+                          }
+                        }}
+                      />
+                    </div>
+                  {/if}
+                </div>
                 <!-- Description -->
                 {#if focusedCard.description}
                   <p class="whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
