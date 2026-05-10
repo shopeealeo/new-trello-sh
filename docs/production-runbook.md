@@ -3,6 +3,18 @@
 Panduan praktis untuk operator setelah Tahap 16. Semua perintah dijalankan
 dari root repo kecuali dinyatakan lain.
 
+> Untuk go-live pertama, ikuti urutan di
+> [`docs/tahap-16-1-go-live-setup.md`](./tahap-16-1-go-live-setup.md)
+> terlebih dahulu. Dokumen ini fokus pada operasi harian setelah launch.
+
+## Helper go-live (aman, tanpa secret)
+
+```bash
+npm run go-live:check     # nama env mana yang belum diisi di shell lokal
+npm run go-live:commands  # template wrangler secret put (tidak meminta nilai)
+WORKER_URL=https://... npm run go-live:smoke  # urutan smoke test prod
+```
+
 ## Quick start lokal
 
 ```bash

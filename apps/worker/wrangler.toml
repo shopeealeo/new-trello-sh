@@ -78,6 +78,27 @@ APP_ENV = "staging"
 FIREBASE_PROJECT_ID = "REPLACE_ME"
 ALLOWED_ORIGINS = "https://staging.example.com"
 
+# Catatan: saat mendeklarasikan `[env.xxx]`, binding top-level TIDAK
+# otomatis diwarisi. Setiap environment harus mengulang D1 + R2 + triggers
+# dengan nilai yang sesuai. Operator production mengisi REPLACE_ME di bawah.
+[[env.staging.d1_databases]]
+binding = "DB"
+database_name = "new-trello-staging"
+database_id = "REPLACE_ME"
+migrations_dir = "../../migrations"
+
+[[env.staging.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "new-trello-media-staging"
+
+[env.staging.triggers]
+crons = [
+  "*/5 * * * *",
+  "0 18 1 * *",
+  "0 19 * * *",
+  "30 19 * * *"
+]
+
 [env.production]
 name = "new-trello-worker-production"
 
@@ -85,3 +106,21 @@ name = "new-trello-worker-production"
 APP_ENV = "production"
 FIREBASE_PROJECT_ID = "REPLACE_ME"
 ALLOWED_ORIGINS = "https://app.example.com"
+
+[[env.production.d1_databases]]
+binding = "DB"
+database_name = "new-trello-prod"
+database_id = "REPLACE_ME"
+migrations_dir = "../../migrations"
+
+[[env.production.r2_buckets]]
+binding = "MEDIA_BUCKET"
+bucket_name = "new-trello-media-prod"
+
+[env.production.triggers]
+crons = [
+  "*/5 * * * *",
+  "0 18 1 * *",
+  "0 19 * * *",
+  "30 19 * * *"
+]

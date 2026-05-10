@@ -2,6 +2,11 @@
 
 Tanggal: 10 Mei 2026 (direncanakan untuk tag setelah verifikasi production).
 
+> **Catatan tag:** tag `v1.0.0` dibuat hanya setelah operator menyelesaikan
+> seluruh langkah di [`docs/tahap-16-1-go-live-setup.md`](./tahap-16-1-go-live-setup.md)
+> dan semua smoke test produksi hijau. Lihat bab 21 di dokumen tersebut
+> untuk daftar syarat.
+
 ## Highlights
 
 - **Kanban MVP** dengan drag-and-drop optimistic (Tahap 11).

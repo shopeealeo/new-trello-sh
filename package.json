@@ -33,7 +33,10 @@
     "migrate:remote": "npm run migrate:remote --workspace=apps/worker",
     "migrate:create": "echo \"[placeholder] Buat migrasi D1 baru — aktif pada Tahap 4.\" && exit 0",
     "seed": "echo \"[placeholder] Seed master accounts — gunakan seed:master.\" && exit 0",
-    "seed:master": "node scripts/seed-master-accounts.mjs"
+    "seed:master": "node scripts/seed-master-accounts.mjs",
+    "go-live:check": "node scripts/go-live/check-env-template.mjs",
+    "go-live:commands": "node scripts/go-live/print-secret-commands.mjs",
+    "go-live:smoke": "node scripts/go-live/smoke-test-template.mjs"
   },
   "devDependencies": {},
   "dependencies": {}

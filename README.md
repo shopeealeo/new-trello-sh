@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 16 selesai — v1.0.0 production-ready checklist tersedia**
-> Roadmap utama 1–16 selesai. Keputusan deployment final: **Cloudflare Pages** (frontend) + **Cloudflare Workers** (backend) + **D1** + **R2** + **Firebase Auth & RTDB** + **Google Sheets via Apps Script** (arsip) + **Telegram Bot** (operasional). Worker menambahkan security headers global, rate limit ringan untuk endpoint sensitif, endpoint `/internal/realtime/sync-access-index` untuk mensinkronisasi access index RTDB dari D1, verifikasi backup per-tabel (purge wajib `backup_verified=1`), Telegram dedupe 10 menit, dan `cleanup-job` dengan jumlah baris akurat. RTDB rules produksi (`docs/firebase-rtdb-rules-production.json`) menolak semua client write dan memakai `/access/...` index untuk gate read. `apps/web/static/_headers` mengunci header keamanan frontend untuk Pages. 351 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~540 KiB / gzip ~98 KiB), typecheck 0 error / 0 warning.
+> Status project: **Roadmap selesai. Go-live membutuhkan konfigurasi secret dan verifikasi produksi.**
+> Tahap 16.1 menambahkan fondasi go-live: binding per-environment di `wrangler.toml` (staging + production), 3 helper script aman (`npm run go-live:check`, `go-live:commands`, `go-live:smoke`) yang tidak menyentuh secret, plus runbook go-live end-to-end di [`docs/tahap-16-1-go-live-setup.md`](docs/tahap-16-1-go-live-setup.md). Tag `v1.0.0` dibuat setelah operator menyelesaikan deploy produksi + seluruh smoke test hijau. 351 unit tests Worker pass, Vite build sukses, `wrangler deploy --env production --dry-run` sukses dengan binding D1 `new-trello-prod` dan R2 `new-trello-media-prod`. Sebelum deploy, isi secret via `wrangler secret put` (lihat `npm run go-live:commands`); nilai tidak pernah ditulis ke repo.
 
 ---
 
@@ -147,6 +147,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec media upload R2 + ImgBB + ImageKit fallback (Tahap 14): `docs/tahap-14-media-upload-imgbb-imagekit.md`
 - Spec cron + backup GAS + purge + Telegram operational (Tahap 15): `docs/tahap-15-cron-backup-purge-telegram.md`
 - Spec production readiness + release v1.0.0 (Tahap 16): `docs/tahap-16-production-readiness.md`
+- Runbook go-live langkah demi langkah (Tahap 16.1): `docs/tahap-16-1-go-live-setup.md`
 - Runbook operasi production: `docs/production-runbook.md`
 - Release notes v1.0.0: `docs/release-notes-v1.0.0.md`
 - RTDB rules produksi: `docs/firebase-rtdb-rules-production.json`
