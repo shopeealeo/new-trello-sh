@@ -38,6 +38,7 @@ export interface Env {
   IMGBB_UPLOAD_URL?: string;
   IMAGEKIT_UPLOAD_URL?: string;
   MEDIA_PROCESSOR_SECRET?: string;
+  INTERNAL_JOB_SECRET?: string;
   MEDIA_PROVIDER_PRIMARY?: string;
   MEDIA_PROVIDER_FALLBACK?: string;
   MEDIA_MAX_FILE_SIZE_BYTES?: string;
@@ -57,6 +58,13 @@ export interface Env {
   REALTIME_PUBLISHER_ENABLED?: string;
   REALTIME_PUBLISH_BATCH_SIZE?: string;
   REALTIME_MAX_ATTEMPTS?: string;
+  CRON_ENABLED?: string;
+  CRON_REALTIME_PUBLISHER_ENABLED?: string;
+  CRON_MEDIA_PROCESSOR_ENABLED?: string;
+  CRON_BACKUP_ENABLED?: string;
+  CRON_PURGE_ENABLED?: string;
+  CRON_TELEGRAM_NOTIFICATIONS_ENABLED?: string;
+  TELEGRAM_NOTIFICATIONS_ENABLED?: string;
 }
 
 export function isProduction(env: Env): boolean {

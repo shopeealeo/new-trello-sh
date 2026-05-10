@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 14 selesai, siap Tahap 15**
-> Pipeline lampiran kartu aktif: upload multipart ke Worker disimpan ke Cloudflare R2 sebagai sumber sementara, lalu job internal mendorongnya ke ImgBB sebagai canonical URL (atau ImageKit bila ImgBB gagal). Retry 3x per hari selama maksimum 7 hari; R2 baru dihapus setelah canonical sukses dan jeda 24 jam terpenuhi. Tombol Ambil dari Kamera (input capture) dan Pilih Berkas tersedia di panel kartu, lengkap dengan pratinjau, lightbox, dan badge status Bahasa Indonesia. Semua mutasi media menulis Activity Log + Realtime Outbox dengan permission engine Worker sebagai otoritas akhir. 303 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~475 KiB / gzip ~85 KiB), typecheck 0 error / 0 warning. Tahap 15 berikutnya adalah cron backup, purge, retry jobs, dan Telegram notifications.
+> Status project: **Tahap 15 selesai, siap Tahap 16**
+> Cron jobs aktif di Cloudflare Workers: realtime outbox publisher dan media processor jalan setiap 5 menit, monthly backup kickoff pada tanggal 1 jam 18 UTC, daily backup/purge retry 19 UTC, purge-after-backup + cleanup 19:30 UTC. Backup D1 (activity_logs, realtime_outbox, notifications, telegram_notification_logs) dikirim ke Google Apps Script Web App dengan shared secret, lalu ditulis ke Google Sheets per target_month. Purge hanya jalan setelah backup sukses dan tidak pernah menyentuh data current-state. Telegram operational notifications memberi kabar backup / purge / media gagal final / realtime summary / cron failure dalam Bahasa Indonesia tanpa meng-expose bot token. Endpoint manual `POST /internal/jobs/run` tersedia untuk admin. 341 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~529 KiB / gzip ~95 KiB), typecheck 0 error / 0 warning. Tahap 16 berikutnya adalah deployment final, hardening RTDB rules, dan production readiness.
 
 ---
 
@@ -145,6 +145,9 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec realtime event envelope + outbox publisher (Tahap 12): `docs/tahap-12-realtime-event-envelope-outbox.md`
 - Spec activity log + Pusat Perintah + komentar kartu dasar (Tahap 13): `docs/tahap-13-activity-log-command-center.md`
 - Spec media upload R2 + ImgBB + ImageKit fallback (Tahap 14): `docs/tahap-14-media-upload-imgbb-imagekit.md`
+- Spec cron + backup GAS + purge + Telegram operational (Tahap 15): `docs/tahap-15-cron-backup-purge-telegram.md`
+- Setup Google Apps Script Web App backup: `docs/google-apps-script-backup-webapp.md`
+- Template Apps Script siap deploy: `scripts/google-apps-script/backup-webapp.gs`
 - Draft Firebase RTDB rules (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
@@ -169,7 +172,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 12 — Realtime Event Envelope & Outbox
 - [x] Tahap 13 — Activity Log & Command Center
 - [x] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
-- [ ] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
+- [x] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
 - [ ] Tahap 16 — Testing, Security Review, Deployment
 
 ---

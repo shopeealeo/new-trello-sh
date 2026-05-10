@@ -54,6 +54,20 @@ FIREBASE_PROJECT_ID = "REPLACE_ME"
 ALLOWED_ORIGINS = "http://localhost:5173"
 
 # ---------------------------------------------------------------------------
+# Cron triggers (Tahap 15)
+# ---------------------------------------------------------------------------
+# UTC schedule. Helper in `cron-dispatcher.ts` memeta setiap ekspresi ke job
+# yang sesuai. Timezone WIB = UTC+7. Env flags `CRON_*_ENABLED` boleh dipakai
+# untuk menonaktifkan job tertentu tanpa mengubah jadwal.
+[triggers]
+crons = [
+  "*/5 * * * *",   # realtime outbox publisher + media processor retry
+  "0 18 1 * *",    # monthly backup kickoff (01.00 WIB tanggal 1)
+  "0 19 * * *",    # daily backup retry + purge retry (02.00 WIB)
+  "30 19 * * *"    # purge after backup success + cleanup (02.30 WIB)
+]
+
+# ---------------------------------------------------------------------------
 # Staging / Production environments (example scaffolding)
 # ---------------------------------------------------------------------------
 [env.staging]
@@ -71,13 +85,3 @@ name = "new-trello-worker-production"
 APP_ENV = "production"
 FIREBASE_PROJECT_ID = "REPLACE_ME"
 ALLOWED_ORIGINS = "https://app.example.com"
-
-# ---------------------------------------------------------------------------
-# Cron triggers (scheduled in Tahap 15; left commented-out for now).
-# ---------------------------------------------------------------------------
-# [triggers]
-# crons = [
-#   "0 18 1 * *",  # monthly_backup
-#   "0 19 * * *",  # daily_backup_retry
-#   "30 19 * * *"  # purge_after_backup
-# ]

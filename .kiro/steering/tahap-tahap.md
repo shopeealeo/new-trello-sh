@@ -25,7 +25,7 @@ inclusion: always
 | 12 | Realtime Event Envelope dan Outbox | ✅ Selesai |
 | 13 | Activity Log dan Command Center | ✅ Selesai |
 | 14 | Media Upload ImgBB dan ImageKit Fallback | ✅ Selesai |
-| 15 | Cron Backup, Google Sheets Export, dan Data Retention | ⏳ |
+| 15 | Cron Backup, Google Sheets Export, dan Data Retention | ✅ Selesai |
 | 16 | Testing, Security Review, dan Deployment | ⏳ |
 
 ---
@@ -541,19 +541,56 @@ inclusion: always
 
 ## Tahap 15 — Cron Backup, Google Sheets Export, dan Data Retention
 
-**Tujuan:** Otomasi backup bulanan ke Google Sheets dan purge mingguan.
+**Tujuan:** Mengotomasi realtime publisher + media processor via Cloudflare Cron, mengaktifkan backup bulanan D1 → Google Apps Script Web App → Google Sheets, menjalankan purge yang hanya berjalan setelah backup sukses, dan mengirim notifikasi operasional ke Telegram.
 
-**Output:**
-- `apps/worker/src/cron/backup.ts` — export tabel inti ke Google Sheets via service account.
-- `apps/worker/src/cron/purge.ts` — retention policy (activity_logs > 12 bulan arsip, outbox > 7 hari, invitations expired > 90 hari, soft-deleted cards > 30 hari, boards > 90 hari).
-- Tabel `backup_runs`, `purge_runs` diisi.
-- `wrangler.toml` `[triggers]` cron aktif.
-- UI read-only untuk master: status backup & purge.
-- Retry policy + notifikasi sederhana (dicatat di activity log).
+**Status:** ✅ Selesai.
+
+**Output (selesai):**
+- `apps/worker/src/index.ts` mengekspor `{ fetch, scheduled }` dan meneruskan event ke `handleScheduled` dari `apps/worker/src/cron/cron-dispatcher.ts`.
+- `apps/worker/wrangler.toml` menambahkan `[triggers] crons = ["*/5 * * * *", "0 18 1 * *", "0 19 * * *", "30 19 * * *"]` dan mempertahankan binding R2 / D1 existing.
+- `apps/worker/src/env.ts` menambah flag `CRON_ENABLED`, `CRON_REALTIME_PUBLISHER_ENABLED`, `CRON_MEDIA_PROCESSOR_ENABLED`, `CRON_BACKUP_ENABLED`, `CRON_PURGE_ENABLED`, `CRON_TELEGRAM_NOTIFICATIONS_ENABLED`, `INTERNAL_JOB_SECRET`, `TELEGRAM_NOTIFICATIONS_ENABLED`.
+- Modul cron baru di `apps/worker/src/cron/`:
+  - `cron-types.ts` — enum job + mapping ke `cron_job_runs.job_type`.
+  - `cron-log-service.ts` — `recordCronStart/Finish` dengan metadata JSON.
+  - `cron-dispatcher.ts` — pemetaan ekspresi → job + try/catch + Telegram on failure.
+  - `media-cron-job.ts` — pembungkus `runMediaProcessor` + notifikasi `media.failed_summary`.
+  - `realtime-publisher-cron-job.ts` — pembungkus `publishPendingRealtimeOutbox` + notifikasi `realtime.error_summary`.
+  - `cleanup-job.ts` — pembersih `idempotency_keys` kedaluwarsa + `cron_job_runs` tua (7 hari).
+- Modul backup baru di `apps/worker/src/backup/`:
+  - `backup-types.ts`, `backup-checksum.ts`, `backup-month-service.ts`, `backup-query-service.ts`, `backup-payload-service.ts`, `backup-gas-client.ts`, `backup-run-service.ts`, `backup-job.ts`.
+  - Backup D1 memakai prepared statement dan sha256 untuk integritas payload.
+  - Row hasil SELECT ditandai `backup_status='backed_up'` setelah GAS sukses.
+- Modul purge baru di `apps/worker/src/purge/`:
+  - `purge-types.ts`, `purge-safety-service.ts`, `purge-query-service.ts`, `purge-run-service.ts`, `purge-job.ts`.
+  - Whitelist tabel (`activity_logs`, `realtime_outbox`, `notifications`, `telegram_notification_logs`) dan asserter yang menolak purge untuk current-state.
+- Modul notifikasi di `apps/worker/src/notifications/`:
+  - `telegram-service.ts` — `sendTelegramMessage` dengan timeout 15s, tanpa mencetak bot token.
+  - `operational-telegram-service.ts` — `sendOperationalNotification` yang menulis `telegram_notification_logs`.
+  - `notification-message-templates.ts` — template Bahasa Indonesia untuk backup/purge/media/realtime/cron.
+- Rute baru `apps/worker/src/routes/internal-jobs.ts` — `POST /internal/jobs/run` dilindungi header `X-Internal-Job-Secret`, mendukung job `realtime`, `media`, `backup`, `backup_retry`, `purge`, `cleanup`, `all`.
+- Template GAS `scripts/google-apps-script/backup-webapp.gs` — production-ready, memakai Script Properties untuk secret + spreadsheet id, constant-time compare, response JSON sesuai kontrak Tahap 4.
+- Dokumentasi:
+  - `docs/tahap-15-cron-backup-purge-telegram.md` — 20 bab.
+  - `docs/google-apps-script-backup-webapp.md` — langkah deploy, troubleshooting, keamanan.
+- `.env.example` diperbarui dengan placeholder `CRON_*`, `INTERNAL_JOB_SECRET`.
+- 38 unit tests baru → total **341/341 tests pass** (cron dispatcher, backup month, backup payload, backup GAS client, purge safety, notification templates, telegram service, internal jobs route static).
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle ~529 KiB / gzip ~95 KiB dengan triggers aktif.
+- `npm run test:worker` → 341/341 tests pass.
+- Secret scan + sweep user-facing Bahasa Indonesia bersih.
 
 **Belum boleh:**
-- Analytics dashboard.
-- Mobile app.
+- Deployment final (Tahap 16).
+- Hardening RTDB rules production penuh (Tahap 16).
+- UI dashboard monitoring (post-MVP).
+- Telegram photo routing user-facing berbasis label (post-MVP).
+- Google Sheets sebagai database utama.
+- Purge tabel current-state berdasarkan umur.
+- Publisher RTDB langsung dari frontend.
 
 ---
 

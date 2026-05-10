@@ -7,6 +7,7 @@ import type { Env } from './env.js';
 import { corsMiddleware } from './http/cors.js';
 import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
+import { handleScheduled, type ScheduledEventLike } from './cron/cron-dispatcher.js';
 import { authRoutes } from './routes/auth.js';
 import {
   attachmentRoutes,
@@ -28,6 +29,7 @@ import { cardRoutes, listScopedCardRoutes } from './routes/cards.js';
 import { cardCommentsRoutes, commentRoutes } from './routes/comments.js';
 import { commandCenterRoutes } from './routes/command-center.js';
 import { healthRoutes } from './routes/health.js';
+import { internalJobsRoutes } from './routes/internal-jobs.js';
 import { kanbanRoutes } from './routes/kanban.js';
 import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
 import { mediaRoutes } from './routes/media.js';
@@ -92,8 +94,18 @@ app.route('/invitations', invitationAcceptRoutes);
 app.route('/invitations', boardInvitationAcceptRoutes);
 app.route('/internal/realtime', realtimeRoutes);
 app.route('/internal/media', mediaRoutes);
+app.route('/internal/jobs', internalJobsRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);
 
-export default app;
+export default {
+  fetch: app.fetch,
+  async scheduled(
+    event: ScheduledEventLike,
+    env: Env,
+    ctx: { waitUntil(promise: Promise<unknown>): void },
+  ): Promise<void> {
+    ctx.waitUntil(handleScheduled(event, env));
+  },
+};
