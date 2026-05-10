@@ -19,12 +19,11 @@ compatibility_flags = ["nodejs_compat"]
 # ---------------------------------------------------------------------------
 # D1 binding
 # ---------------------------------------------------------------------------
-# Create the database once with:
-#   wrangler d1 create new-trello
-# Paste the returned `database_id` below (or set per-environment). Migrations
-# under migrations/ are applied via:
+# Top-level binding ini DEV-ONLY. JANGAN dideploy (wrangler deploy tanpa flag
+# --env akan menolak karena database_id = REPLACE_ME). Production wajib pakai
+# `wrangler deploy --env production`. Migrations apply via:
 #   npm run migrate:local
-#   npm run migrate:remote
+#   npm run migrate:remote  (menuju new-trello-prod)
 [[d1_databases]]
 binding = "DB"
 database_name = "new-trello"
@@ -104,13 +103,13 @@ name = "new-trello-worker-production"
 
 [env.production.vars]
 APP_ENV = "production"
-FIREBASE_PROJECT_ID = "REPLACE_ME"
-ALLOWED_ORIGINS = "https://app.example.com"
+FIREBASE_PROJECT_ID = "new-trello-wesley-prod"
+ALLOWED_ORIGINS = "https://new-trello.pages.dev"
 
 [[env.production.d1_databases]]
 binding = "DB"
 database_name = "new-trello-prod"
-database_id = "REPLACE_ME"
+database_id = "6e0d5730-a377-4722-b266-38d8a07e386e"
 migrations_dir = "../../migrations"
 
 [[env.production.r2_buckets]]

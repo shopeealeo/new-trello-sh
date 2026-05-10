@@ -68,6 +68,11 @@ browser):
 - [ ] PUBLIC_MEDIA_MAX_FILE_SIZE_BYTES = 10485760
 - [ ] PUBLIC_MEDIA_ALLOWED_MIME_TYPES = image/jpeg,image/png,image/webp,image/gif
 
+Gate build: script `apps/web/scripts/verify-public-env.mjs` dijalankan
+otomatis via `prebuild` di `apps/web/package.json`. Jika salah satu env
+wajib di atas kosong, build Pages akan gagal dengan pesan Bahasa Indonesia
+— bukan diam-diam sukses lalu gagal di runtime.
+
 Jalankan `npm run go-live:check` di shell lokal untuk memeriksa nama env
 yang belum diisi (tidak pernah membaca nilainya).
 
@@ -154,7 +159,8 @@ Via dashboard (direkomendasikan):
    - Framework preset: `SvelteKit`.
    - Build command: `npm run build:web`.
    - Build output directory: `apps/web/.svelte-kit/cloudflare` (dihasilkan
-     adapter-auto saat environment Cloudflare terdeteksi).
+     `@sveltejs/adapter-cloudflare` yang dikonfigurasi di
+     `apps/web/svelte.config.js`).
    - Root directory: `/` (monorepo root, biarkan default).
 4. Environment variables production: isi seluruh `PUBLIC_*` pada checklist
    di atas. Jangan letakkan secret private.

@@ -20,9 +20,10 @@
   endpoint sensitif, endpoint `/internal/realtime/sync-access-index` +
   service builder index RTDB dari D1, verifikasi backup per-tabel,
   `cleanup-job` mengembalikan jumlah baris yang akurat.
-- Frontend: `apps/web/static/_headers` memasang header keamanan untuk
-  Cloudflare Pages. Adapter tetap `@sveltejs/adapter-auto` karena akan
-  mendeteksi Cloudflare Pages secara otomatis saat deploy.
+- Frontend: `apps/web/_headers` memasang header keamanan untuk
+  Cloudflare Pages. Adapter wajib `@sveltejs/adapter-cloudflare` (lihat
+  `apps/web/svelte.config.js`); `_headers` diletakkan di root proyek Svelte
+  (`apps/web/`) sesuai persyaratan adapter, bukan di `static/`.
 - RTDB rules produksi (`docs/firebase-rtdb-rules-production.json`)
   memeriksa index `/access/...` untuk gate read event.
 - Telegram operational: dedupe window default 10 menit per kombinasi
@@ -151,7 +152,7 @@ Non-secret vars produksi (mis. `ALLOWED_ORIGINS`, `APP_ENV`) diisi via
   PUBLIC_MEDIA_MAX_FILE_SIZE_BYTES   10485760
   PUBLIC_MEDIA_ALLOWED_MIME_TYPES    image/jpeg,image/png,image/webp,image/gif
   ```
-- File `apps/web/static/_headers` diupload otomatis; memastikan header
+- File `apps/web/_headers` diupload otomatis; memastikan header
   keamanan aktif.
 
 ## 6. D1 setup
@@ -315,7 +316,7 @@ Setelah deploy Worker production:
   default `Cache-Control: no-store`.
 - CORS: whitelist origin spesifik via env `ALLOWED_ORIGINS`; tidak ada
   wildcard production.
-- Frontend (Pages): `static/_headers` mengaktifkan HSTS, X-Frame-Options,
+- Frontend (Pages): `apps/web/_headers` mengaktifkan HSTS, X-Frame-Options,
   nosniff, permissions policy. CSP khusus belum diaktifkan default agar
   Firebase Auth popup lancar; Tahap post-16 dapat menambah `Content-Security-Policy`
   dengan domain Firebase `apis.google.com`, `*.firebaseio.com`, dll.
@@ -372,7 +373,7 @@ Lihat bab 23 di bawah + `docs/release-notes-v1.0.0.md`.
 - [x] Secret scan bersih.
 - [x] `.env.example` berisi placeholder saja.
 - [x] RTDB rules produksi siap (`docs/firebase-rtdb-rules-production.json`).
-- [x] `_headers` frontend siap (`apps/web/static/_headers`).
+- [x] `_headers` frontend siap (`apps/web/_headers`).
 - [x] Runbook tersedia (`docs/production-runbook.md`).
 - [x] Release notes tersedia (`docs/release-notes-v1.0.0.md`).
 - [ ] Deploy D1 production + migrate (operator).

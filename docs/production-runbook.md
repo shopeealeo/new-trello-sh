@@ -72,7 +72,8 @@ Via dashboard:
 3. Build output directory: `apps/web/.svelte-kit/cloudflare`.
 4. Set environment variables Pages (lihat bab 5 di produksi readiness).
 
-Setelah deploy, file `apps/web/static/_headers` otomatis aktif.
+Setelah deploy, file `apps/web/_headers` otomatis disertakan oleh
+`@sveltejs/adapter-cloudflare` ke dalam output `.svelte-kit/cloudflare/`.
 
 ## Set / rotasi secret Worker
 
