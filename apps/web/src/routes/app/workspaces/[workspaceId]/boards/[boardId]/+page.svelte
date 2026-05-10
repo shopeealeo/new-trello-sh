@@ -3,7 +3,6 @@
   import { goto } from '$app/navigation';
   import { page } from '$app/stores';
   import AppShell from '$lib/components/layout/AppShell.svelte';
-  import Card from '$lib/components/common/Card.svelte';
   import Badge from '$lib/components/common/Badge.svelte';
   import Button from '$lib/components/common/Button.svelte';
   import LoadingState from '$lib/components/common/LoadingState.svelte';
@@ -208,7 +207,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="mx-auto flex max-w-5xl flex-col gap-6">
+    <div class="mx-auto flex w-full max-w-5xl flex-col gap-2">
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}
@@ -218,35 +217,29 @@
           onRetry={loadDetail}
         />
       {:else}
-        <Card>
-          <div class="flex flex-wrap items-start justify-between gap-3">
-            <div class="min-w-0">
-              <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-semibold text-slate-900">{boardDetail.name}</h2>
-                <BoardVisibilityBadge visibility={boardDetail.visibility} />
-                {#if boardDetail.archived_at}
-                  <Badge tone="warning">Diarsipkan</Badge>
-                {/if}
-                {#if boardDetail.board_role}
-                  <Badge tone="brand">
-                    {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
-                  </Badge>
-                {/if}
-              </div>
-              {#if boardDetail.description}
-                <p class="mt-2 text-sm text-slate-600">{boardDetail.description}</p>
-              {/if}
-            </div>
-            <div class="flex items-center gap-2">
-              {#if canUpdate}
-                <Button variant="secondary" onclick={() => (editOpen = true)}>
-                  Ubah Papan
-                </Button>
-              {/if}
-              <RealtimeStatusBadge />
-            </div>
+        <!-- Compact board header — inspired by Trello's minimal chrome -->
+        <div class="flex flex-wrap items-center justify-between gap-2 px-1 py-1">
+          <div class="flex min-w-0 flex-wrap items-center gap-2">
+            <h2 class="truncate text-base font-semibold text-slate-900 md:text-lg">{boardDetail.name}</h2>
+            <BoardVisibilityBadge visibility={boardDetail.visibility} />
+            {#if boardDetail.archived_at}
+              <Badge tone="warning">Diarsipkan</Badge>
+            {/if}
+            {#if boardDetail.board_role}
+              <Badge tone="brand">
+                {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
+              </Badge>
+            {/if}
+            <RealtimeStatusBadge />
           </div>
-        </Card>
+          <div class="flex items-center gap-1">
+            {#if canUpdate}
+              <Button size="sm" variant="ghost" onclick={() => (editOpen = true)}>
+                Ubah Papan
+              </Button>
+            {/if}
+          </div>
+        </div>
 
         <Tabs
           tabs={[

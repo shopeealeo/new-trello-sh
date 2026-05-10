@@ -48,7 +48,7 @@
       commandContext={{ workspaceId: selectedWorkspaceId, boardId: activeBoardId }}
       onMenuToggle={() => (mobileMenuOpen = !mobileMenuOpen)}
     />
-    <main class="flex-1 px-4 py-6 md:px-8 md:py-8">
+    <main class="flex-1 px-3 py-3 md:px-6 md:py-5">
       {#if children}{@render children()}{/if}
     </main>
   </div>
