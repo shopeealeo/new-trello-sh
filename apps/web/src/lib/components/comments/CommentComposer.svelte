@@ -27,7 +27,8 @@
   }
 
   function handleKey(event: KeyboardEvent) {
-    if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) {
+    // Enter = kirim, Shift+Enter = newline.
+    if (event.key === 'Enter' && !event.shiftKey) {
       event.preventDefault();
       void handleSubmit();
     }
@@ -46,13 +47,13 @@
       bind:value={body}
       rows={3}
       maxlength={5000}
-      placeholder="Tulis komentar..."
+      placeholder="Tulis komentar... (Enter untuk kirim, Shift+Enter untuk baris baru)"
       disabled={disabled || busy}
       ariaLabel="Tulis komentar"
     />
   </div>
   <div class="flex items-center justify-between gap-2">
-    <p class="text-xs text-slate-500">Tekan Ctrl+Enter atau ⌘+Enter untuk mengirim.</p>
+    <p class="text-xs text-slate-500">Enter untuk kirim, Shift+Enter untuk baris baru.</p>
     <Button
       type="submit"
       variant="primary"

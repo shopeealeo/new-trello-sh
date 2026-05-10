@@ -205,13 +205,26 @@ export async function storeAndQueueAttachment(
     }),
   });
 
-  await batch(params.db, [
+  // Auto-set cover jika ini image — selalu override cover lama.
+  const isImage = normalized.mime_type.startsWith('image/');
+  const updateCardCover = isImage
+    ? params.db
+        .prepare(
+          'UPDATE cards SET cover_attachment_id = ?, updated_at = ? WHERE id = ? AND deleted_at IS NULL',
+        )
+        .bind(params.id, now, params.card_id)
+    : null;
+
+  const batchStatements = [
     insertAttachment,
     insertProviderAsset,
     enqueuePrimaryJob,
     activity,
     outbox,
-  ]);
+  ];
+  if (updateCardCover) batchStatements.push(updateCardCover);
+
+  await batch(params.db, batchStatements);
 
   const row = await getAttachmentRow(params.db, params.id);
   if (!row) throw Errors.internal('Gagal memuat ulang lampiran.');

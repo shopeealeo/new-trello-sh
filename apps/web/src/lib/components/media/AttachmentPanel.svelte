@@ -14,9 +14,10 @@
   interface Props {
     cardId: string;
     currentUserId: string | null;
+    coverAttachmentId?: string | null;
     onSetAsCover?: (attachment: AttachmentItem) => void;
   }
-  let { cardId, currentUserId, onSetAsCover }: Props = $props();
+  let { cardId, currentUserId, coverAttachmentId = null, onSetAsCover }: Props = $props();
 
   let panelState = $state<CardAttachmentsState>({
     loading: false,
@@ -139,9 +140,11 @@
       attachments={panelState.items}
       canModerate={panelState.can_moderate}
       {currentUserId}
+      {coverAttachmentId}
       onOpen={(a) => (lightboxItem = a)}
       onCopyLink={handleCopyLink}
       onDelete={(a) => (deleteTarget = a)}
+      {onSetAsCover}
     />
   {/if}
 </div>
@@ -150,7 +153,6 @@
   open={lightboxItem !== null}
   attachment={lightboxItem}
   onClose={() => (lightboxItem = null)}
-  onSetAsCover={onSetAsCover ? (a) => { onSetAsCover(a); lightboxItem = null; } : undefined}
 />
 
 <ConfirmDialog

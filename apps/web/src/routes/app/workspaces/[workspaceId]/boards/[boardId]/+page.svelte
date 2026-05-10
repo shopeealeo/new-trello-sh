@@ -26,6 +26,7 @@
   import EditCardModal from '$lib/components/kanban/EditCardModal.svelte';
   import CardCommentsPanel from '$lib/components/comments/CardCommentsPanel.svelte';
   import AttachmentPanel from '$lib/components/media/AttachmentPanel.svelte';
+  import AttachmentLightbox from '$lib/components/media/AttachmentLightbox.svelte';
   import LabelPicker from '$lib/components/labels/LabelPicker.svelte';
   import LabelBadge from '$lib/components/labels/LabelBadge.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
@@ -33,6 +34,10 @@
   import { getAppName } from '$lib/config/env.js';
   import type { BoardDetail } from '$lib/api/board-api.js';
   import { listCardLabels, type LabelRow } from '$lib/api/label-api.js';
+  import { resolveFullUrl } from '$lib/utils/attachment-url.js';
+  import { mediaStore } from '$lib/stores/media-store.js';
+  import { get } from 'svelte/store';
+  import type { AttachmentItem } from '$lib/api/media-api.js';
   import type { SessionPayload } from '$lib/api/auth-api.js';
 
   let session = $state<SessionPayload | null>(null);
@@ -47,6 +52,7 @@
   let detailEditOpen = $state(false);
   let labelPickerOpen = $state(false);
   let focusedCardLabels = $state<import('$lib/api/label-api.js').LabelRow[]>([]);
+  let coverLightboxItem = $state<AttachmentItem | null>(null);
 
   const permissionSub = $derived(
     permissionSnapshotStore({ workspaceId, boardId }),
@@ -313,11 +319,34 @@
               onclick={closeCardDetail}
             ></button>
             <div
-              class="relative z-10 flex w-full max-w-2xl flex-col rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/5 md:max-w-3xl"
+              class="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/5 md:max-w-3xl"
               role="dialog"
               aria-modal="true"
               aria-label="Detail kartu: {focusedCard.title}"
             >
+              <!-- Sticky cover image banner (jika ada) -->
+              {#if focusedCard.cover}
+                <button
+                  type="button"
+                  class="relative block h-48 w-full cursor-zoom-in overflow-hidden bg-slate-100 md:h-56"
+                  onclick={() => {
+                    if (!focusedCard?.cover) return;
+                    const cid = focusedCard.id;
+                    const coverId = focusedCard.cover.attachment_id;
+                    const state = get(mediaStore);
+                    const items = state.byCard[cid]?.items ?? [];
+                    const found = items.find((a) => a.id === coverId);
+                    if (found) coverLightboxItem = found;
+                  }}
+                  aria-label="Pratinjau cover kartu"
+                >
+                  <img
+                    src={resolveFullUrl(focusedCard.cover)}
+                    alt=""
+                    class="h-full w-full object-cover"
+                  />
+                </button>
+              {/if}
               <!-- Header -->
               <header class="flex items-start justify-between gap-3 px-5 pb-3 pt-5 md:px-6 md:pt-6">
                 <div class="min-w-0 flex-1">
@@ -359,7 +388,7 @@
                   </button>
                 </div>
               </header>
-              <!-- Body -->
+              <!-- Body (scrollable) -->
               <div class="flex flex-col gap-5 overflow-y-auto px-5 pb-5 md:px-6 md:pb-6" style="max-height: calc(100vh - 10rem);">
                 <!-- Labels section -->
                 <div class="flex flex-col gap-2">
@@ -416,6 +445,7 @@
                 <AttachmentPanel
                   cardId={focusedCard.id}
                   currentUserId={session.user.id}
+                  coverAttachmentId={focusedCard.cover_attachment_id ?? null}
                   onSetAsCover={async (attachment) => {
                     if (!focusedCard) return;
                     await kanbanStore.updateCard(focusedCard.id, {
@@ -431,6 +461,12 @@
               </div>
             </div>
           </div>
+          <!-- Cover lightbox (di atas modal) -->
+          <AttachmentLightbox
+            open={coverLightboxItem !== null}
+            attachment={coverLightboxItem}
+            onClose={() => (coverLightboxItem = null)}
+          />
         {/if}
 
         {#if focusedCardId && focusedCard}

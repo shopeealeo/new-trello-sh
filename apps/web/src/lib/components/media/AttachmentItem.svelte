@@ -8,14 +8,16 @@
   interface Props {
     attachment: AttachmentItem;
     canDelete: boolean;
+    isCover?: boolean;
     onOpen: (attachment: AttachmentItem) => void;
     onCopyLink: (attachment: AttachmentItem) => void;
     onDelete: (attachment: AttachmentItem) => void;
+    onSetAsCover?: (attachment: AttachmentItem) => void;
   }
-  let { attachment, canDelete, onOpen, onCopyLink, onDelete }: Props = $props();
+  let { attachment, canDelete, isCover = false, onOpen, onCopyLink, onDelete, onSetAsCover }: Props = $props();
 </script>
 
-<div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3">
+<div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 {isCover ? 'ring-2 ring-brand-300' : ''}">
   <button
     type="button"
     class="block w-full cursor-zoom-in overflow-hidden rounded-lg"
@@ -31,6 +33,7 @@
       </p>
       <p class="text-xs text-slate-500">
         {formatBytes(attachment.size_bytes)}
+        {#if isCover}<span class="ml-1 text-brand-600">· Cover</span>{/if}
       </p>
     </div>
     <div class="flex items-center gap-1">
@@ -38,9 +41,11 @@
       <AttachmentActionsMenu
         {attachment}
         {canDelete}
+        {isCover}
         onOpen={() => onOpen(attachment)}
         onCopyLink={() => onCopyLink(attachment)}
         onDelete={() => onDelete(attachment)}
+        onSetAsCover={onSetAsCover ? () => onSetAsCover(attachment) : undefined}
       />
     </div>
   </div>

@@ -1,6 +1,7 @@
 <script lang="ts">
   import CardActionsMenu from './CardActionsMenu.svelte';
   import { getLabelStyle } from '$lib/constants/label-colors.js';
+  import { resolveThumbUrl } from '$lib/utils/attachment-url.js';
   import type { CardPriority, KanbanCardRow } from '$lib/api/board-api.js';
 
   interface Props {
@@ -66,7 +67,7 @@
   <!-- Cover image at top -->
   {#if hasCover && card.cover}
     <img
-      src={card.cover.thumb_url ?? card.cover.url}
+      src={resolveThumbUrl(card.cover)}
       alt=""
       class="h-32 w-full object-cover"
       loading="lazy"

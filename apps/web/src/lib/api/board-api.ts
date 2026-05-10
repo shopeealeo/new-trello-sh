@@ -343,7 +343,7 @@ export interface CardLabel {
 
 export interface CardCover {
   attachment_id: string;
-  url: string;
+  canonical_url: string | null;
   thumb_url: string | null;
 }
 

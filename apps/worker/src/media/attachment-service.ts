@@ -410,7 +410,13 @@ export async function softDeleteAttachment(
     server_revision: before.server_revision + 1,
     deep_link_uri: deepLinkForAttachment(before),
   });
-  await batch(params.db, [statement, activity, outbox]);
+  // Jika attachment ini sedang jadi cover, clear cover_attachment_id dari card.
+  const clearCardCover = params.db
+    .prepare(
+      'UPDATE cards SET cover_attachment_id = NULL, updated_at = ? WHERE id = ? AND cover_attachment_id = ?',
+    )
+    .bind(now, before.card_id, params.attachment_id);
+  await batch(params.db, [statement, activity, outbox, clearCardCover]);
   const refreshed = await getAttachmentRow(params.db, params.attachment_id);
   if (!refreshed) throw Errors.internal('Gagal memuat ulang lampiran.');
   return refreshed;

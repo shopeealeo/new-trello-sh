@@ -35,7 +35,7 @@ export interface CardLabelView {
 
 export interface CardCoverView {
   attachment_id: string;
-  url: string;
+  canonical_url: string | null;
   thumb_url: string | null;
 }
 
@@ -103,10 +103,12 @@ export async function getKanbanSnapshot(params: {
         )
         .bind(boardId),
     ),
-    all<{ card_id: string; attachment_id: string; url: string; thumb_url: string | null }>(
+    all<{ card_id: string; attachment_id: string; canonical_url: string | null; thumb_url: string | null }>(
       db
         .prepare(
-          `SELECT c.id as card_id, a.id as attachment_id, a.url, a.thumbnail_url as thumb_url
+          `SELECT c.id as card_id, a.id as attachment_id,
+                  a.canonical_url,
+                  a.thumbnail_url as thumb_url
              FROM cards c
              JOIN attachments a ON a.id = c.cover_attachment_id
             WHERE c.board_id = ?
@@ -144,7 +146,7 @@ export async function getKanbanSnapshot(params: {
   for (const cover of cardCovers) {
     coverByCard.set(cover.card_id, {
       attachment_id: cover.attachment_id,
-      url: cover.url,
+      canonical_url: cover.canonical_url,
       thumb_url: cover.thumb_url,
     });
   }

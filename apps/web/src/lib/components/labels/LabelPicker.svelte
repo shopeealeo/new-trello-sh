@@ -145,6 +145,16 @@
           placeholder="Nama label"
           maxlength={50}
           class="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          onkeydown={(e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              void handleCreate();
+            } else if (e.key === 'Escape') {
+              e.preventDefault();
+              creating = false;
+              newName = '';
+            }
+          }}
         />
         <div class="flex flex-wrap gap-1.5">
           {#each LABEL_COLORS as c (c.id)}
