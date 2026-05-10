@@ -11,12 +11,14 @@
     isMaster: boolean;
     title?: string;
     commandContext?: { workspaceId: string | null; boardId: string | null };
+    onMenuToggle?: () => void;
   }
   let {
     user,
     isMaster,
     title,
     commandContext = { workspaceId: null, boardId: null },
+    onMenuToggle,
   }: Props = $props();
 
   let shortcutLabel = $state('Ctrl+K');
@@ -35,6 +37,16 @@
 
 <header class="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur md:px-6">
   <div class="flex items-center gap-3">
+    <button
+      type="button"
+      onclick={onMenuToggle}
+      class="inline-flex h-9 w-9 items-center justify-center rounded-lg text-slate-600 hover:bg-slate-100 md:hidden"
+      aria-label="Buka menu navigasi"
+    >
+      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
+        <path d="M3 5h14M3 10h14M3 15h14" />
+      </svg>
+    </button>
     {#if title}
       <h1 class="text-sm font-semibold text-slate-800 md:text-base">{title}</h1>
     {:else}

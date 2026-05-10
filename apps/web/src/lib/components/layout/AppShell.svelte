@@ -26,6 +26,8 @@
     pageTitle,
     children,
   }: Props = $props();
+
+  let mobileMenuOpen = $state(false);
 </script>
 
 <div class="flex min-h-screen bg-slate-50 text-slate-900">
@@ -35,6 +37,8 @@
     {onSelectWorkspace}
     {boards}
     {activeBoardId}
+    mobileOpen={mobileMenuOpen}
+    onMobileClose={() => (mobileMenuOpen = false)}
   />
   <div class="flex min-h-screen flex-1 flex-col">
     <Topbar
@@ -42,6 +46,7 @@
       {isMaster}
       title={pageTitle}
       commandContext={{ workspaceId: selectedWorkspaceId, boardId: activeBoardId }}
+      onMenuToggle={() => (mobileMenuOpen = !mobileMenuOpen)}
     />
     <main class="flex-1 px-4 py-6 md:px-8 md:py-8">
       {#if children}{@render children()}{/if}

@@ -137,3 +137,11 @@ desktop.ini
 .cache/
 .turbo/
 .parcel-cache/
+
+# ============================================================
+# Ad-hoc audit artifacts (screenshot, snapshot) — bukan hasil build atau kode.
+# Disimpan lokal untuk debug; jangan masuk ke repo.
+# ============================================================
+/audit-*.png
+/audit-*.jpeg
+/audit-*.yml
