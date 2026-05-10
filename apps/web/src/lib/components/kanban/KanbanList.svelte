@@ -252,21 +252,21 @@
           onkeydown={handleRenameKey}
           maxlength={120}
           aria-label="Nama daftar"
-          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
       {:else}
         <button
           type="button"
           onclick={() => (canUpdateList ? startRename() : undefined)}
           disabled={!canUpdateList}
-          class="w-full truncate rounded-md px-2 py-1 text-left text-sm font-semibold {listStyle.text} {hoverBg} disabled:cursor-default disabled:hover:bg-transparent"
+          class="w-full truncate rounded-md px-2 py-1 text-left text-base font-semibold {listStyle.text} {hoverBg} disabled:cursor-default disabled:hover:bg-transparent"
         >
           {list.name}
         </button>
       {/if}
     </div>
 
-    <span class="text-xs {listStyle.textMuted}">{list.card_count}</span>
+    <span class="text-sm font-medium {listStyle.textMuted}">{list.card_count}</span>
 
     <!-- Color swatch picker -->
     {#if canUpdateList}
@@ -325,8 +325,8 @@
 
   {#if !isCollapsed}
     <div
-      class="flex flex-1 flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5"
-      style="min-height: 4px;"
+      class="flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5"
+      style="min-height: 4px; max-height: 75vh;"
       use:dndzone={{
         items: displayCards,
         type: 'card',

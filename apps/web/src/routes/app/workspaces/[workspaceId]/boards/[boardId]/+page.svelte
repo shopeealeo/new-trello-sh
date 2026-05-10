@@ -68,9 +68,28 @@
         if (d) boardDetail = d;
       }
     });
+
+    // Shift+L shortcut: toggle collapse/expand semua list di board aktif.
+    // Skip saat user mengetik di input/textarea/contentEditable.
+    function handleKeyboard(event: KeyboardEvent) {
+      if (event.key !== 'L' || !event.shiftKey) return;
+      // Jangan override saat user berada di input/textarea.
+      const target = event.target as HTMLElement | null;
+      if (target) {
+        const tag = target.tagName;
+        if (tag === 'INPUT' || tag === 'TEXTAREA' || target.isContentEditable) {
+          return;
+        }
+      }
+      event.preventDefault();
+      void kanbanStore.toggleAllLists();
+    }
+    window.addEventListener('keydown', handleKeyboard);
+
     return () => {
       unsubSession();
       unsubBoard();
+      window.removeEventListener('keydown', handleKeyboard);
     };
   });
 

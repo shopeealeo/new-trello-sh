@@ -486,6 +486,51 @@ function createStore() {
     });
   }
 
+  /**
+   * Toggle semua list di board saat ini.
+   * - Jika ada minimal 1 list expanded → collapse semua.
+   * - Jika semua collapsed → expand semua.
+   * Optimistic update + parallel API calls.
+   */
+  async function toggleAllLists(): Promise<void> {
+    const state = get(inner);
+    if (!state.snapshot) return;
+    const lists = state.snapshot.lists;
+    if (lists.length === 0) return;
+
+    const hasExpanded = lists.some((l) => !l.is_collapsed);
+    const nextCollapsed = hasExpanded; // kalau ada yg expanded → semua collapse (true)
+
+    // Daftar list yang perlu di-update (state berbeda dari target).
+    const toUpdate = lists.filter((l) => l.is_collapsed !== nextCollapsed);
+    if (toUpdate.length === 0) return;
+
+    // Optimistic update langsung.
+    inner.update((s) => {
+      if (!s.snapshot) return s;
+      return {
+        ...s,
+        snapshot: {
+          ...s.snapshot,
+          lists: s.snapshot.lists.map((l) => ({ ...l, is_collapsed: nextCollapsed })),
+        },
+      };
+    });
+
+    // Fire and forget — batch API calls in parallel.
+    try {
+      await Promise.all(
+        toUpdate.map((l) =>
+          apiUpdateListPreference(l.id, { is_collapsed: nextCollapsed }),
+        ),
+      );
+    } catch {
+      // Rollback kalau gagal.
+      await refetch();
+      toastStore.error('Gagal memperbarui preferensi daftar.');
+    }
+  }
+
   // ----------------- Card mutations -----------------
 
   async function createCard(listId: string, title: string): Promise<void> {
@@ -917,6 +962,7 @@ function createStore() {
     restoreList,
     deleteList,
     toggleListCollapsed,
+    toggleAllLists,
     createCard,
     updateCard,
     moveCardOptimistic,
