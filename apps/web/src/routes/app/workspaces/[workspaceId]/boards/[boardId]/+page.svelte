@@ -42,6 +42,7 @@
   let activeTab = $state<'overview' | 'activity' | 'settings'>('overview');
   let editOpen = $state(false);
   let focusedCardId = $state<string | null>(null);
+  let detailEditOpen = $state(false);
 
   const permissionSub = $derived(
     permissionSnapshotStore({ workspaceId, boardId }),
@@ -164,6 +165,30 @@
       await goto(`/app/workspaces/${workspaceId}`, { replaceState: true });
     }
   }
+
+  async function openCardDetail(cardId: string) {
+    const url = new URL($page.url);
+    url.searchParams.set('card', cardId);
+    await goto(`${url.pathname}?${url.searchParams.toString()}`, {
+      replaceState: true,
+      noScroll: true,
+      keepFocus: true,
+    });
+  }
+
+  async function closeCardDetail() {
+    const url = new URL($page.url);
+    url.searchParams.delete('card');
+    detailEditOpen = false;
+    await goto(
+      `${url.pathname}${url.searchParams.size > 0 ? `?${url.searchParams.toString()}` : ''}`,
+      {
+        replaceState: true,
+        noScroll: true,
+        keepFocus: true,
+      },
+    );
+  }
 </script>
 
 <svelte:head>
@@ -248,6 +273,7 @@
             canArchiveCard={canArchiveCard}
             canDeleteCard={canDeleteCard}
             canMoveCard={canMoveCard}
+            onOpenCard={openCardDetail}
           />
         {:else if activeTab === 'activity'}
           <ActivityTimeline
@@ -269,26 +295,51 @@
           onSaved={() => loadDetail()}
         />
 
-        {#if focusedCardId && focusedCard}
-          <EditCardModal
-            open={true}
-            card={focusedCard}
-            onClose={async () => {
-              const url = new URL($page.url);
-              url.searchParams.delete('card');
-              await goto(`${url.pathname}${url.search ? '?' + url.searchParams.toString() : ''}`, {
-                replaceState: true,
-                noScroll: true,
-              });
-            }}
-            onSave={async (patch) => {
-              if (!focusedCard) return;
-              await kanbanStore.updateCard(focusedCard.id, patch);
-            }}
-          />
-        {/if}
-
         {#if focusedCardId && focusedCard && session}
+          <Card>
+            <div class="flex flex-wrap items-start justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                  <h3 class="text-base font-semibold text-slate-900">{focusedCard.title}</h3>
+                  {#if focusedCard.priority}
+                    <Badge tone="brand">
+                      {focusedCard.priority === 'low'
+                        ? 'Prioritas rendah'
+                        : focusedCard.priority === 'normal'
+                          ? 'Prioritas normal'
+                          : focusedCard.priority === 'high'
+                            ? 'Prioritas tinggi'
+                            : 'Prioritas mendesak'}
+                    </Badge>
+                  {/if}
+                  {#if focusedCard.due_at}
+                    <Badge tone="neutral">
+                      Tenggat {new Date(focusedCard.due_at).toLocaleDateString('id-ID')}
+                    </Badge>
+                  {/if}
+                </div>
+                {#if focusedCard.description}
+                  <p class="mt-2 whitespace-pre-wrap text-sm text-slate-600">
+                    {focusedCard.description}
+                  </p>
+                {:else}
+                  <p class="mt-2 text-sm text-slate-500">
+                    Belum ada deskripsi pada kartu ini.
+                  </p>
+                {/if}
+              </div>
+              <div class="flex items-center gap-2">
+                {#if canUpdateCard}
+                  <Button variant="secondary" onclick={() => (detailEditOpen = true)}>
+                    Ubah Kartu
+                  </Button>
+                {/if}
+                <Button variant="ghost" onclick={closeCardDetail}>
+                  Tutup Detail
+                </Button>
+              </div>
+            </div>
+          </Card>
           <Card>
             <AttachmentPanel
               cardId={focusedCard.id}
@@ -301,6 +352,19 @@
               currentUserId={session.user.id}
             />
           </Card>
+        {/if}
+
+        {#if focusedCardId && focusedCard}
+          <EditCardModal
+            open={detailEditOpen}
+            card={focusedCard}
+            onClose={() => (detailEditOpen = false)}
+            onSave={async (patch) => {
+              if (!focusedCard) return;
+              await kanbanStore.updateCard(focusedCard.id, patch);
+              detailEditOpen = false;
+            }}
+          />
         {/if}
       {/if}
     </div>

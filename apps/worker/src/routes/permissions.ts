@@ -30,8 +30,9 @@ permissionRoutes.get('/effective', async (c) => {
     subject,
     context,
   });
+  const permissions = Object.assign({}, ...Object.values(effective));
   return success(c, {
-    permissions: effective,
+    permissions,
     is_master_account: subject.is_master_account === true,
     user_id: subject.user_id,
     context,

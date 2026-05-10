@@ -61,12 +61,13 @@
     void fetchProxy();
   });
 
-  const sizeClass =
+  const sizeClass = $derived(
     size === 'sm'
       ? 'h-20 w-20'
       : size === 'lg'
         ? 'h-64 w-full'
-        : 'h-32 w-full';
+        : 'h-32 w-full',
+  );
 
   const displaySrc = $derived(finalUrl ?? objectUrl);
 </script>

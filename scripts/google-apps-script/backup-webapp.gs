@@ -124,3 +124,17 @@ function constantTimeEquals_(a, b) {
   }
   return diff === 0;
 }
+
+function setupBackupProperties(spreadsheetId, sharedSecret) {
+  if (!spreadsheetId || !sharedSecret) {
+    throw new Error('SPREADSHEET_ID dan BACKUP_SHARED_SECRET wajib diisi.');
+  }
+  PropertiesService.getScriptProperties().setProperties({
+    SPREADSHEET_ID: String(spreadsheetId),
+    BACKUP_SHARED_SECRET: String(sharedSecret),
+  });
+  return {
+    ok: true,
+    spreadsheet_id: String(spreadsheetId),
+  };
+}

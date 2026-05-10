@@ -1,5 +1,4 @@
 {
-  "_comment": "Firebase Realtime Database rules production untuk New Trello. Client tidak pernah menulis. Client hanya membaca event di workspace/board yang dia punya akses, dicek via index /access yang dikelola Worker.",
   "rules": {
     ".read": false,
     ".write": false,

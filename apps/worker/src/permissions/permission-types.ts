@@ -25,20 +25,22 @@ export interface PermissionSubject {
 }
 
 /** Parameters the caller supplies to identify the target resource. */
+type PermissionContextId = string | null | undefined;
+
 export interface PermissionContext {
-  workspace_id?: string | null;
-  board_id?: string | null;
-  list_id?: string | null;
-  card_id?: string | null;
-  comment_id?: string | null;
-  attachment_id?: string | null;
-  chat_room_id?: string | null;
-  target_user_id?: string | null;
-  label_id?: string | null;
-  route_id?: string | null;
-  telegram_target_id?: string | null;
+  workspace_id?: PermissionContextId;
+  board_id?: PermissionContextId;
+  list_id?: PermissionContextId;
+  card_id?: PermissionContextId;
+  comment_id?: PermissionContextId;
+  attachment_id?: PermissionContextId;
+  chat_room_id?: PermissionContextId;
+  target_user_id?: PermissionContextId;
+  label_id?: PermissionContextId;
+  route_id?: PermissionContextId;
+  telegram_target_id?: PermissionContextId;
   /** For ownership checks (e.g. comment.update_own). */
-  resource_owner_id?: string | null;
+  resource_owner_id?: PermissionContextId;
 }
 
 // --- Loaded rows used by the resolver ---------------------------------------

@@ -20,6 +20,7 @@
     canArchiveList: boolean;
     canDeleteList: boolean;
     canTogglePreference: boolean;
+    onOpenCard: (cardId: string) => void;
     dragFlipDurationMs?: number;
   }
 
@@ -34,6 +35,7 @@
     canArchiveList,
     canDeleteList,
     canTogglePreference,
+    onOpenCard,
     dragFlipDurationMs = 120,
   }: Props = $props();
 
@@ -247,6 +249,7 @@
             canUpdate={canUpdateCard}
             canArchive={canArchiveCard}
             canDelete={canDeleteCard}
+            onOpenDetail={() => onOpenCard(card.id)}
             onEdit={() => (editingCard = card)}
             onArchive={() => kanbanStore.archiveCard(card.id)}
             onDelete={() => kanbanStore.deleteCard(card.id)}

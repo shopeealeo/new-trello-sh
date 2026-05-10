@@ -24,7 +24,7 @@ export interface ErrorBody {
 export function success<T>(
   c: Context,
   data: T,
-  status: 200 | 201 | 204 = 200,
+  status: 200 | 201 = 200,
   meta?: Record<string, unknown>,
 ): Response {
   const body: SuccessBody<T> = meta ? { ok: true, data, meta } : { ok: true, data };

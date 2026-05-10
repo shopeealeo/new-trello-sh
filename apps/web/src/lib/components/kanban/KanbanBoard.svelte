@@ -23,6 +23,7 @@
     canArchiveCard: boolean;
     canDeleteCard: boolean;
     canMoveCard: boolean;
+    onOpenCard: (cardId: string) => void;
   }
 
   let {
@@ -38,6 +39,7 @@
     canArchiveCard,
     canDeleteCard,
     canMoveCard,
+    onOpenCard,
   }: Props = $props();
 
   let state = $state<KanbanStoreState>({
@@ -122,6 +124,7 @@
               canArchiveList={canArchiveList}
               canDeleteList={canDeleteList}
               canTogglePreference={canTogglePreference}
+              {onOpenCard}
             />
           </div>
         {/each}

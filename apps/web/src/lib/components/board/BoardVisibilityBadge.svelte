@@ -7,12 +7,13 @@
   }
   let { visibility }: Props = $props();
 
-  const tone =
+  const tone = $derived(
     visibility === 'private'
       ? 'warning'
       : visibility === 'assigned_only'
         ? 'neutral'
-        : 'neutral';
+        : 'neutral',
+  );
 </script>
 
 <Badge {tone}>

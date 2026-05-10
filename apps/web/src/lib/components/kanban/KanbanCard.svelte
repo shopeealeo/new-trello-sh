@@ -8,6 +8,7 @@
     canUpdate: boolean;
     canArchive: boolean;
     canDelete: boolean;
+    onOpenDetail: () => void;
     onEdit: () => void;
     onArchive: () => void;
     onDelete: () => void;
@@ -18,6 +19,7 @@
     canUpdate,
     canArchive,
     canDelete,
+    onOpenDetail,
     onEdit,
     onArchive,
     onDelete,
@@ -53,7 +55,7 @@
   <div class="flex items-start justify-between gap-2">
     <button
       type="button"
-      onclick={() => (canUpdate ? onEdit() : undefined)}
+      onclick={onOpenDetail}
       class="min-w-0 flex-1 text-left"
       aria-label="Buka detail kartu"
     >

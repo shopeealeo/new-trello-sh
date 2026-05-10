@@ -37,7 +37,7 @@
     document.removeEventListener('mousedown', handleClickOutside);
   });
 
-  const widthClass = width === 'md' ? 'w-56' : 'w-44';
+  const widthClass = $derived(width === 'md' ? 'w-56' : 'w-44');
 
   function runItem(item: MenuItem) {
     if (item.disabled) return;
