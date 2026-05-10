@@ -35,6 +35,11 @@ export function isPurgeEnabled(env: Env): boolean {
   return scoped !== 'false' && scoped !== '0' && scoped !== 'no';
 }
 
+function requireBackupVerified(env: Env): boolean {
+  const raw = (env.PURGE_REQUIRE_BACKUP_VERIFIED ?? 'true').toLowerCase();
+  return raw !== 'false' && raw !== '0' && raw !== 'no';
+}
+
 export async function runPurgeAfterBackup(
   env: Env,
   options: { targetMonth?: string; now?: number } = {},
@@ -43,7 +48,9 @@ export async function runPurgeAfterBackup(
   const targetMonth = options.targetMonth ?? resolveTargetBackupMonth(env, now);
   const db = env.DB;
 
-  const backupSuccess = await findSuccessfulBackupRunForMonth(db, targetMonth);
+  const backupSuccess = await findSuccessfulBackupRunForMonth(db, targetMonth, {
+    requireVerified: requireBackupVerified(env),
+  });
   if (!backupSuccess) {
     // Tidak ada backup sukses → jangan purge. Kalau purge_run sudah ada,
     // update ke blocked agar terdokumentasi.

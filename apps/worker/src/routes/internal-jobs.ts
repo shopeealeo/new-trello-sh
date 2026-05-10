@@ -8,6 +8,7 @@ import type { Env } from '../env.js';
 import { Errors } from '../http/errors.js';
 import { success } from '../http/response.js';
 import { parseRequestJson } from '../utils/json.js';
+import { rateLimit } from '../http/rate-limit.js';
 import {
   runBackupRetry,
   runMonthlyBackupKickoff,
@@ -44,6 +45,11 @@ function isInternalJobName(value: unknown): value is InternalJobName {
 }
 
 export const internalJobsRoutes = new Hono<{ Bindings: Env }>();
+
+internalJobsRoutes.use(
+  '*',
+  rateLimit({ key: 'internal.jobs', max: 10, windowMs: 60_000 }),
+);
 
 internalJobsRoutes.post('/run', async (c) => {
   const secret = c.env.INTERNAL_JOB_SECRET;

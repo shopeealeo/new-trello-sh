@@ -69,6 +69,41 @@ export async function sendOperationalNotification(
   const createdAt = nowMillis();
   const retentionMonth = retentionMonthFor(createdAt);
 
+  // Dedupe window: hindari membanjiri Telegram dengan pesan identik saat
+  // insiden berulang. Secara default 10 menit. Pesan kritis
+  // `backup.failed_final` tetap dikirim meski dedupe aktif agar operator
+  // selalu dapat peringatan final.
+  const dedupeSeconds = resolveDedupeSeconds(env);
+  const dedupeExempt: TelegramMessageType[] = [
+    'backup.failed_final',
+  ];
+  if (
+    dedupeSeconds > 0 &&
+    !dedupeExempt.includes(input.type) &&
+    (await shouldDedupe(db, {
+      message_type: input.type,
+      related_type: input.related_type ?? null,
+      related_id: input.related_id ?? null,
+      chat_id: chatId,
+      now: createdAt,
+      windowMillis: dedupeSeconds * 1000,
+    }))
+  ) {
+    await insertLogRow(db, {
+      id: logId,
+      chat_id: chatId,
+      related_type: input.related_type ?? null,
+      related_id: input.related_id ?? null,
+      message_type: input.type,
+      message_text: truncate(input.text),
+      status: 'skipped',
+      created_at: createdAt,
+      retention_month: retentionMonth,
+    });
+    await markLogResult(db, logId, 'skipped', 'deduped');
+    return { ok: false, status: 'skipped', error: 'deduped', log_id: logId };
+  }
+
   await insertLogRow(db, {
     id: logId,
     chat_id: chatId,
@@ -96,6 +131,50 @@ export async function sendOperationalNotification(
     ...(sendResult.error !== undefined ? { error: sendResult.error } : {}),
     log_id: logId,
   };
+}
+
+function resolveDedupeSeconds(env: Env): number {
+  const raw = env.TELEGRAM_DEDUPE_WINDOW_SECONDS;
+  if (!raw) return 600;
+  const parsed = Number.parseInt(raw, 10);
+  if (!Number.isFinite(parsed) || parsed < 0) return 600;
+  return parsed;
+}
+
+async function shouldDedupe(
+  db: D1Database,
+  params: {
+    message_type: string;
+    related_type: string | null;
+    related_id: string | null;
+    chat_id: string;
+    now: number;
+    windowMillis: number;
+  },
+): Promise<boolean> {
+  const since = params.now - params.windowMillis;
+  const relatedType = params.related_type ?? '';
+  const relatedId = params.related_id ?? '';
+  const row = await db
+    .prepare(
+      `SELECT id FROM telegram_notification_logs
+         WHERE chat_id = ?
+           AND message_type = ?
+           AND COALESCE(related_type, '') = ?
+           AND COALESCE(related_id, '') = ?
+           AND status IN ('sent','skipped','pending')
+           AND created_at >= ?
+         ORDER BY created_at DESC LIMIT 1`,
+    )
+    .bind(
+      params.chat_id,
+      params.message_type,
+      relatedType,
+      relatedId,
+      since,
+    )
+    .first<{ id: string }>();
+  return row !== null;
 }
 
 interface LogRowInsert {

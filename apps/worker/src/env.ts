@@ -65,6 +65,8 @@ export interface Env {
   CRON_PURGE_ENABLED?: string;
   CRON_TELEGRAM_NOTIFICATIONS_ENABLED?: string;
   TELEGRAM_NOTIFICATIONS_ENABLED?: string;
+  TELEGRAM_DEDUPE_WINDOW_SECONDS?: string;
+  PURGE_REQUIRE_BACKUP_VERIFIED?: string;
 }
 
 export function isProduction(env: Env): boolean {

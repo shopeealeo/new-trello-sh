@@ -5,6 +5,7 @@ import type { Env } from '../env.js';
 import { Errors } from '../http/errors.js';
 import { success } from '../http/response.js';
 import { parseRequestJson } from '../utils/json.js';
+import { rateLimit } from '../http/rate-limit.js';
 import {
   createOrRefreshSession,
   getCurrentSession,
@@ -19,7 +20,7 @@ export const authRoutes = new Hono<{
 authRoutes.use('*', requireFirebaseAuth());
 
 /** POST /auth/session — create or refresh the session + optionally claim invites. */
-authRoutes.post('/session', async (c) => {
+authRoutes.post('/session', rateLimit({ key: 'auth.session', max: 20, windowMs: 60_000 }), async (c) => {
   const body = await parseRequestJson<{ claim_invitations?: unknown }>(c);
   const claimInvitations =
     body.claim_invitations === undefined ? true : Boolean(body.claim_invitations);

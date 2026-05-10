@@ -5,6 +5,7 @@
 import { Hono } from 'hono';
 import type { Env } from './env.js';
 import { corsMiddleware } from './http/cors.js';
+import { securityHeaders } from './http/security-headers.js';
 import { ApiError } from './http/errors.js';
 import { failure, failureFromUnknown } from './http/response.js';
 import { handleScheduled, type ScheduledEventLike } from './cron/cron-dispatcher.js';
@@ -45,6 +46,7 @@ import { workspaceMemberRoutes } from './routes/workspace-members.js';
 const app = new Hono<{ Bindings: Env }>();
 
 app.use('*', corsMiddleware());
+app.use('*', securityHeaders());
 
 app.onError((err, c) => {
   if (err instanceof ApiError) {

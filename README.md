@@ -2,8 +2,8 @@
 
 Aplikasi manajemen proyek real-time bergaya Kanban, terinspirasi dari Trello dan Cicle, dengan penekanan pada sistem permission yang kuat, undangan berbasis board, activity log, optimistic UI, dan arsitektur edge-first.
 
-> Status project: **Tahap 15 selesai, siap Tahap 16**
-> Cron jobs aktif di Cloudflare Workers: realtime outbox publisher dan media processor jalan setiap 5 menit, monthly backup kickoff pada tanggal 1 jam 18 UTC, daily backup/purge retry 19 UTC, purge-after-backup + cleanup 19:30 UTC. Backup D1 (activity_logs, realtime_outbox, notifications, telegram_notification_logs) dikirim ke Google Apps Script Web App dengan shared secret, lalu ditulis ke Google Sheets per target_month. Purge hanya jalan setelah backup sukses dan tidak pernah menyentuh data current-state. Telegram operational notifications memberi kabar backup / purge / media gagal final / realtime summary / cron failure dalam Bahasa Indonesia tanpa meng-expose bot token. Endpoint manual `POST /internal/jobs/run` tersedia untuk admin. 341 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~529 KiB / gzip ~95 KiB), typecheck 0 error / 0 warning. Tahap 16 berikutnya adalah deployment final, hardening RTDB rules, dan production readiness.
+> Status project: **Tahap 16 selesai — v1.0.0 production-ready checklist tersedia**
+> Roadmap utama 1–16 selesai. Keputusan deployment final: **Cloudflare Pages** (frontend) + **Cloudflare Workers** (backend) + **D1** + **R2** + **Firebase Auth & RTDB** + **Google Sheets via Apps Script** (arsip) + **Telegram Bot** (operasional). Worker menambahkan security headers global, rate limit ringan untuk endpoint sensitif, endpoint `/internal/realtime/sync-access-index` untuk mensinkronisasi access index RTDB dari D1, verifikasi backup per-tabel (purge wajib `backup_verified=1`), Telegram dedupe 10 menit, dan `cleanup-job` dengan jumlah baris akurat. RTDB rules produksi (`docs/firebase-rtdb-rules-production.json`) menolak semua client write dan memakai `/access/...` index untuk gate read. `apps/web/static/_headers` mengunci header keamanan frontend untuk Pages. 351 unit tests Worker pass, Vite build sukses, `wrangler deploy --dry-run` sukses (bundle ~540 KiB / gzip ~98 KiB), typecheck 0 error / 0 warning.
 
 ---
 
@@ -146,9 +146,13 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - Spec activity log + Pusat Perintah + komentar kartu dasar (Tahap 13): `docs/tahap-13-activity-log-command-center.md`
 - Spec media upload R2 + ImgBB + ImageKit fallback (Tahap 14): `docs/tahap-14-media-upload-imgbb-imagekit.md`
 - Spec cron + backup GAS + purge + Telegram operational (Tahap 15): `docs/tahap-15-cron-backup-purge-telegram.md`
+- Spec production readiness + release v1.0.0 (Tahap 16): `docs/tahap-16-production-readiness.md`
+- Runbook operasi production: `docs/production-runbook.md`
+- Release notes v1.0.0: `docs/release-notes-v1.0.0.md`
+- RTDB rules produksi: `docs/firebase-rtdb-rules-production.json`
 - Setup Google Apps Script Web App backup: `docs/google-apps-script-backup-webapp.md`
 - Template Apps Script siap deploy: `scripts/google-apps-script/backup-webapp.gs`
-- Draft Firebase RTDB rules (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
+- Draft Firebase RTDB rules MVP (Tahap 12): `docs/firebase-rtdb-rules-draft.json`
 - Migration awal: `migrations/0001_init.sql`
 - Migration 4.1 (media/chat/routing): `migrations/0002_media_chat_routing.sql`
 - Rencana tahap-tahap berikutnya tercantum di blueprint.
@@ -173,7 +177,7 @@ MASTER_ACCOUNT_EMAILS="master@example.com" npm run seed:master -- --print-sql
 - [x] Tahap 13 — Activity Log & Command Center
 - [x] Tahap 14 — Media Upload (ImgBB + ImageKit Fallback)
 - [x] Tahap 15 — Cron Backup, Google Sheets Export, Data Retention
-- [ ] Tahap 16 — Testing, Security Review, Deployment
+- [x] Tahap 16 — Testing, Security Review, Deployment (v1.0.0 checklist)
 
 ---
 

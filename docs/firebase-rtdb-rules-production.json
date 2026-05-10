@@ -1,0 +1,49 @@
+{
+  "_comment": "Firebase Realtime Database rules production untuk New Trello. Client tidak pernah menulis. Client hanya membaca event di workspace/board yang dia punya akses, dicek via index /access yang dikelola Worker.",
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    "events": {
+      "workspaces": {
+        "$workspace_id": {
+          ".read": "auth != null && root.child('access').child('workspaces').child($workspace_id).child(auth.uid).val() === true",
+          ".write": false,
+          "$event_id": {
+            ".validate": "newData.hasChildren(['schema_version','event_id','workspace_id','entity_type','action','server_created_at'])"
+          }
+        }
+      },
+      "boards": {
+        "$board_id": {
+          ".read": "auth != null && root.child('access').child('boards').child($board_id).child(auth.uid).val() === true",
+          ".write": false,
+          "$event_id": {
+            ".validate": "newData.hasChildren(['schema_version','event_id','workspace_id','entity_type','action','server_created_at'])"
+          }
+        }
+      }
+    },
+
+    "access": {
+      "workspaces": {
+        "$workspace_id": {
+          ".read": false,
+          ".write": false,
+          "$uid": {
+            ".validate": "newData.isBoolean() && newData.val() === true"
+          }
+        }
+      },
+      "boards": {
+        "$board_id": {
+          ".read": false,
+          ".write": false,
+          "$uid": {
+            ".validate": "newData.isBoolean() && newData.val() === true"
+          }
+        }
+      }
+    }
+  }
+}

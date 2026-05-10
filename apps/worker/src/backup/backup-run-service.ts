@@ -66,12 +66,15 @@ export async function findLatestBackupRunForMonth(
 export async function findSuccessfulBackupRunForMonth(
   db: D1Database,
   targetMonth: string,
+  options: { requireVerified?: boolean } = {},
 ): Promise<BackupRunRow | null> {
+  const requireVerified = options.requireVerified === true;
   return one<BackupRunRow>(
     db
       .prepare(
         `SELECT * FROM backup_runs
           WHERE target_month = ? AND status = 'success'
+            ${requireVerified ? 'AND backup_verified = 1' : ''}
           ORDER BY backup_completed_at DESC LIMIT 1`,
       )
       .bind(targetMonth),
@@ -203,11 +206,13 @@ export async function markBackupSuccess(
     bytes_exported: number;
     google_sheet_id: string | null;
     google_sheet_url: string | null;
+    backup_verified?: boolean;
   },
 ): Promise<void> {
   const now = nowMillis();
   const totalRows = runRow.rows_exported + params.rows_exported;
   const totalBytes = runRow.bytes_exported + params.bytes_exported;
+  const verifiedValue = params.backup_verified === false ? 0 : 1;
   await run(
     db
       .prepare(
@@ -218,7 +223,7 @@ export async function markBackupSuccess(
                 bytes_exported = ?,
                 google_sheet_id = COALESCE(?, google_sheet_id),
                 google_sheet_url = COALESCE(?, google_sheet_url),
-                backup_verified = 1,
+                backup_verified = ?,
                 last_error = NULL,
                 updated_at = ?
           WHERE id = ?`,
@@ -229,6 +234,7 @@ export async function markBackupSuccess(
         totalBytes,
         params.google_sheet_id,
         params.google_sheet_url,
+        verifiedValue,
         now,
         runRow.id,
       ),

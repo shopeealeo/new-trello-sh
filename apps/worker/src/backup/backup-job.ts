@@ -222,6 +222,12 @@ export async function executeBackupRun(
     gasResult.response && 'spreadsheet_url' in gasResult.response
       ? gasResult.response.spreadsheet_url ?? null
       : null;
+  const sheetsReturned =
+    gasResult.response && 'sheets' in gasResult.response
+      ? gasResult.response.sheets ?? []
+      : [];
+  const rowCountMismatches = detectRowCountMismatches(tables, sheetsReturned);
+  const verified = rowCountMismatches.length === 0;
   await markAttemptSuccess(db, attempt_id, {
     rows_exported: rowsExported,
     responseJson,
@@ -239,6 +245,7 @@ export async function executeBackupRun(
     bytes_exported: bytesExported,
     google_sheet_id: spreadsheetId,
     google_sheet_url: spreadsheetUrl,
+    backup_verified: verified,
   });
   // Tandai row sumber sudah backed_up untuk setiap tabel yang relevan.
   for (const spec of BACKUP_TABLE_SPECS) {
@@ -261,4 +268,37 @@ export async function executeBackupRun(
     rows_exported: rowsExported,
     bytes_exported: bytesExported,
   };
+}
+
+function detectRowCountMismatches(
+  sentTables: Array<{ table_name: string; row_count: number }>,
+  returnedSheets: Array<{ table_name?: string; row_count?: number }>,
+): Array<{ table_name: string; expected: number; actual: number }> {
+  const mismatches: Array<{ table_name: string; expected: number; actual: number }> = [];
+  if (!Array.isArray(returnedSheets) || returnedSheets.length === 0) {
+    // GAS tidak memberi rincian per-sheet → tidak bisa diverifikasi; anggap
+    // mismatch supaya admin menyetel spreadsheet_id atau memperbarui GAS.
+    for (const s of sentTables) {
+      mismatches.push({ table_name: s.table_name, expected: s.row_count, actual: -1 });
+    }
+    return mismatches;
+  }
+  const byName = new Map<string, number>();
+  for (const sheet of returnedSheets) {
+    if (!sheet || typeof sheet.table_name !== 'string') continue;
+    byName.set(sheet.table_name, Number(sheet.row_count ?? -1));
+  }
+  for (const sent of sentTables) {
+    const actual = byName.has(sent.table_name)
+      ? (byName.get(sent.table_name) as number)
+      : -1;
+    if (actual !== sent.row_count) {
+      mismatches.push({
+        table_name: sent.table_name,
+        expected: sent.row_count,
+        actual,
+      });
+    }
+  }
+  return mismatches;
 }

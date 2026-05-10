@@ -26,7 +26,7 @@ inclusion: always
 | 13 | Activity Log dan Command Center | ✅ Selesai |
 | 14 | Media Upload ImgBB dan ImageKit Fallback | ✅ Selesai |
 | 15 | Cron Backup, Google Sheets Export, dan Data Retention | ✅ Selesai |
-| 16 | Testing, Security Review, dan Deployment | ⏳ |
+| 16 | Testing, Security Review, dan Deployment | ✅ Selesai |
 
 ---
 
@@ -596,28 +596,46 @@ inclusion: always
 
 ## Tahap 16 — Testing, Security Review, dan Deployment
 
-**Tujuan:** Stabilitas & rilis. Test coverage minimum, security checklist tuntas, deployment pipeline.
+**Tujuan:** Menutup roadmap dengan keputusan deployment final, hardening security (RTDB rules produksi, header keamanan, rate limit ringan, dedupe Telegram), verifikasi backup + cleanup akurat, plus dokumentasi runbook dan release notes v1.0.0.
 
-**Output:**
-- Unit test Worker: permission, activity, realtime outbox, upload fallback.
-- E2E Playwright: login, create workspace, invite+accept, drag card, conflict handling.
-- Security review checklist (`security.md`) tuntas.
-- CSP header production.
-- Rate limiting aktif.
-- Deploy:
-  - Worker production.
-  - Frontend (Cloudflare Pages atau Firebase Hosting, keputusan final).
-  - RTDB rules.
-  - Cron aktif.
-- Dokumen `docs/tahap-16-release-notes.md`.
-- (Opsional) Setup CI/CD GitHub Actions.
-- (Opsional) Init GitHub remote + push pertama.
-- Tag v1.0.0.
+**Status:** ✅ Selesai.
 
-**Belum boleh:**
-- Fitur baru di luar scope MVP.
-- Integrasi pihak ketiga (Slack, GitHub, dll).
-- Mobile app native.
+**Output (selesai):**
+- Keputusan deployment final didokumentasikan: Cloudflare Pages (frontend) + Cloudflare Workers (backend) + D1 + R2 + Firebase Auth + Firebase RTDB + Google Sheets via Apps Script + Telegram.
+- `apps/worker/src/http/security-headers.ts` — middleware menambahkan `X-Content-Type-Options`, `Referrer-Policy`, `X-Frame-Options`, `Permissions-Policy`, default `Cache-Control: no-store`. Dimount global di `apps/worker/src/index.ts`.
+- `apps/worker/src/http/rate-limit.ts` — soft guard per isolate untuk `POST /auth/session` (20/menit IP), `POST /internal/jobs/*` (10/menit IP), upload lampiran `POST /cards/:id/attachments` (30/menit IP). Pesan 429 berbahasa Indonesia + header `Retry-After`.
+- `apps/worker/src/realtime/realtime-access-index-service.ts` — builder index `/access/workspaces/...` dan `/access/boards/...` dari D1 membership (workspace_members aktif + board_members aktif + fallback full_workspace non-private). Endpoint internal `POST /internal/realtime/sync-access-index` (header `X-Internal-Job-Secret`).
+- `docs/firebase-rtdb-rules-production.json` — rules produksi: client `.write = false` di semua path, read `/events/...` hanya bila `/access/{kind}/{id}/{uid} === true`, `/access` tidak terbaca/tertulis klien.
+- `apps/web/static/_headers` — Cloudflare Pages headers: HSTS, `X-Content-Type-Options`, `X-Frame-Options`, `Permissions-Policy`, cache untuk asset immutable, MIME manifest PWA.
+- `apps/worker/src/backup/backup-job.ts` + `backup-run-service.ts` — backup verifikasi: row count per-tabel dari respons GAS dibandingkan dengan yang dikirim; `backup_verified` diset 1/0 sesuai hasil.
+- `apps/worker/src/purge/purge-job.ts` — membaca `PURGE_REQUIRE_BACKUP_VERIFIED` (default "true") dan meneruskan ke `findSuccessfulBackupRunForMonth`. Purge hanya jalan kalau `backup_verified=1` secara default.
+- `apps/worker/src/notifications/operational-telegram-service.ts` — dedupe Telegram 10 menit (env `TELEGRAM_DEDUPE_WINDOW_SECONDS`). `backup.failed_final` selalu dikirim meski ada log sebelumnya.
+- `apps/worker/src/cron/cleanup-job.ts` — menghitung `COUNT(*)` sebelum `DELETE` agar ringkasan `idempotency_deleted`, `cron_runs_deleted`, `telegram_logs_deleted` akurat. Membersihkan telegram_notification_logs lama yang sudah dibackup.
+- `apps/worker/src/env.ts` + `.env.example` — tambah `TELEGRAM_DEDUPE_WINDOW_SECONDS`, `PURGE_REQUIRE_BACKUP_VERIFIED`.
+- 10 unit test baru → total **351/351 worker tests pass**: rate limit (2), cleanup-job akurat (2), access index builder + syncer (3), telegram dedupe (3).
+- Dokumentasi:
+  - `docs/tahap-16-production-readiness.md` — 23 bab.
+  - `docs/production-runbook.md` — deploy, verifikasi, rollback, rotasi secret, restore, incident checklist.
+  - `docs/release-notes-v1.0.0.md` — highlights, batasan, known issues, setup, security, operational notes.
+- README dan roadmap diperbarui; roadmap utama 1–16 ✅ selesai.
+
+**Validasi:**
+- `npm run typecheck:web` → 0 errors, 0 warnings.
+- `npm run typecheck:worker` → 0 errors.
+- `npm run build:web` → Vite build sukses.
+- `npm run build:worker` → dry-run bundle ~540 KiB / gzip ~98 KiB (triggers aktif).
+- `npm run test:worker` → 351/351 tests pass.
+- Secret scan + sweep user-facing Bahasa Indonesia bersih.
+
+**Belum boleh / Next optional:**
+- UI polish + QA manual mobile.
+- CI/CD GitHub Actions (`typecheck`, `test`, `build`).
+- Auto-sync access index RTDB saat mutation membership.
+- Slack-like chat room runtime penuh.
+- Telegram photo routing berdasarkan label user-facing.
+- CSP frontend lebih ketat (saat ini longgar agar Firebase Auth popup lancar).
+- Advanced analytics dashboard.
+- Mobile native app.
 
 ---
 

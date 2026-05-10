@@ -19,6 +19,7 @@ import {
 import { hasPermission } from '../permissions/permission-service.js';
 import { success } from '../http/response.js';
 import { Errors } from '../http/errors.js';
+import { rateLimit } from '../http/rate-limit.js';
 import { one } from '../db/d1.js';
 import { parseRequestJson } from '../utils/json.js';
 import {
@@ -78,6 +79,7 @@ cardAttachmentRoutes.get(
 
 cardAttachmentRoutes.post(
   '/:cardId/attachments',
+  rateLimit({ key: 'attachment.upload', max: 30, windowMs: 60_000 }),
   requirePermission('card.upload_attachment', (c) => ({
     card_id: c.req.param('cardId'),
   })),
