@@ -105,16 +105,18 @@
     await kanbanStore.createList(name);
   }
 
-  async function handleMoveCardToBoard(cardId: string, targetBoardId: string) {
-    // Ambil list pertama dari board tujuan
+  async function handleMoveCardToBoard(cardId: string, targetBoardId: string, targetListId?: string) {
     try {
-      const snapshot = await getKanban(targetBoardId);
-      const firstList = snapshot.lists[0];
-      if (!firstList) {
-        toastStore.error('Papan tujuan tidak memiliki daftar. Tambahkan daftar dulu.');
-        return;
+      let listId = targetListId;
+      if (!listId) {
+        const snapshot = await getKanban(targetBoardId);
+        const firstList = snapshot.lists[0];
+        if (!firstList) {
+          toastStore.error('Papan tujuan tidak memiliki daftar. Tambahkan daftar dulu.');
+          return;
+        }
+        listId = firstList.id;
       }
-      // Cari kartu di snapshot saat ini
       let card = null;
       for (const l of kanbanState.snapshot?.lists ?? []) {
         const found = l.cards.find((c) => c.id === cardId);
@@ -125,12 +127,11 @@
         mutation_id: createMutationId(),
         expected_revision: card.server_revision,
         target_board_id: targetBoardId,
-        target_list_id: firstList.id,
+        target_list_id: listId,
         position: getInitialPosition(),
       });
-      // Hapus kartu dari snapshot lokal
       await kanbanStore.refetch();
-      toastStore.success(`Kartu dipindahkan ke papan "${snapshot.board.name}".`);
+      toastStore.success('Kartu berhasil dipindahkan ke papan lain.');
     } catch {
       toastStore.error('Gagal memindahkan kartu ke papan lain.');
     }
@@ -177,8 +178,7 @@
               canTogglePreference={canTogglePreference}
               activeFilter={activeFilter}
               otherBoards={otherBoards}
-              onMoveCardToBoard={handleMoveCardToBoard}
-              {onOpenCard}
+              onMoveCardToBoard={handleMoveCardToBoard}              {onOpenCard}
             />
           </div>
         {/each}

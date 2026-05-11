@@ -27,7 +27,8 @@
         "browser_tabs",
         "browser_network_requests",
         "browser_network_request",
-        "browser_file_upload"
+        "browser_file_upload",
+        "browser_hover"
       ]
     }
   }

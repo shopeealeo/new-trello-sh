@@ -26,7 +26,7 @@
     dragFlipDurationMs?: number;
     activeFilter?: BoardFilter;
     otherBoards?: { id: string; name: string }[];
-    onMoveCardToBoard?: (cardId: string, boardId: string) => void;
+    onMoveCardToBoard?: (cardId: string, boardId: string, targetListId?: string) => void;
   }
 
   let {
@@ -379,12 +379,17 @@
             canMove={canMoveCard}
             otherLists={snapshotOtherLists}
             otherBoards={otherBoards}
+            currentBoardId={list.board_id}
+            currentBoardName=""
+            currentListName={list.name}
+            currentPosition={displayCards.filter((c) => !visibleCardIds || visibleCardIds.has(c.id)).indexOf(card) + 1}
+            currentListCardCount={list.card_count}
             onOpenDetail={() => onOpenCard(card.id)}
             onEdit={() => (editingCard = card)}
             onArchive={() => kanbanStore.archiveCard(card.id)}
             onDelete={() => kanbanStore.deleteCard(card.id)}
-            onMoveToList={(targetListId) => kanbanStore.moveCardOptimistic(card.id, list.id, targetListId, 9999)}
-            onMoveToBoard={(boardId) => onMoveCardToBoard?.(card.id, boardId)}
+            onMoveToList={(targetListId, _pos) => kanbanStore.moveCardOptimistic(card.id, list.id, targetListId, 9999)}
+            onMoveToBoard={(boardId, targetListId, _pos) => onMoveCardToBoard?.(card.id, boardId, targetListId)}
           />
         </div>
       {/each}

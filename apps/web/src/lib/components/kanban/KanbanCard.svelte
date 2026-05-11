@@ -1,5 +1,6 @@
 <script lang="ts">
   import CardActionsMenu from './CardActionsMenu.svelte';
+  import MoveCardModal from './MoveCardModal.svelte';
   import ImagePreviewLightbox from '$lib/components/media/ImagePreviewLightbox.svelte';
   import { getLabelStyle } from '$lib/constants/label-colors.js';
   import { resolveThumbUrl, resolveFullUrl } from '$lib/utils/attachment-url.js';
@@ -16,12 +17,17 @@
     canMove: boolean;
     otherLists?: ListOption[];
     otherBoards?: BoardOption[];
+    currentBoardId?: string;
+    currentBoardName?: string;
+    currentListName?: string;
+    currentPosition?: number;
+    currentListCardCount?: number;
     onOpenDetail: () => void;
     onEdit: () => void;
     onArchive: () => void;
     onDelete: () => void;
-    onMoveToList?: (listId: string) => void;
-    onMoveToBoard?: (boardId: string) => void;
+    onMoveToList?: (listId: string, position: number) => void;
+    onMoveToBoard?: (boardId: string, listId: string, position: number) => void;
   }
 
   let {
@@ -32,6 +38,11 @@
     canMove,
     otherLists = [],
     otherBoards = [],
+    currentBoardId = '',
+    currentBoardName = '',
+    currentListName = '',
+    currentPosition = 1,
+    currentListCardCount = 1,
     onOpenDetail,
     onEdit,
     onArchive,
@@ -41,6 +52,7 @@
   }: Props = $props();
 
   let lightboxOpen = $state(false);
+  let moveOpen = $state(false);
 
   const PRIORITY_LABELS: Record<CardPriority, string> = {
     low: 'Rendah',
@@ -106,13 +118,26 @@
 </script>
 
 <div
-  class="group flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
+  class="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
   onclick={onOpenDetail}
   onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
   role="button"
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
+  <!-- Tombol aksi ✏️ — absolute pojok kanan atas, muncul saat hover -->
+  <CardActionsMenu
+    onEdit={onEdit}
+    onArchive={onArchive}
+    onDelete={onDelete}
+    onOpenMove={() => (moveOpen = true)}
+    canUpdate={canUpdate}
+    canArchive={canArchive}
+    canDelete={canDelete}
+    canMove={canMove}
+    hasOtherLists={otherLists.length > 0}
+    hasOtherBoards={otherBoards.length > 0}
+  />
   <!-- Cover image: klik gambar = buka zoom (stopPropagation). Klik area lain
        di card tetap buka detail. Gunakan canonical_url utuh agar proporsional. -->
   {#if hasCover && card.cover}
@@ -150,24 +175,9 @@
       </div>
     {/if}
 
-    <!-- Title + actions menu -->
-    <div class="flex items-start justify-between gap-2">
-      <div class="min-w-0 flex-1 text-left">
-        <h4 class="break-words text-sm font-medium text-slate-900">{card.title}</h4>
-      </div>
-      <CardActionsMenu
-        onEdit={onEdit}
-        onArchive={onArchive}
-        onDelete={onDelete}
-        canUpdate={canUpdate}
-        canArchive={canArchive}
-        canDelete={canDelete}
-        canMove={canMove}
-        otherLists={otherLists}
-        otherBoards={otherBoards}
-        onMoveToList={onMoveToList}
-        onMoveToBoard={onMoveToBoard}
-      />
+    <!-- Title -->
+    <div class="min-w-0 flex-1 text-left">
+      <h4 class="break-words text-sm font-medium text-slate-900 pr-6">{card.title}</h4>
     </div>
 
     <!-- Metadata row: priority + mini icons + due date -->
@@ -244,3 +254,19 @@
     onClose={() => (lightboxOpen = false)}
   />
 {/if}
+
+<MoveCardModal
+  open={moveOpen}
+  cardTitle={card.title}
+  currentBoardId={currentBoardId}
+  currentBoardName={currentBoardName}
+  currentListId={card.list_id}
+  currentListName={currentListName}
+  currentPosition={currentPosition}
+  currentListCardCount={currentListCardCount}
+  otherLists={otherLists}
+  otherBoards={otherBoards}
+  onClose={() => (moveOpen = false)}
+  onMoveToList={(listId, pos) => onMoveToList?.(listId, pos)}
+  onMoveToBoard={(boardId, listId, pos) => onMoveToBoard?.(boardId, listId, pos)}
+/>
