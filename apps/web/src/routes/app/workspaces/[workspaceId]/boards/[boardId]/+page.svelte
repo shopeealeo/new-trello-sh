@@ -29,6 +29,8 @@
   import AttachmentLightbox from '$lib/components/media/AttachmentLightbox.svelte';
   import LabelPicker from '$lib/components/labels/LabelPicker.svelte';
   import LabelBadge from '$lib/components/labels/LabelBadge.svelte';
+  import BoardFilterBar from '$lib/components/kanban/BoardFilterBar.svelte';
+  import { boardFilterStore, isFilterActive } from '$lib/stores/board-filter-store.js';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
   import { getAppName } from '$lib/config/env.js';
@@ -48,11 +50,24 @@
   let loadError = $state<string | null>(null);
   let activeTab = $state<'overview' | 'activity' | 'settings'>('overview');
   let editOpen = $state(false);
+  let filterOpen = $state(false);
   let focusedCardId = $state<string | null>(null);
   let detailEditOpen = $state(false);
   let labelPickerOpen = $state(false);
   let focusedCardLabels = $state<import('$lib/api/label-api.js').LabelRow[]>([]);
   let coverLightboxItem = $state<AttachmentItem | null>(null);
+
+  // Filter options — dikumpulkan dari snapshot kanban
+  let filterLabels = $state<{ id: string; name: string; color: string }[]>([]);
+  let filterAssignees = $state<{ id: string; name: string; photo?: string | null }[]>([]);
+  let filterActive = $state(false);
+
+  const unsubFilter = isFilterActive.subscribe((v) => (filterActive = v));
+
+  onDestroy(() => {
+    unsubFilter();
+    boardFilterStore.clearAll();
+  });
 
   const permissionSub = $derived(
     permissionSnapshotStore({ workspaceId, boardId }),
@@ -120,8 +135,35 @@
     realtimeStore.stopAll();
   });
 
+  // Kumpulkan label + assignee unik dari snapshot untuk filter options
   $effect(() => {
-    if (workspaceId) workspaceStore.selectWorkspace(workspaceId);
+    const unsub = kanbanStore.subscribe((s) => {
+      if (!s.snapshot) return;
+      const labelMap = new Map<string, { id: string; name: string; color: string }>();
+      const assigneeMap = new Map<string, { id: string; name: string; photo?: string | null }>();
+      for (const list of s.snapshot.lists) {
+        for (const card of list.cards) {
+          for (const label of card.labels ?? []) {
+            if (!labelMap.has(label.id)) labelMap.set(label.id, label);
+          }
+          if (card.created_by && !assigneeMap.has(card.created_by)) {
+            assigneeMap.set(card.created_by, {
+              id: card.created_by,
+              name: card.created_by_name ?? card.created_by,
+              photo: card.created_by_photo ?? null,
+            });
+          }
+        }
+      }
+      filterLabels = [...labelMap.values()];
+      filterAssignees = [...assigneeMap.values()];
+    });
+    return () => unsub();
+  });
+
+  // Reset filter saat board berubah
+  $effect(() => {
+    if (boardId) boardFilterStore.clearAll();
   });
 
   // Handle deep link ?card=<id> — cari kartu di kanban snapshot dan buka
@@ -256,7 +298,7 @@
           onRetry={loadDetail}
         />
       {:else}
-        <!-- Compact board header — inspired by Trello's minimal chrome -->
+        <!-- Compact board header — nama + icon ⚙️ + filter -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1 py-1">
           <div class="flex min-w-0 flex-wrap items-center gap-2">
             <h2 class="truncate text-base font-semibold text-slate-900 md:text-lg">{boardDetail.name}</h2>
@@ -269,13 +311,58 @@
                 {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
               </Badge>
             {/if}
+            {#if canUpdate}
+              <button
+                type="button"
+                onclick={() => (editOpen = true)}
+                class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                aria-label="Pengaturan papan"
+                title="Pengaturan papan"
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="10" cy="10" r="2.5" />
+                  <path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M5.05 14.95l1.06-1.06M13.89 6.11l1.06-1.06" />
+                </svg>
+              </button>
+            {/if}
             <RealtimeStatusBadge />
           </div>
-          <div class="flex items-center gap-1">
-            {#if canUpdate}
-              <Button size="sm" variant="ghost" onclick={() => (editOpen = true)}>
-                Ubah Papan
-              </Button>
+          <!-- Filter button + panel -->
+          <div class="relative flex items-center gap-1.5">
+            {#if filterActive}
+              <button
+                type="button"
+                onclick={() => boardFilterStore.clearAll()}
+                class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                aria-label="Hapus semua filter"
+              >
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
+                  <path d="M5 5l10 10M15 5l-10 10" />
+                </svg>
+                Hapus filter
+              </button>
+            {/if}
+            <button
+              type="button"
+              onclick={() => (filterOpen = !filterOpen)}
+              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors {filterActive ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}"
+              aria-label="Filter kartu"
+              aria-pressed={filterOpen}
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 5h14M6 10h8M9 15h2" />
+              </svg>
+              Filter
+              {#if filterActive}
+                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-brand-500 text-[9px] font-bold text-white" aria-label="Filter aktif">●</span>
+              {/if}
+            </button>
+            {#if filterOpen}
+              <BoardFilterBar
+                labels={filterLabels}
+                assignees={filterAssignees}
+                onClose={() => (filterOpen = false)}
+              />
             {/if}
           </div>
         </div>

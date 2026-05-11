@@ -8,6 +8,7 @@
   import KanbanConflictNotice from './KanbanConflictNotice.svelte';
   import AddListComposer from './AddListComposer.svelte';
   import { kanbanStore, type KanbanStoreState } from '$lib/stores/kanban-store.js';
+  import { boardFilterStore, type BoardFilter } from '$lib/stores/board-filter-store.js';
   import type { KanbanListWithCards } from '$lib/api/board-api.js';
 
   interface Props {
@@ -42,7 +43,7 @@
     onOpenCard,
   }: Props = $props();
 
-  let state = $state<KanbanStoreState>({
+  let kanbanState: KanbanStoreState = $state({
     boardId: null,
     snapshot: null,
     loading: false,
@@ -51,9 +52,9 @@
     lastLoadedAt: null,
   });
   let unsub: (() => void) | null = null;
+  let activeFilter: BoardFilter = $state({ text: '', labelIds: new Set<string>(), assigneeIds: new Set<string>() });
+  let unsubFilter: (() => void) | null = null;
 
-  // Long-press activation delay untuk touch devices (ms).
-  // Mencegah konflik antara tap-to-open dan drag-to-move.
   const TOUCH_DRAG_DELAY_MS = 300;
 
   function isTouchDevice(): boolean {
@@ -62,20 +63,22 @@
   }
 
   onMount(() => {
-    unsub = kanbanStore.subscribe((v) => (state = v));
+    unsub = kanbanStore.subscribe((v) => (kanbanState = v));
+    unsubFilter = boardFilterStore.subscribe((f) => (activeFilter = f));
     if (boardId) void kanbanStore.load(boardId);
   });
   onDestroy(() => {
     unsub?.();
+    unsubFilter?.();
   });
 
   $effect(() => {
-    if (boardId && state.boardId !== boardId) {
+    if (boardId && kanbanState.boardId !== boardId) {
       void kanbanStore.load(boardId);
     }
   });
 
-  let displayLists = $derived<KanbanListWithCards[]>(state.snapshot?.lists ?? []);
+  let displayLists = $derived<KanbanListWithCards[]>(kanbanState.snapshot?.lists ?? []);
 
   function handleListConsider(e: CustomEvent<DndEvent<KanbanListWithCards>>) {
     displayLists = e.detail.items as KanbanListWithCards[];
@@ -88,7 +91,7 @@
     const newIndex = finalItems.findIndex((l) => l.id === droppedId);
     if (newIndex < 0) return;
     await kanbanStore.moveListByPosition(droppedId, newIndex);
-    displayLists = state.snapshot?.lists ?? [];
+    displayLists = kanbanState.snapshot?.lists ?? [];
   }
 
   async function handleCreateList(name: string) {
@@ -97,11 +100,11 @@
 </script>
 
 <div class="flex flex-col gap-3">
-  {#if state.loading && !state.snapshot}
+  {#if kanbanState.loading && !kanbanState.snapshot}
     <KanbanSkeleton />
-  {:else if state.error}
-    <KanbanConflictNotice message={state.error} onRetry={() => kanbanStore.refetch()} />
-  {:else if state.snapshot}
+  {:else if kanbanState.error}
+    <KanbanConflictNotice message={kanbanState.error} onRetry={() => kanbanStore.refetch()} />
+  {:else if kanbanState.snapshot}
     {#if displayLists.length === 0}
       <KanbanEmptyState canCreate={canCreateList} />
       {#if canCreateList}
@@ -134,6 +137,7 @@
               canArchiveList={canArchiveList}
               canDeleteList={canDeleteList}
               canTogglePreference={canTogglePreference}
+              activeFilter={activeFilter}
               {onOpenCard}
             />
           </div>

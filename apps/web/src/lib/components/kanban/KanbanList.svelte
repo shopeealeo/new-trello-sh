@@ -9,6 +9,7 @@
   import EditCardModal from './EditCardModal.svelte';
   import type { KanbanCardRow, KanbanListWithCards } from '$lib/api/board-api.js';
   import { kanbanStore } from '$lib/stores/kanban-store.js';
+  import { cardMatchesFilter, type BoardFilter } from '$lib/stores/board-filter-store.js';
 
   interface Props {
     list: KanbanListWithCards;
@@ -23,6 +24,7 @@
     canTogglePreference: boolean;
     onOpenCard: (cardId: string) => void;
     dragFlipDurationMs?: number;
+    activeFilter?: BoardFilter;
   }
 
   let {
@@ -38,6 +40,7 @@
     canTogglePreference,
     onOpenCard,
     dragFlipDurationMs = 120,
+    activeFilter = { text: '', labelIds: new Set(), assigneeIds: new Set() },
   }: Props = $props();
 
   // Long-press activation delay untuk touch devices (ms).
@@ -114,6 +117,23 @@
   // ---- drag and drop integration ----
   type CardItem = KanbanCardRow & { id: string };
   let displayCards = $derived(list.cards as CardItem[]);
+
+  // Kartu yang lolos filter — untuk display. DnD tetap pakai displayCards penuh
+  // agar posisi drag tidak kacau saat filter aktif.
+  const isFilterOn = $derived(
+    activeFilter.text.trim().length > 0 ||
+    activeFilter.labelIds.size > 0 ||
+    activeFilter.assigneeIds.size > 0,
+  );
+  const visibleCardIds = $derived(
+    isFilterOn
+      ? new Set(
+          (list.cards as CardItem[])
+            .filter((c) => cardMatchesFilter(c, activeFilter))
+            .map((c) => c.id),
+        )
+      : null, // null = semua visible
+  );
 
   function handleConsider(e: CustomEvent<DndEvent<CardItem>>) {
     displayCards = e.detail.items as CardItem[];
@@ -341,7 +361,7 @@
       onfinalize={handleFinalize}
     >
       {#each displayCards as card (card.id)}
-        <div animate:flip={{ duration: dragFlipDurationMs }}>
+        <div animate:flip={{ duration: dragFlipDurationMs }} class={visibleCardIds !== null && !visibleCardIds.has(card.id) ? 'hidden' : ''}>
           <KanbanCard
             card={card}
             canUpdate={canUpdateCard}
@@ -356,6 +376,8 @@
       {/each}
       {#if displayCards.length === 0}
         <p class="px-2 py-3 text-center text-xs text-slate-500">Belum ada kartu.</p>
+      {:else if visibleCardIds !== null && visibleCardIds.size === 0}
+        <p class="px-2 py-3 text-center text-xs text-slate-400 italic">Tidak ada kartu yang cocok dengan filter.</p>
       {/if}
     </div>
 
