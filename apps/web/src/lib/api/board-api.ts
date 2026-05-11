@@ -361,6 +361,8 @@ export interface KanbanCardRow {
   completed_at: number | null;
   cover_attachment_id?: string | null;
   created_by: string;
+  created_by_name?: string | null;
+  created_by_photo?: string | null;
   created_at: number;
   updated_at: number;
   archived_at: number | null;

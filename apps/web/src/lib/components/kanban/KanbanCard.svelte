@@ -1,7 +1,8 @@
 <script lang="ts">
   import CardActionsMenu from './CardActionsMenu.svelte';
+  import ImagePreviewLightbox from '$lib/components/media/ImagePreviewLightbox.svelte';
   import { getLabelStyle } from '$lib/constants/label-colors.js';
-  import { resolveThumbUrl } from '$lib/utils/attachment-url.js';
+  import { resolveThumbUrl, resolveFullUrl } from '$lib/utils/attachment-url.js';
   import type { CardPriority, KanbanCardRow } from '$lib/api/board-api.js';
 
   interface Props {
@@ -26,6 +27,8 @@
     onDelete,
   }: Props = $props();
 
+  let lightboxOpen = $state(false);
+
   const PRIORITY_LABELS: Record<CardPriority, string> = {
     low: 'Rendah',
     normal: 'Normal',
@@ -49,11 +52,44 @@
     });
   }
 
+  function openLightbox(e: MouseEvent | KeyboardEvent) {
+    e.stopPropagation();
+    lightboxOpen = true;
+  }
+
+  function getInitials(name: string | null | undefined): string {
+    if (!name) return '?';
+    const trimmed = name.trim();
+    if (!trimmed) return '?';
+    const parts = trimmed.split(/\s+/);
+    if (parts.length === 1) return parts[0]!.charAt(0).toUpperCase();
+    return (parts[0]!.charAt(0) + parts[parts.length - 1]!.charAt(0)).toUpperCase();
+  }
+
+  // Deterministic color for avatar fallback (hash-based, no runtime dep).
+  function avatarBg(seed: string): string {
+    const palette = [
+      '#3b82f6', '#10b981', '#f97316', '#8b5cf6',
+      '#ec4899', '#14b8a6', '#f43f5e', '#64748b',
+    ];
+    let hash = 0;
+    for (let i = 0; i < seed.length; i++) {
+      hash = (hash * 31 + seed.charCodeAt(i)) & 0xffffffff;
+    }
+    return palette[Math.abs(hash) % palette.length]!;
+  }
+
   const priorityAccent = $derived(card.priority ? PRIORITY_ACCENT[card.priority] : null);
   const hasLabels = $derived((card.labels?.length ?? 0) > 0);
   const hasCover = $derived(!!card.cover);
   const attachmentCount = $derived(card.attachment_count ?? 0);
   const commentCount = $derived(card.comment_count ?? 0);
+  const coverThumbUrl = $derived(card.cover ? resolveThumbUrl(card.cover) : '');
+  const coverFullUrl = $derived(card.cover ? resolveFullUrl(card.cover) : '');
+  const authorName = $derived(card.created_by_name ?? 'Pengguna');
+  const authorPhoto = $derived(card.created_by_photo ?? null);
+  const authorInitials = $derived(getInitials(card.created_by_name));
+  const authorFallbackBg = $derived(avatarBg(card.created_by ?? 'unknown'));
 </script>
 
 <div
@@ -64,28 +100,39 @@
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
-  <!-- Cover image at top — fixed h-36 (144px) dengan object-cover agar semua card
-       punya tinggi cover yang seragam. Image di-crop proporsional. -->
+  <!-- Cover image: klik gambar = buka zoom (stopPropagation). Klik area lain
+       di card tetap buka detail. Gunakan canonical_url utuh agar proporsional. -->
   {#if hasCover && card.cover}
-    <img
-      src={resolveThumbUrl(card.cover)}
-      alt=""
-      class="block h-36 w-full object-cover"
-      loading="lazy"
-    />
+    <button
+      type="button"
+      class="block h-36 w-full overflow-hidden bg-slate-100 p-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
+      onclick={openLightbox}
+      aria-label="Perbesar gambar kartu: {card.title}"
+      title="Klik untuk memperbesar gambar"
+    >
+      <img
+        src={coverThumbUrl}
+        alt=""
+        class="block h-full w-full object-cover transition-transform group-hover:scale-[1.02]"
+        loading="lazy"
+      />
+    </button>
   {/if}
 
   <div class="flex flex-col gap-1.5 px-3 py-2">
-    <!-- Label color bars (Trello-style compact) -->
+    <!-- Label chips dengan nama — w-16 fixed, text-[10px] uppercase, truncate -->
     {#if hasLabels}
       <div class="flex flex-wrap gap-1">
         {#each card.labels ?? [] as label (label.id)}
+          {@const style = getLabelStyle(label.color)}
           <span
-            class="h-2 w-10 rounded-full"
-            style="background-color: {getLabelStyle(label.color).backgroundColor};"
+            class="inline-flex h-5 w-16 items-center rounded px-1.5 text-[10px] font-semibold uppercase tracking-wide"
+            style="background-color: {style.backgroundColor}; color: {style.color};"
             title={label.name}
-            aria-label={label.name}
-          ></span>
+            aria-label="Label: {label.name}"
+          >
+            <span class="truncate">{label.name}</span>
+          </span>
         {/each}
       </div>
     {/if}
@@ -148,5 +195,34 @@
         {/if}
       </div>
     {/if}
+
+    <!-- Author (pembuat kartu): avatar 20px + nama -->
+    <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+      {#if authorPhoto}
+        <img
+          src={authorPhoto}
+          alt=""
+          class="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+          loading="lazy"
+          referrerpolicy="no-referrer"
+        />
+      {:else}
+        <span
+          class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white"
+          style="background-color: {authorFallbackBg};"
+          aria-hidden="true"
+        >{authorInitials}</span>
+      {/if}
+      <span class="truncate">{authorName}</span>
+    </div>
   </div>
 </div>
+
+{#if card.cover}
+  <ImagePreviewLightbox
+    open={lightboxOpen}
+    url={coverFullUrl}
+    title={card.title}
+    onClose={() => (lightboxOpen = false)}
+  />
+{/if}

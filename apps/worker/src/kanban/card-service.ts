@@ -28,6 +28,8 @@ export interface CardRowView {
   completed_at: number | null;
   cover_attachment_id: string | null;
   created_by: string;
+  created_by_name: string | null;
+  created_by_photo: string | null;
   created_at: number;
   updated_at: number;
   archived_at: number | null;
@@ -39,11 +41,16 @@ async function loadCardRow(db: D1Database, cardId: string): Promise<CardRowView>
   const row = await one<CardRowView>(
     db
       .prepare(
-        `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at, cover_attachment_id,
-                created_by, created_at, updated_at, archived_at, deleted_at,
-                server_revision
-           FROM cards WHERE id = ?`,
+        `SELECT c.id, c.workspace_id, c.board_id, c.list_id, c.title, c.description,
+                c.position, c.status, c.priority, c.due_at, c.completed_at, c.cover_attachment_id,
+                c.created_by,
+                u.display_name AS created_by_name,
+                u.photo_url AS created_by_photo,
+                c.created_at, c.updated_at, c.archived_at, c.deleted_at,
+                c.server_revision
+           FROM cards c
+           LEFT JOIN users u ON u.id = c.created_by
+          WHERE c.id = ?`,
       )
       .bind(cardId),
   );
@@ -85,15 +92,19 @@ export async function listCardsForList(
   return all<CardRowView>(
     db
       .prepare(
-        `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at, cover_attachment_id,
-                created_by, created_at, updated_at, archived_at, deleted_at,
-                server_revision
-           FROM cards
-          WHERE list_id = ?
-            AND deleted_at IS NULL
-            AND (? = 1 OR archived_at IS NULL)
-          ORDER BY position ASC`,
+        `SELECT c.id, c.workspace_id, c.board_id, c.list_id, c.title, c.description,
+                c.position, c.status, c.priority, c.due_at, c.completed_at, c.cover_attachment_id,
+                c.created_by,
+                u.display_name AS created_by_name,
+                u.photo_url AS created_by_photo,
+                c.created_at, c.updated_at, c.archived_at, c.deleted_at,
+                c.server_revision
+           FROM cards c
+           LEFT JOIN users u ON u.id = c.created_by
+          WHERE c.list_id = ?
+            AND c.deleted_at IS NULL
+            AND (? = 1 OR c.archived_at IS NULL)
+          ORDER BY c.position ASC`,
       )
       .bind(listId, opts.includeArchived ? 1 : 0),
   );
@@ -107,15 +118,19 @@ export async function listCardsForBoard(
   return all<CardRowView>(
     db
       .prepare(
-        `SELECT id, workspace_id, board_id, list_id, title, description,
-                position, status, priority, due_at, completed_at, cover_attachment_id,
-                created_by, created_at, updated_at, archived_at, deleted_at,
-                server_revision
-           FROM cards
-          WHERE board_id = ?
-            AND deleted_at IS NULL
-            AND (? = 1 OR archived_at IS NULL)
-          ORDER BY list_id, position ASC`,
+        `SELECT c.id, c.workspace_id, c.board_id, c.list_id, c.title, c.description,
+                c.position, c.status, c.priority, c.due_at, c.completed_at, c.cover_attachment_id,
+                c.created_by,
+                u.display_name AS created_by_name,
+                u.photo_url AS created_by_photo,
+                c.created_at, c.updated_at, c.archived_at, c.deleted_at,
+                c.server_revision
+           FROM cards c
+           LEFT JOIN users u ON u.id = c.created_by
+          WHERE c.board_id = ?
+            AND c.deleted_at IS NULL
+            AND (? = 1 OR c.archived_at IS NULL)
+          ORDER BY c.list_id, c.position ASC`,
       )
       .bind(boardId, opts.includeArchived ? 1 : 0),
   );
