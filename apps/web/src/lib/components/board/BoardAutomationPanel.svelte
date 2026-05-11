@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onMount } from 'svelte';
+  import { onMount, onDestroy } from 'svelte';
   import Button from '../common/Button.svelte';
   import LoadingState from '../common/LoadingState.svelte';
   import { toastStore } from '$lib/stores/toast-store.js';
@@ -12,8 +12,10 @@
     type AutomationTriggerType,
     type AutomationActionType,
   } from '$lib/api/automation-api.js';
-  import type { KanbanListWithCards } from '$lib/api/board-api.js';
+  import { getKanban, type KanbanListWithCards } from '$lib/api/board-api.js';
   import { kanbanStore } from '$lib/stores/kanban-store.js';
+  import { currentSessionStore } from '$lib/stores/session-store.js';
+  import type { VisibleBoard } from '$lib/api/auth-api.js';
 
   interface Props {
     boardId: string;
@@ -39,14 +41,40 @@
   let formActionBoardListId = $state('');
   let formActionLabelId = $state('');
 
-  // Board lists from kanban store
+  // Board lists from kanban store (current board)
   let boardLists = $state<KanbanListWithCards[]>([]);
   const unsubKanban = kanbanStore.subscribe((s) => {
     boardLists = s.snapshot?.lists ?? [];
   });
 
-  import { onDestroy } from 'svelte';
-  onDestroy(() => unsubKanban());
+  // Other boards from session
+  let otherBoards = $state<VisibleBoard[]>([]);
+  const unsubSession = currentSessionStore.subscribe((s) => {
+    if (s) {
+      otherBoards = s.visible_boards.filter((b) => b.id !== boardId);
+    }
+  });
+
+  // Target board lists (loaded when user picks a board)
+  let targetBoardLists = $state<{ id: string; name: string }[]>([]);
+  let loadingTargetLists = $state(false);
+
+  // Board labels (from kanban snapshot cards)
+  let boardLabels = $state<{ id: string; name: string; color: string }[]>([]);
+  const unsubLabels = kanbanStore.subscribe((s) => {
+    if (!s.snapshot) return;
+    const map = new Map<string, { id: string; name: string; color: string }>();
+    for (const list of s.snapshot.lists) {
+      for (const card of list.cards) {
+        for (const label of card.labels ?? []) {
+          if (!map.has(label.id)) map.set(label.id, label);
+        }
+      }
+    }
+    boardLabels = [...map.values()];
+  });
+
+  onDestroy(() => { unsubKanban(); unsubSession(); unsubLabels(); });
 
   onMount(() => void loadAutomations());
 
@@ -59,6 +87,22 @@
       toastStore.error('Gagal memuat otomasi.');
     } finally {
       loading = false;
+    }
+  }
+
+  async function handleBoardSelected(targetBoardId: string) {
+    formActionBoardId = targetBoardId;
+    formActionBoardListId = '';
+    targetBoardLists = [];
+    if (!targetBoardId) return;
+    loadingTargetLists = true;
+    try {
+      const snap = await getKanban(targetBoardId);
+      targetBoardLists = snap.lists.map((l) => ({ id: l.id, name: l.name }));
+    } catch {
+      toastStore.error('Gagal memuat daftar papan tujuan.');
+    } finally {
+      loadingTargetLists = false;
     }
   }
 
@@ -75,7 +119,8 @@
       triggerConfig = { list_id: formTriggerListId, list_name: list?.name ?? '' };
     } else if (formTriggerType === 'label.added_to_card') {
       if (!formTriggerLabelId) { toastStore.error('Pilih label pemicu.'); return; }
-      triggerConfig = { label_id: formTriggerLabelId };
+      const label = boardLabels.find((l) => l.id === formTriggerLabelId);
+      triggerConfig = { label_id: formTriggerLabelId, label_name: label?.name ?? '' };
     }
 
     let actionConfig: Record<string, unknown> = {};
@@ -85,10 +130,18 @@
       actionConfig = { target_list_id: formActionListId, target_list_name: list?.name ?? '' };
     } else if (formActionType === 'move_card_to_board') {
       if (!formActionBoardId || !formActionBoardListId) { toastStore.error('Pilih papan dan daftar tujuan.'); return; }
-      actionConfig = { target_board_id: formActionBoardId, target_list_id: formActionBoardListId };
+      const board = otherBoards.find((b) => b.id === formActionBoardId);
+      const list = targetBoardLists.find((l) => l.id === formActionBoardListId);
+      actionConfig = {
+        target_board_id: formActionBoardId,
+        target_board_name: board?.name ?? '',
+        target_list_id: formActionBoardListId,
+        target_list_name: list?.name ?? '',
+      };
     } else if (formActionType === 'add_label') {
       if (!formActionLabelId) { toastStore.error('Pilih label yang ditambahkan.'); return; }
-      actionConfig = { label_id: formActionLabelId };
+      const label = boardLabels.find((l) => l.id === formActionLabelId);
+      actionConfig = { label_id: formActionLabelId, label_name: label?.name ?? '' };
     }
 
     creating = true;
@@ -121,6 +174,7 @@
     formActionBoardId = '';
     formActionBoardListId = '';
     formActionLabelId = '';
+    targetBoardLists = [];
   }
 
   async function handleToggle(auto: AutomationView) {
@@ -205,65 +259,101 @@
           <input
             type="text"
             bind:value={formName}
-            placeholder="Nama otomasi"
+            placeholder="Nama otomasi (contoh: Auto arsip selesai)"
             class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
 
           <!-- Trigger -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-medium text-slate-600">Ketika (Pemicu)</label>
+            <span class="text-xs font-medium text-slate-600">Ketika (Pemicu)</span>
             <select bind:value={formTriggerType} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
               <option value="card.moved_to_list">Kartu dipindah ke daftar</option>
               <option value="card.created_in_list">Kartu dibuat di daftar</option>
               <option value="label.added_to_card">Label ditambahkan ke kartu</option>
             </select>
+
             {#if formTriggerType === 'card.moved_to_list' || formTriggerType === 'card.created_in_list'}
               <select bind:value={formTriggerListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
-                <option value="">Pilih daftar...</option>
+                <option value="">— Pilih daftar —</option>
                 {#each boardLists as list (list.id)}
                   <option value={list.id}>{list.name}</option>
                 {/each}
               </select>
             {/if}
+
             {#if formTriggerType === 'label.added_to_card'}
-              <input
-                type="text"
-                bind:value={formTriggerLabelId}
-                placeholder="ID Label (dari pengaturan label)"
-                class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
-              />
+              <select bind:value={formTriggerLabelId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                <option value="">— Pilih label —</option>
+                {#each boardLabels as label (label.id)}
+                  <option value={label.id}>{label.name}</option>
+                {/each}
+              </select>
+              {#if boardLabels.length === 0}
+                <p class="text-xs text-slate-400 italic">Belum ada label di kartu papan ini.</p>
+              {/if}
             {/if}
           </div>
 
           <!-- Action -->
           <div class="flex flex-col gap-1.5">
-            <label class="text-xs font-medium text-slate-600">Maka (Aksi)</label>
+            <span class="text-xs font-medium text-slate-600">Maka (Aksi)</span>
             <select bind:value={formActionType} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
-              <option value="move_card_to_list">Pindah kartu ke daftar</option>
+              <option value="move_card_to_list">Pindah kartu ke daftar lain</option>
               <option value="move_card_to_board">Pindah kartu ke papan lain</option>
               <option value="add_label">Tambah label ke kartu</option>
               <option value="archive_card">Arsipkan kartu</option>
             </select>
+
             {#if formActionType === 'move_card_to_list'}
               <select bind:value={formActionListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
-                <option value="">Pilih daftar tujuan...</option>
+                <option value="">— Pilih daftar tujuan —</option>
                 {#each boardLists as list (list.id)}
                   <option value={list.id}>{list.name}</option>
                 {/each}
               </select>
             {/if}
+
             {#if formActionType === 'move_card_to_board'}
-              <input type="text" bind:value={formActionBoardId} placeholder="ID Papan tujuan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" />
-              <input type="text" bind:value={formActionBoardListId} placeholder="ID Daftar tujuan di papan tersebut" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" />
+              <select
+                value={formActionBoardId}
+                onchange={(e) => handleBoardSelected((e.target as HTMLSelectElement).value)}
+                class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+              >
+                <option value="">— Pilih papan tujuan —</option>
+                {#each otherBoards as board (board.id)}
+                  <option value={board.id}>{board.name}</option>
+                {/each}
+              </select>
+              {#if loadingTargetLists}
+                <p class="text-xs text-slate-400">Memuat daftar...</p>
+              {:else if formActionBoardId && targetBoardLists.length > 0}
+                <select bind:value={formActionBoardListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                  <option value="">— Pilih daftar di papan tujuan —</option>
+                  {#each targetBoardLists as list (list.id)}
+                    <option value={list.id}>{list.name}</option>
+                  {/each}
+                </select>
+              {:else if formActionBoardId && targetBoardLists.length === 0 && !loadingTargetLists}
+                <p class="text-xs text-amber-600">Papan tujuan belum memiliki daftar.</p>
+              {/if}
             {/if}
+
             {#if formActionType === 'add_label'}
-              <input type="text" bind:value={formActionLabelId} placeholder="ID Label yang ditambahkan" class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100" />
+              <select bind:value={formActionLabelId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                <option value="">— Pilih label —</option>
+                {#each boardLabels as label (label.id)}
+                  <option value={label.id}>{label.name}</option>
+                {/each}
+              </select>
+              {#if boardLabels.length === 0}
+                <p class="text-xs text-slate-400 italic">Belum ada label di kartu papan ini.</p>
+              {/if}
             {/if}
           </div>
 
-          <div class="flex gap-2">
+          <div class="flex gap-2 pt-1">
             <Button size="sm" variant="primary" onclick={handleCreate} disabled={creating}>
-              {creating ? 'Menyimpan...' : 'Simpan'}
+              {creating ? 'Menyimpan...' : 'Simpan Otomasi'}
             </Button>
             <Button size="sm" variant="secondary" onclick={() => { showForm = false; resetForm(); }}>
               Batal
