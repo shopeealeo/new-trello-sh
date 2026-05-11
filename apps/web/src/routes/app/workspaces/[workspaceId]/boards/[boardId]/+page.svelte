@@ -311,7 +311,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="flex w-full flex-col overflow-hidden" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
+    <div class="flex w-full flex-col overflow-hidden bg-stone-50/80" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}

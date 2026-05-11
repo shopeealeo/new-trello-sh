@@ -15,7 +15,7 @@
   let { tabs, active, onChange, ariaLabel = 'Tab' }: Props = $props();
 </script>
 
-<div role="tablist" aria-label={ariaLabel} class="border-b border-stone-200">
+<div role="tablist" aria-label={ariaLabel}>
   <div class="flex flex-wrap gap-1">
     {#each tabs as tab (tab.id)}
       <button
@@ -25,9 +25,9 @@
         aria-disabled={tab.disabled}
         disabled={tab.disabled}
         onclick={() => !tab.disabled && onChange(tab.id)}
-        class="rounded-t-lg px-3 py-2 text-sm font-medium transition-colors disabled:cursor-not-allowed disabled:text-stone-400 {tab.id === active
-          ? 'border-b-2 border-brand-600 text-brand-700'
-          : 'border-b-2 border-transparent text-stone-600 hover:text-stone-900'}"
+        class="rounded-lg px-3 py-1.5 text-sm font-medium transition-all disabled:cursor-not-allowed disabled:text-stone-400 {tab.id === active
+          ? 'bg-brand-50 text-brand-700 shadow-xs'
+          : 'text-stone-600 hover:bg-stone-100/60 hover:text-stone-800'}"
       >
         {tab.label}
       </button>

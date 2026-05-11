@@ -118,7 +118,7 @@
 </script>
 
 <div
-  class="group relative flex flex-col rounded-lg bg-white shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
+  class="group relative flex flex-col rounded-[10px] bg-white shadow-xs border border-stone-200/70 transition-all hover:border-stone-300 hover:shadow-sm cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
   onclick={onOpenDetail}
   onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
   role="button"
@@ -156,19 +156,19 @@
     </button>
   {/if}
 
-  <div class="flex flex-col gap-1.5 px-3 py-2">
-    <!-- Label chips dengan nama — w-16 fixed, text-[10px] uppercase, truncate -->
+  <div class="flex flex-col gap-2 p-3.5">
+    <!-- Label chips — rounded pill, normal-case, tint background -->
     {#if hasLabels}
-      <div class="flex flex-wrap gap-1">
+      <div class="flex flex-wrap gap-1.5">
         {#each card.labels ?? [] as label (label.id)}
           {@const style = getLabelStyle(label.color)}
           <span
-            class="inline-flex h-5 w-16 items-center rounded px-1.5 text-[10px] font-semibold uppercase tracking-wide"
+            class="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-medium"
             style="background-color: {style.backgroundColor}; color: {style.color};"
             title={label.name}
             aria-label="Label: {label.name}"
           >
-            <span class="truncate">{label.name}</span>
+            <span class="max-w-[80px] truncate">{label.name}</span>
           </span>
         {/each}
       </div>
@@ -222,26 +222,6 @@
         {/if}
       </div>
     {/if}
-
-    <!-- Author (pembuat kartu): avatar 20px + nama -->
-    <div class="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
-      {#if authorPhoto}
-        <img
-          src={authorPhoto}
-          alt=""
-          class="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-stone-200"
-          loading="lazy"
-          referrerpolicy="no-referrer"
-        />
-      {:else}
-        <span
-          class="flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[9px] font-semibold text-white"
-          style="background-color: {authorFallbackBg};"
-          aria-hidden="true"
-        >{authorInitials}</span>
-      {/if}
-      <span class="truncate">{authorName}</span>
-    </div>
   </div>
 </div>
 
