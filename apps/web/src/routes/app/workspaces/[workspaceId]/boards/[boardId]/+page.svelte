@@ -30,6 +30,7 @@
   import LabelPicker from '$lib/components/labels/LabelPicker.svelte';
   import LabelBadge from '$lib/components/labels/LabelBadge.svelte';
   import BoardFilterBar from '$lib/components/kanban/BoardFilterBar.svelte';
+  import ArchivedItemsPanel from '$lib/components/kanban/ArchivedItemsPanel.svelte';
   import { boardFilterStore, isFilterActive } from '$lib/stores/board-filter-store.js';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import { workspaceStrings } from '$lib/i18n/workspace.js';
@@ -51,6 +52,7 @@
   let activeTab = $state<'overview' | 'activity' | 'settings'>('overview');
   let editOpen = $state(false);
   let filterOpen = $state(false);
+  let archiveOpen = $state(false);
   let focusedCardId = $state<string | null>(null);
   let detailEditOpen = $state(false);
   let labelPickerOpen = $state(false);
@@ -217,6 +219,13 @@
   const canUpdate = $derived(permissions['board.update'] === true);
   const canView = $derived(permissions['board.view'] === true);
 
+  // Board lain di workspace yang sama (untuk fitur pindah kartu ke papan lain)
+  const otherBoards = $derived(
+    (session?.visible_boards ?? [])
+      .filter((b) => b.id !== boardId)
+      .map((b) => ({ id: b.id, name: b.name })),
+  );
+
   // Kanban-specific permissions
   const canCreateList = $derived(permissions['list.create'] === true);
   const canUpdateList = $derived(permissions['list.update'] === true);
@@ -325,6 +334,18 @@
                 </svg>
               </button>
             {/if}
+            <button
+              type="button"
+              onclick={() => (archiveOpen = true)}
+              class="flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              aria-label="Buka arsip"
+              title="Arsip kartu dan daftar"
+            >
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h14M5 6v10a1 1 0 001 1h8a1 1 0 001-1V6M8 6V4h4v2" />
+              </svg>
+              Arsip
+            </button>
             <RealtimeStatusBadge />
           </div>
           <!-- Filter button + panel -->
@@ -393,6 +414,7 @@
             canDeleteCard={canDeleteCard}
             canMoveCard={canMoveCard}
             onOpenCard={openCardDetail}
+            otherBoards={otherBoards}
           />
         {:else if activeTab === 'activity'}
           <ActivityTimeline
@@ -413,6 +435,13 @@
           onClose={() => (editOpen = false)}
           onSaved={() => loadDetail()}
         />
+
+        {#if archiveOpen}
+          <ArchivedItemsPanel
+            boardId={boardDetail.id}
+            onClose={() => (archiveOpen = false)}
+          />
+        {/if}
 
         <!-- Card detail centered modal (Trello-style) -->
         {#if focusedCardId && focusedCard && session}

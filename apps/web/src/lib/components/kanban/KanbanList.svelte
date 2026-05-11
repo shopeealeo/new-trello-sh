@@ -25,6 +25,8 @@
     onOpenCard: (cardId: string) => void;
     dragFlipDurationMs?: number;
     activeFilter?: BoardFilter;
+    otherBoards?: { id: string; name: string }[];
+    onMoveCardToBoard?: (cardId: string, boardId: string) => void;
   }
 
   let {
@@ -41,6 +43,8 @@
     onOpenCard,
     dragFlipDurationMs = 120,
     activeFilter = { text: '', labelIds: new Set(), assigneeIds: new Set() },
+    otherBoards = [],
+    onMoveCardToBoard,
   }: Props = $props();
 
   // Long-press activation delay untuk touch devices (ms).
@@ -181,6 +185,7 @@
 
   // Resolved dari kanbanStore subscriber — kita subscribe sekali saja.
   let snapshotCardToList = $state(new Map<string, string>());
+  let snapshotOtherLists = $state<{ id: string; name: string }[]>([]);
   const unsubSnapshot = kanbanStore.subscribe((s) => {
     if (!s.snapshot) return;
     const map = new Map<string, string>();
@@ -188,6 +193,10 @@
       for (const c of l.cards) map.set(c.id, l.id);
     }
     snapshotCardToList = map;
+    // List lain di board ini (exclude list saat ini, exclude archived)
+    snapshotOtherLists = s.snapshot.lists
+      .filter((l) => l.id !== list.id && !l.archived_at)
+      .map((l) => ({ id: l.id, name: l.name }));
   });
   function currentSnapshotListIds(): Map<string, string> {
     return snapshotCardToList;
@@ -195,7 +204,7 @@
 
   onDestroy(() => unsubSnapshot());
 
-  // Map list color ID ke Tailwind — dark tone (-700) dengan text light tint
+  // Map list color ID ke Tailwind
   // dari hue yang sama (Trello-style). Yellow/lime pakai -600 karena -700 terlalu gelap.
   const LIST_COLOR_BG: Record<string, { bg: string; text: string; textMuted: string }> = {
     green:  { bg: 'bg-emerald-700', text: 'text-emerald-50', textMuted: 'text-emerald-200' },
@@ -367,10 +376,15 @@
             canUpdate={canUpdateCard}
             canArchive={canArchiveCard}
             canDelete={canDeleteCard}
+            canMove={canMoveCard}
+            otherLists={snapshotOtherLists}
+            otherBoards={otherBoards}
             onOpenDetail={() => onOpenCard(card.id)}
             onEdit={() => (editingCard = card)}
             onArchive={() => kanbanStore.archiveCard(card.id)}
             onDelete={() => kanbanStore.deleteCard(card.id)}
+            onMoveToList={(targetListId) => kanbanStore.moveCardOptimistic(card.id, list.id, targetListId, 9999)}
+            onMoveToBoard={(boardId) => onMoveCardToBoard?.(card.id, boardId)}
           />
         </div>
       {/each}

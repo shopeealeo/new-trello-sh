@@ -579,3 +579,61 @@ export function deleteCard(
     { mutation_id: mutationId, expected_revision: expectedRevision },
   );
 }
+
+// ----- Archived items (Tahap 11+) ------------------------------------------
+
+export interface ArchivedListRow {
+  id: string;
+  name: string;
+  board_id: string;
+  archived_at: number;
+  server_revision: number;
+  card_count: number;
+}
+
+export interface ArchivedCardRow {
+  id: string;
+  title: string;
+  list_id: string;
+  list_name: string | null;
+  board_id: string;
+  archived_at: number;
+  server_revision: number;
+}
+
+export function getArchivedLists(
+  boardId: string,
+): Promise<{ lists: ArchivedListRow[] }> {
+  return apiGet<{ lists: ArchivedListRow[] }>(`/boards/${boardId}/lists?archived=true`);
+}
+
+export function getArchivedCards(
+  boardId: string,
+): Promise<{ cards: ArchivedCardRow[] }> {
+  return apiGet<{ cards: ArchivedCardRow[] }>(`/boards/${boardId}/cards?archived=true`);
+}
+
+// Move card to a different board (cross-board move)
+export interface MoveCardToBoardInput {
+  mutation_id: string;
+  expected_revision: number;
+  target_board_id: string;
+  target_list_id: string;
+  position: string;
+}
+
+export function moveCardToBoard(
+  cardId: string,
+  input: MoveCardToBoardInput,
+): Promise<{ card: KanbanCardRow; message: string }> {
+  return apiPatch<{ card: KanbanCardRow; message: string }>(
+    `/cards/${cardId}/move`,
+    {
+      mutation_id: input.mutation_id,
+      expected_revision: input.expected_revision,
+      target_list_id: input.target_list_id,
+      target_board_id: input.target_board_id,
+      position: input.position,
+    },
+  );
+}

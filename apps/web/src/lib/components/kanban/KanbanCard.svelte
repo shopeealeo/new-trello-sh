@@ -5,15 +5,23 @@
   import { resolveThumbUrl, resolveFullUrl } from '$lib/utils/attachment-url.js';
   import type { CardPriority, KanbanCardRow } from '$lib/api/board-api.js';
 
+  interface ListOption { id: string; name: string; }
+  interface BoardOption { id: string; name: string; }
+
   interface Props {
     card: KanbanCardRow;
     canUpdate: boolean;
     canArchive: boolean;
     canDelete: boolean;
+    canMove: boolean;
+    otherLists?: ListOption[];
+    otherBoards?: BoardOption[];
     onOpenDetail: () => void;
     onEdit: () => void;
     onArchive: () => void;
     onDelete: () => void;
+    onMoveToList?: (listId: string) => void;
+    onMoveToBoard?: (boardId: string) => void;
   }
 
   let {
@@ -21,10 +29,15 @@
     canUpdate,
     canArchive,
     canDelete,
+    canMove,
+    otherLists = [],
+    otherBoards = [],
     onOpenDetail,
     onEdit,
     onArchive,
     onDelete,
+    onMoveToList,
+    onMoveToBoard,
   }: Props = $props();
 
   let lightboxOpen = $state(false);
@@ -149,6 +162,11 @@
         canUpdate={canUpdate}
         canArchive={canArchive}
         canDelete={canDelete}
+        canMove={canMove}
+        otherLists={otherLists}
+        otherBoards={otherBoards}
+        onMoveToList={onMoveToList}
+        onMoveToBoard={onMoveToBoard}
       />
     </div>
 

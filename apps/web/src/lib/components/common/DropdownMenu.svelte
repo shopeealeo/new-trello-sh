@@ -53,7 +53,7 @@
     aria-haspopup="menu"
     aria-expanded={open}
     aria-label={ariaLabel}
-    onclick={() => (open = !open)}
+    onclick={(e) => { e.stopPropagation(); open = !open; }}
     class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
   >
     <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="currentColor">
@@ -73,7 +73,7 @@
           type="button"
           role="menuitem"
           disabled={item.disabled}
-          onclick={() => runItem(item)}
+          onclick={(e) => { e.stopPropagation(); runItem(item); }}
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm {item.disabled
             ? 'cursor-not-allowed text-slate-300'
             : item.danger

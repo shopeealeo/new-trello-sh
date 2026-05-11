@@ -10,6 +10,10 @@
   import { kanbanStore, type KanbanStoreState } from '$lib/stores/kanban-store.js';
   import { boardFilterStore, type BoardFilter } from '$lib/stores/board-filter-store.js';
   import type { KanbanListWithCards } from '$lib/api/board-api.js';
+  import { moveCardToBoard, getKanban } from '$lib/api/board-api.js';
+  import { getInitialPosition } from '@new-trello/shared';
+  import { createMutationId } from '$lib/api/client.js';
+  import { toastStore } from '$lib/stores/toast-store.js';
 
   interface Props {
     boardId: string;
@@ -25,6 +29,8 @@
     canDeleteCard: boolean;
     canMoveCard: boolean;
     onOpenCard: (cardId: string) => void;
+    /** Board lain di workspace untuk fitur pindah ke papan */
+    otherBoards?: { id: string; name: string }[];
   }
 
   let {
@@ -41,6 +47,7 @@
     canDeleteCard,
     canMoveCard,
     onOpenCard,
+    otherBoards = [],
   }: Props = $props();
 
   let kanbanState: KanbanStoreState = $state({
@@ -97,6 +104,37 @@
   async function handleCreateList(name: string) {
     await kanbanStore.createList(name);
   }
+
+  async function handleMoveCardToBoard(cardId: string, targetBoardId: string) {
+    // Ambil list pertama dari board tujuan
+    try {
+      const snapshot = await getKanban(targetBoardId);
+      const firstList = snapshot.lists[0];
+      if (!firstList) {
+        toastStore.error('Papan tujuan tidak memiliki daftar. Tambahkan daftar dulu.');
+        return;
+      }
+      // Cari kartu di snapshot saat ini
+      let card = null;
+      for (const l of kanbanState.snapshot?.lists ?? []) {
+        const found = l.cards.find((c) => c.id === cardId);
+        if (found) { card = found; break; }
+      }
+      if (!card) return;
+      await moveCardToBoard(cardId, {
+        mutation_id: createMutationId(),
+        expected_revision: card.server_revision,
+        target_board_id: targetBoardId,
+        target_list_id: firstList.id,
+        position: getInitialPosition(),
+      });
+      // Hapus kartu dari snapshot lokal
+      await kanbanStore.refetch();
+      toastStore.success(`Kartu dipindahkan ke papan "${snapshot.board.name}".`);
+    } catch {
+      toastStore.error('Gagal memindahkan kartu ke papan lain.');
+    }
+  }
 </script>
 
 <div class="flex flex-col gap-3">
@@ -138,6 +176,8 @@
               canDeleteList={canDeleteList}
               canTogglePreference={canTogglePreference}
               activeFilter={activeFilter}
+              otherBoards={otherBoards}
+              onMoveCardToBoard={handleMoveCardToBoard}
               {onOpenCard}
             />
           </div>
