@@ -27,6 +27,22 @@
 
   onMount(() => {
     if (!browser) return;
+
+    // Request camera permission on mobile for photo capture feature
+    if ('mediaDevices' in navigator && 'getUserMedia' in navigator.mediaDevices) {
+      const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+      if (isMobile) {
+        navigator.mediaDevices.getUserMedia({ video: true })
+          .then((stream) => {
+            // Permission granted — stop stream immediately (we just needed the permission)
+            stream.getTracks().forEach((track) => track.stop());
+          })
+          .catch(() => {
+            // User denied — that's okay, they can grant later when using camera
+          });
+      }
+    }
+
     const unsubAuth = authStore.subscribe(async (state) => {
       authReady = state.ready;
       firebaseUser = state.firebaseUser;
