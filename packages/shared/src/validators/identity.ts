@@ -667,3 +667,32 @@ export function isBoardApplicablePermission(key: string): boolean {
   }
   return true;
 }
+
+
+// ---------------------------------------------------------------------------
+// User profile self-update (Batch: Ubah Profil)
+// ---------------------------------------------------------------------------
+
+export interface UpdateOwnProfileInput {
+  mutation_id: string;
+  display_name: string;
+}
+
+export function validateUpdateOwnProfileInput(
+  input: unknown,
+): UpdateOwnProfileInput {
+  if (typeof input !== 'object' || input === null) {
+    throw new ValidationError('Data profil tidak valid.');
+  }
+  const obj = input as Record<string, unknown>;
+  assertUuid(obj.mutation_id, 'mutation_id');
+  assertString(obj.display_name, 'display_name', { min: 1, max: 80 });
+  const trimmed = (obj.display_name as string).trim();
+  if (trimmed.length < 1) {
+    throw new ValidationError('Nama tampilan tidak boleh kosong.', 'display_name');
+  }
+  return {
+    mutation_id: obj.mutation_id as string,
+    display_name: trimmed,
+  };
+}

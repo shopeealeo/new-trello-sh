@@ -2,6 +2,7 @@
   import { onDestroy, onMount } from 'svelte';
   import { goto } from '$app/navigation';
   import { sessionStore } from '../../stores/session-store.js';
+  import EditProfileModal from '../profile/EditProfileModal.svelte';
   import type { SessionUser } from '../../api/auth-api.js';
 
   interface Props {
@@ -11,6 +12,7 @@
   let { user, isMaster }: Props = $props();
 
   let open = $state(false);
+  let editProfileOpen = $state(false);
   let buttonRef = $state<HTMLButtonElement | null>(null);
   let menuRef = $state<HTMLDivElement | null>(null);
 
@@ -35,6 +37,11 @@
   onDestroy(() => {
     document.removeEventListener('mousedown', onDocumentClick);
   });
+
+  function handleEditProfile() {
+    open = false;
+    editProfileOpen = true;
+  }
 
   async function handleSignOut() {
     open = false;
@@ -89,6 +96,18 @@
       <button
         type="button"
         role="menuitem"
+        onclick={handleEditProfile}
+        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+      >
+        <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
+          <circle cx="12" cy="7" r="4" />
+        </svg>
+        Ubah Profil
+      </button>
+      <button
+        type="button"
+        role="menuitem"
         onclick={handleSignOut}
         class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
       >
@@ -102,3 +121,9 @@
     </div>
   {/if}
 </div>
+
+<EditProfileModal
+  open={editProfileOpen}
+  {user}
+  onClose={() => (editProfileOpen = false)}
+/>

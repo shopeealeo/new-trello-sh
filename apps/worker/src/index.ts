@@ -36,6 +36,7 @@ import { boardScopedListRoutes, listRoutes } from './routes/lists.js';
 import { boardLabelRoutes, cardLabelRoutes, labelRoutes } from './routes/labels.js';
 import { mediaRoutes } from './routes/media.js';
 import { permissionRoutes } from './routes/permissions.js';
+import { profileRoutes } from './routes/profile.js';
 import { realtimeRoutes } from './routes/realtime.js';
 import { workspaceRoutes } from './routes/workspaces.js';
 import {
@@ -72,6 +73,7 @@ app.notFound((c) => {
 app.route('/health', healthRoutes);
 app.route('/auth', authRoutes);
 app.route('/permissions', permissionRoutes);
+app.route('/profile', profileRoutes);
 app.route('/workspaces', workspaceRoutes);
 app.route('/workspaces', workspaceInvitationRoutes);
 app.route('/workspaces', workspaceMemberRoutes);

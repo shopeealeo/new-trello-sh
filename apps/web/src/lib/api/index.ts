@@ -160,3 +160,11 @@ export {
   type UploadAttachmentResponse,
   type DeleteAttachmentResponse,
 } from './media-api.js';
+
+export {
+  updateOwnDisplayName,
+  uploadAvatar,
+  deleteAvatar,
+  type ProfileUser,
+  type ProfileUpdateResponse,
+} from './profile-api.js';

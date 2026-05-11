@@ -17,6 +17,7 @@ export type ApiErrorCode =
   | 'VALIDATION_ERROR'
   | 'DATABASE_ERROR'
   | 'CONFLICT'
+  | 'BAD_GATEWAY'
   | 'INTERNAL_ERROR';
 
 export class ApiError extends Error {
@@ -92,6 +93,9 @@ export const Errors = {
   },
   conflict(message = 'Data sudah ada.'): ApiError {
     return new ApiError(409, 'CONFLICT', message);
+  },
+  badGateway(message = 'Layanan eksternal tidak tersedia.'): ApiError {
+    return new ApiError(502, 'BAD_GATEWAY', message);
   },
   internal(detail?: string): ApiError {
     return new ApiError(
