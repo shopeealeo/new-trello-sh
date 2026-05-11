@@ -2,7 +2,7 @@
 //
 // Frontend API untuk board + invitation + member + permission override (Tahap 8).
 
-import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from './client.js';
+import { apiDelete, apiGet, apiPatch, apiPost, apiPut, apiUpload } from './client.js';
 
 export type BoardRole =
   | 'board_admin'
@@ -34,10 +34,14 @@ export interface BoardSummary {
   member_count: number;
 }
 
+export type BoardBackgroundType = 'color' | 'gradient' | 'image';
+
 export interface BoardDetail extends BoardSummary {
   created_by: string;
   deleted_at: number | null;
   server_revision: number;
+  background_type: BoardBackgroundType | null;
+  background_value: string | null;
 }
 
 export function listBoards(
@@ -83,6 +87,8 @@ export interface UpdateBoardInput {
   name?: string;
   description?: string | null;
   visibility?: BoardVisibility;
+  background_type?: BoardBackgroundType | null;
+  background_value?: string | null;
 }
 
 export function updateBoard(
@@ -90,6 +96,15 @@ export function updateBoard(
   input: UpdateBoardInput,
 ): Promise<{ board: BoardDetail }> {
   return apiPatch<{ board: BoardDetail }>(`/boards/${boardId}`, input);
+}
+
+export function uploadBoardBackgroundImage(
+  boardId: string,
+  file: File,
+): Promise<{ url: string }> {
+  const form = new FormData();
+  form.append('file', file, file.name);
+  return apiUpload<{ url: string }>(`/boards/${boardId}/background-image`, form);
 }
 
 export function archiveBoard(
@@ -389,6 +404,8 @@ export interface KanbanSnapshot {
     visibility: BoardVisibility;
     archived_at: number | null;
     server_revision: number;
+    background_type: BoardBackgroundType | null;
+    background_value: string | null;
   };
   lists: KanbanListWithCards[];
 }

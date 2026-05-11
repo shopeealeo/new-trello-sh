@@ -5,6 +5,7 @@
   import TextArea from '../common/TextArea.svelte';
   import Button from '../common/Button.svelte';
   import BoardVisibilitySelect from './BoardVisibilitySelect.svelte';
+  import BoardBackgroundPicker from './BoardBackgroundPicker.svelte';
   import type { BoardDetail } from '$lib/api/board-api.js';
   import { boardStore } from '$lib/stores/board-store.js';
   import { toastStore } from '$lib/stores/toast-store.js';
@@ -108,6 +109,11 @@
           (visibility = v as 'workspace' | 'private' | 'assigned_only')}
       />
     </FormField>
+
+    <!-- Board Background Picker -->
+    <div class="border-t border-slate-100 pt-4">
+      <BoardBackgroundPicker board={board} onSaved={onSaved} />
+    </div>
 
     {#if errorMessage}
       <p role="alert" class="rounded-lg bg-rose-50 px-3 py-2 text-sm text-rose-700 ring-1 ring-rose-100">

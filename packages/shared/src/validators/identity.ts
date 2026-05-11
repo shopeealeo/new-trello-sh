@@ -382,13 +382,24 @@ export function validateCreateBoardRequest(
   };
 }
 
+export const BOARD_BACKGROUND_TYPES = ['color', 'gradient', 'image'] as const;
+export type BoardBackgroundType = (typeof BOARD_BACKGROUND_TYPES)[number];
+
 export interface UpdateBoardRequestInput {
   mutation_id: string;
   name?: string;
   description?: string | null;
   visibility?: (typeof BOARD_VISIBILITIES)[number];
+  background_type?: BoardBackgroundType | null;
+  background_value?: string | null;
   expected_revision: number;
 }
+
+/** Hex color: #rrggbb or #rgb */
+const HEX_COLOR_RE = /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/;
+
+/** Basic URL check for background image */
+const URL_RE = /^https?:\/\/.+/;
 
 export function validateUpdateBoardRequest(
   input: unknown,
@@ -420,7 +431,56 @@ export function validateUpdateBoardRequest(
     assertInEnum(obj.visibility, BOARD_VISIBILITIES, 'visibility');
     out.visibility = obj.visibility as (typeof BOARD_VISIBILITIES)[number];
   }
-  if (out.name === undefined && out.description === undefined && out.visibility === undefined) {
+
+  // Background fields: both null = reset, both set = update
+  const hasBgType = 'background_type' in obj;
+  const hasBgValue = 'background_value' in obj;
+  if (hasBgType || hasBgValue) {
+    if (obj.background_type === null) {
+      // Reset background
+      out.background_type = null;
+      out.background_value = null;
+    } else if (obj.background_type !== undefined) {
+      assertInEnum(obj.background_type, BOARD_BACKGROUND_TYPES, 'background_type');
+      const bgType = obj.background_type as BoardBackgroundType;
+      if (obj.background_value === null || obj.background_value === undefined) {
+        throw new ValidationError(
+          'background_value wajib diisi jika background_type ditentukan.',
+          'background_value',
+        );
+      }
+      assertString(obj.background_value, 'background_value', { min: 1, max: 2048 });
+      const bgValue = (obj.background_value as string).trim();
+
+      // Validate value format based on type
+      if (bgType === 'color') {
+        if (!HEX_COLOR_RE.test(bgValue)) {
+          throw new ValidationError(
+            'background_value harus berupa kode warna hex yang valid (contoh: #3b82f6).',
+            'background_value',
+          );
+        }
+      } else if (bgType === 'image') {
+        if (!URL_RE.test(bgValue)) {
+          throw new ValidationError(
+            'background_value harus berupa URL gambar yang valid.',
+            'background_value',
+          );
+        }
+      }
+      // gradient: accept any non-empty string (CSS gradient)
+
+      out.background_type = bgType;
+      out.background_value = bgValue;
+    }
+  }
+
+  if (
+    out.name === undefined &&
+    out.description === undefined &&
+    out.visibility === undefined &&
+    out.background_type === undefined
+  ) {
     throw new ValidationError('Minimal satu bidang harus diubah.');
   }
   return out;

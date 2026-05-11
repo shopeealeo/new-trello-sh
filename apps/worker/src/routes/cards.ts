@@ -32,6 +32,8 @@ import {
   updateCard,
   type CardRowView,
 } from '../kanban/card-service.js';
+import { findMatchingAutomations } from '../automations/automation-service.js';
+import { executeAutomations } from '../automations/automation-executor.js';
 
 // ---------------------------------------------------------------------------
 // List-scoped card collection (/lists/:listId/cards)
@@ -96,6 +98,26 @@ listScopedCardRoutes.post(
     });
     const response = { card };
     await completeIdempotentMutation(c.env.DB, input.mutation_id, response);
+
+    // Fire automation triggers (fire-and-forget)
+    void (async () => {
+      try {
+        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.created_in_list', { list_id: card.list_id });
+        if (matches.length > 0) {
+          await executeAutomations(matches, {
+            db: c.env.DB,
+            cardId: card.id,
+            cardTitle: card.title,
+            cardRevision: card.server_revision,
+            boardId: card.board_id,
+            workspaceId: card.workspace_id,
+            actorId: subject.user_id,
+            actorName: firebaseUser?.displayName ?? null,
+          });
+        }
+      } catch (e) { console.error('[automation] trigger error:', e); }
+    })();
+
     return success(c, response, 201);
   },
 );
@@ -202,6 +224,26 @@ cardRoutes.patch(
     });
     const response = { card, message: 'Kartu berhasil dipindahkan.' };
     await completeIdempotentMutation(c.env.DB, input.mutation_id, response);
+
+    // Fire automation triggers (fire-and-forget)
+    void (async () => {
+      try {
+        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.moved_to_list', { list_id: card.list_id });
+        if (matches.length > 0) {
+          await executeAutomations(matches, {
+            db: c.env.DB,
+            cardId: card.id,
+            cardTitle: card.title,
+            cardRevision: card.server_revision,
+            boardId: card.board_id,
+            workspaceId: card.workspace_id,
+            actorId: subject.user_id,
+            actorName: firebaseUser?.displayName ?? null,
+          });
+        }
+      } catch (e) { console.error('[automation] trigger error:', e); }
+    })();
+
     return success(c, response);
   },
 );

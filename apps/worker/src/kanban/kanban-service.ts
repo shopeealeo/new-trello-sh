@@ -19,6 +19,8 @@ export interface BoardMinimalView {
   visibility: 'workspace' | 'private' | 'assigned_only';
   archived_at: number | null;
   server_revision: number;
+  background_type: 'color' | 'gradient' | 'image' | null;
+  background_value: string | null;
 }
 
 export interface ListWithCardsView extends ListRowView {
@@ -56,7 +58,8 @@ export async function getKanbanSnapshot(params: {
     db
       .prepare(
         `SELECT id, workspace_id, name, slug, visibility,
-                archived_at, deleted_at, server_revision
+                archived_at, deleted_at, server_revision,
+                background_type, background_value
            FROM boards WHERE id = ?`,
       )
       .bind(boardId),
@@ -182,6 +185,8 @@ export async function getKanbanSnapshot(params: {
     visibility: board.visibility,
     archived_at: board.archived_at,
     server_revision: board.server_revision,
+    background_type: board.background_type,
+    background_value: board.background_value,
   };
 
   return { board: boardMinimal, lists: listsWithCards };

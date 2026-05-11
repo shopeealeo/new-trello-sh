@@ -11,6 +11,7 @@
   import BoardMembersPanel from './BoardMembersPanel.svelte';
   import BoardInvitationsPanel from './BoardInvitationsPanel.svelte';
   import BoardDangerZone from './BoardDangerZone.svelte';
+  import BoardAutomationPanel from './BoardAutomationPanel.svelte';
   import EditBoardModal from './EditBoardModal.svelte';
   import { BOARD_ROLE_LABELS } from '$lib/permissions/permission-labels.js';
   import type { BoardDetail } from '$lib/api/board-api.js';
@@ -23,16 +24,17 @@
   interface Props {
     boardId: string;
     workspaceId: string;
+    isMaster?: boolean;
     onDeleted?: () => void;
   }
 
-  let { boardId, workspaceId, onDeleted }: Props = $props();
+  let { boardId, workspaceId, isMaster = false, onDeleted }: Props = $props();
 
   let detail = $state<BoardDetail | null>(null);
   let loading = $state(true);
   let loadError = $state<string | null>(null);
   let editOpen = $state(false);
-  let activeTab = $state<'general' | 'members' | 'invitations' | 'danger'>(
+  let activeTab = $state<'general' | 'members' | 'invitations' | 'automations' | 'danger'>(
     'general',
   );
 
@@ -80,6 +82,7 @@
     { id: 'general', label: 'Umum', disabled: !canView },
     { id: 'members', label: 'Anggota', disabled: !canView },
     { id: 'invitations', label: 'Undangan', disabled: !canInvite },
+    { id: 'automations', label: 'Otomasi' },
     {
       id: 'danger',
       label: 'Bahaya',
@@ -102,7 +105,7 @@
       tabs={tabs}
       active={activeTab}
       onChange={(id) =>
-        (activeTab = id as 'general' | 'members' | 'invitations' | 'danger')}
+        (activeTab = id as 'general' | 'members' | 'invitations' | 'automations' | 'danger')}
       ariaLabel="Pengaturan papan"
     />
 
@@ -167,6 +170,8 @@
       {:else}
         <BoardInvitationsPanel {boardId} {canInvite} />
       {/if}
+    {:else if activeTab === 'automations'}
+      <BoardAutomationPanel boardId={boardId} isMaster={isMaster} />
     {:else if activeTab === 'danger'}
       {#if !(canArchive || canRestore || canDelete)}
         <PermissionHint message="Anda tidak memiliki izin untuk mengelola bagian bahaya papan." />

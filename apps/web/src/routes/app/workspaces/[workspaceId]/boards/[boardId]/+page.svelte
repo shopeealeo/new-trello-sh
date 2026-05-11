@@ -43,6 +43,20 @@
   import type { AttachmentItem } from '$lib/api/media-api.js';
   import type { SessionPayload } from '$lib/api/auth-api.js';
 
+  function boardBackgroundStyle(board: BoardDetail): string {
+    if (!board.background_type || !board.background_value) return '';
+    switch (board.background_type) {
+      case 'color':
+        return `background-color: ${board.background_value}; min-height: 100%;`;
+      case 'gradient':
+        return `background: ${board.background_value}; min-height: 100%;`;
+      case 'image':
+        return `background-image: url(${board.background_value}); background-size: cover; background-position: center; min-height: 100%;`;
+      default:
+        return '';
+    }
+  }
+
   let session = $state<SessionPayload | null>(null);
   let workspaceId = $derived($page.params.workspaceId);
   let boardId = $derived($page.params.boardId);
@@ -297,7 +311,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="flex w-full flex-col gap-2">
+    <div class="flex w-full flex-col gap-2" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}
@@ -425,6 +439,7 @@
           <BoardSettingsPanel
             boardId={boardDetail.id}
             workspaceId={boardDetail.workspace_id}
+            isMaster={session?.is_master_account ?? false}
             onDeleted={handleBoardDeleted}
           />
         {/if}

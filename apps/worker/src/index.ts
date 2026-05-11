@@ -29,6 +29,7 @@ import { boardRoutes, workspaceScopedBoardRoutes } from './routes/boards.js';
 import { cardRoutes, listScopedCardRoutes } from './routes/cards.js';
 import { cardCommentsRoutes, commentRoutes } from './routes/comments.js';
 import { commandCenterRoutes } from './routes/command-center.js';
+import { automationRoutes } from './routes/automations.js';
 import { healthRoutes } from './routes/health.js';
 import { internalJobsRoutes } from './routes/internal-jobs.js';
 import { kanbanRoutes } from './routes/kanban.js';
@@ -103,6 +104,7 @@ app.route('/invitations', boardInvitationAcceptRoutes);
 app.route('/internal/realtime', realtimeRoutes);
 app.route('/internal/media', mediaRoutes);
 app.route('/internal/jobs', internalJobsRoutes);
+app.route('/', automationRoutes);
 // /me is exposed via the auth router (authRoutes) mounted above;
 // mount it again at root so both '/auth/me' and '/me' work.
 app.route('/', authRoutes);

@@ -32,6 +32,8 @@ export interface BoardDetail extends BoardSummary {
   created_by: string;
   deleted_at: number | null;
   server_revision: number;
+  background_type: BoardBackgroundType | null;
+  background_value: string | null;
 }
 
 function baseSummaryColumns(): string {
@@ -165,6 +167,8 @@ export async function getBoardDetail(
     created_by: string; created_at: number; updated_at: number;
     archived_at: number | null; deleted_at: number | null;
     server_revision: number;
+    background_type: BoardBackgroundType | null;
+    background_value: string | null;
     board_role: BoardRole | null;
     member_status: 'active' | 'suspended' | 'removed' | null;
   }>(
@@ -173,6 +177,7 @@ export async function getBoardDetail(
         `SELECT b.id, b.workspace_id, b.name, b.slug, b.description,
                 b.visibility, b.position, b.created_by, b.created_at,
                 b.updated_at, b.archived_at, b.deleted_at, b.server_revision,
+                b.background_type, b.background_value,
                 bm.role AS board_role, bm.status AS member_status
            FROM boards b
            LEFT JOIN board_members bm
@@ -308,6 +313,8 @@ async function nextBoardPosition(db: D1Database, workspaceId: string): Promise<s
   return `${row.position}z`;
 }
 
+export type BoardBackgroundType = 'color' | 'gradient' | 'image';
+
 export interface UpdateBoardParams {
   db: D1Database;
   boardId: string;
@@ -317,6 +324,8 @@ export interface UpdateBoardParams {
     name?: string;
     description?: string | null;
     visibility?: BoardVisibility;
+    background_type?: BoardBackgroundType | null;
+    background_value?: string | null;
     expected_revision: number;
   };
 }
@@ -326,10 +335,13 @@ export async function updateBoard(params: UpdateBoardParams): Promise<BoardDetai
   const before = await one<{
     id: string; workspace_id: string; name: string; description: string | null;
     visibility: BoardVisibility; server_revision: number;
+    background_type: BoardBackgroundType | null;
+    background_value: string | null;
   }>(
     db
       .prepare(
-        `SELECT id, workspace_id, name, description, visibility, server_revision
+        `SELECT id, workspace_id, name, description, visibility, server_revision,
+                background_type, background_value
            FROM boards WHERE id = ? AND deleted_at IS NULL`,
       )
       .bind(boardId),
@@ -350,6 +362,12 @@ export async function updateBoard(params: UpdateBoardParams): Promise<BoardDetai
   const nextName = input.name ?? before.name;
   const nextDesc = input.description === undefined ? before.description : input.description;
   const nextVis = input.visibility ?? before.visibility;
+  const nextBgType = input.background_type === undefined
+    ? before.background_type
+    : input.background_type;
+  const nextBgValue = input.background_value === undefined
+    ? before.background_value
+    : input.background_value;
   const now = nowMillis();
   const nextRevision = before.server_revision + 1;
 
@@ -363,16 +381,23 @@ export async function updateBoard(params: UpdateBoardParams): Promise<BoardDetai
   if (input.visibility !== undefined && input.visibility !== before.visibility) {
     changed.visibility = { before: before.visibility, after: nextVis };
   }
+  if (input.background_type !== undefined && input.background_type !== before.background_type) {
+    changed.background_type = { before: before.background_type, after: nextBgType };
+  }
+  if (input.background_value !== undefined && input.background_value !== before.background_value) {
+    changed.background_value = { before: before.background_value, after: nextBgValue };
+  }
 
   await batch(db, [
     db
       .prepare(
         `UPDATE boards
             SET name = ?, description = ?, visibility = ?,
+                background_type = ?, background_value = ?,
                 updated_at = ?, server_revision = ?
           WHERE id = ? AND server_revision = ?`,
       )
-      .bind(nextName, nextDesc, nextVis, now, nextRevision, boardId, before.server_revision),
+      .bind(nextName, nextDesc, nextVis, nextBgType, nextBgValue, now, nextRevision, boardId, before.server_revision),
     buildActivityLogInsert(db, {
       workspace_id: before.workspace_id,
       board_id: boardId,
