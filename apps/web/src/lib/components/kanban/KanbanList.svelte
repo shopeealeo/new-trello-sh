@@ -27,6 +27,7 @@
     activeFilter?: BoardFilter;
     otherBoards?: { id: string; name: string }[];
     onMoveCardToBoard?: (cardId: string, boardId: string, targetListId?: string) => void;
+    isMobile?: boolean;
   }
 
   let {
@@ -45,11 +46,12 @@
     activeFilter = { text: '', labelIds: new Set(), assigneeIds: new Set() },
     otherBoards = [],
     onMoveCardToBoard,
+    isMobile = false,
   }: Props = $props();
 
   // Long-press activation delay untuk touch devices (ms).
-  // Mencegah konflik antara tap-to-open dan drag-to-move.
-  const TOUCH_DRAG_DELAY_MS = 300;
+  // 2 detik agar tidak konflik dengan tap-to-open dan scroll.
+  const TOUCH_CARD_DRAG_DELAY_MS = 2000;
 
   function isTouchDevice(): boolean {
     if (typeof window === 'undefined') return false;
@@ -247,15 +249,16 @@
 </script>
 
 <section
-  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'w-12 cursor-pointer items-center' : 'w-72'}"
+  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'hidden md:flex md:w-12 md:cursor-pointer md:items-center' : 'w-full md:w-72'}"
   aria-label={`Daftar ${list.name}`}
 >
-  <header class="flex items-center gap-1 px-1 py-0.5 {isCollapsed ? 'hidden' : ''}">
+  <header class="flex items-center gap-1 px-1 py-0.5 {isCollapsed && !isMobile ? 'hidden' : isCollapsed && isMobile ? 'hidden' : ''}">
+    {#if !isMobile}
     <button
       type="button"
       onclick={handleToggleCollapse}
       aria-label={isCollapsed ? 'Buka daftar' : 'Sembunyikan daftar'}
-      class="flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg} disabled:cursor-not-allowed disabled:opacity-50"
+      class="hidden md:flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg} disabled:cursor-not-allowed disabled:opacity-50"
       disabled={!canTogglePreference}
     >
       <svg
@@ -271,6 +274,7 @@
         <path d="M5 8l5 5 5-5" />
       </svg>
     </button>
+    {/if}
 
     <div class="min-w-0 flex-1">
       {#if editingName}
@@ -355,7 +359,7 @@
   {#if !isCollapsed}
     <div
       class="flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5"
-      style="min-height: 4px; max-height: 75vh;"
+      style="min-height: 4px; {isMobile ? '' : 'max-height: 75vh;'}"
       use:dndzone={{
         items: displayCards,
         type: 'card',
@@ -364,7 +368,7 @@
         dragDisabled: !canMoveCard,
         dropFromOthersDisabled: !canMoveCard,
         morphDisabled: true,
-        ...(isTouchDevice() ? { dragDelay: TOUCH_DRAG_DELAY_MS } : {}),
+        ...(isTouchDevice() ? { dragDelay: TOUCH_CARD_DRAG_DELAY_MS } : {}),
       }}
       onconsider={handleConsider}
       onfinalize={handleFinalize}
@@ -406,7 +410,8 @@
       </div>
     {/if}
   {:else}
-    <!-- Collapsed state: narrow strip, tinggi mengikuti panjang nama (Trello-style) -->
+    <!-- Collapsed state: narrow strip (desktop only) -->
+    {#if !isMobile}
     <button
       type="button"
       onclick={handleToggleCollapse}
@@ -427,6 +432,7 @@
       <!-- Card count di bawah -->
       <span class="shrink-0 text-sm tabular-nums {listStyle.textMuted}">{list.card_count}</span>
     </button>
+    {/if}
   {/if}
 </section>
 

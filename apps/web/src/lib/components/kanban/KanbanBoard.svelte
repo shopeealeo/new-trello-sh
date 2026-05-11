@@ -69,6 +69,11 @@
     return 'ontouchstart' in window || navigator.maxTouchPoints > 0;
   }
 
+  function isMobileViewport(): boolean {
+    if (typeof window === 'undefined') return false;
+    return window.innerWidth < 768; // md breakpoint
+  }
+
   onMount(() => {
     unsub = kanbanStore.subscribe((v) => (kanbanState = v));
     unsubFilter = boardFilterStore.subscribe((f) => (activeFilter = f));
@@ -151,20 +156,19 @@
       {/if}
     {:else}
       <div
-        class="flex flex-row gap-3 overflow-x-auto pb-3 md:snap-none snap-x snap-mandatory scroll-pl-3"
+        class="flex flex-col gap-3 md:flex-row md:overflow-x-auto md:pb-3 md:snap-none"
         use:dndzone={{
           items: displayLists,
           type: 'list',
           dropTargetStyle: {},
           flipDurationMs: 120,
-          dragDisabled: !canMoveList,
-          ...(isTouchDevice() ? { dragDelay: TOUCH_DRAG_DELAY_MS } : {}),
+          dragDisabled: !canMoveList || isTouchDevice(),
         }}
         onconsider={handleListConsider}
         onfinalize={handleListFinalize}
       >
         {#each displayLists as list (list.id)}
-          <div animate:flip={{ duration: 120 }} class="snap-start">
+          <div animate:flip={{ duration: 120 }} class="md:snap-start">
             <KanbanList
               list={list}
               canCreateCard={canCreateCard}
@@ -175,10 +179,12 @@
               canUpdateList={canUpdateList}
               canArchiveList={canArchiveList}
               canDeleteList={canDeleteList}
-              canTogglePreference={canTogglePreference}
+              canTogglePreference={canTogglePreference && !isTouchDevice()}
               activeFilter={activeFilter}
               otherBoards={otherBoards}
-              onMoveCardToBoard={handleMoveCardToBoard}              {onOpenCard}
+              onMoveCardToBoard={handleMoveCardToBoard}
+              isMobile={isTouchDevice()}
+              {onOpenCard}
             />
           </div>
         {/each}
