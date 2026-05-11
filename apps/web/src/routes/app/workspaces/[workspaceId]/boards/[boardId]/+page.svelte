@@ -323,30 +323,24 @@
       {:else}
         <!-- Sticky header on mobile -->
         <div class="sticky top-12 z-[5] bg-white/95 backdrop-blur md:static md:bg-transparent md:backdrop-blur-none">
-        <!-- Compact board header — nama + icon ⚙️ + filter -->
-        <div class="flex items-center justify-between gap-2 px-1 py-1">
-          <div class="flex min-w-0 items-center gap-1.5">
-            <h2 class="truncate text-sm font-semibold text-stone-900 md:text-lg">{boardDetail.name}</h2>
-            <span class="hidden md:inline-flex"><BoardVisibilityBadge visibility={boardDetail.visibility} /></span>
+        <!-- Board header — clean, minimal -->
+        <div class="flex items-center justify-between gap-2 px-1 py-2">
+          <div class="flex min-w-0 items-center gap-2">
+            <h2 class="truncate text-base font-semibold tracking-tight text-stone-800 md:text-xl">{boardDetail.name}</h2>
             {#if boardDetail.archived_at}
               <Badge tone="warning">Diarsipkan</Badge>
             {/if}
-            <span class="hidden md:inline-flex">
-              {#if boardDetail.board_role}
-                <Badge tone="brand">
-                  {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
-                </Badge>
-              {/if}
-            </span>
+          </div>
+          <div class="flex items-center gap-1">
             {#if canUpdate}
               <button
                 type="button"
                 onclick={() => (editOpen = true)}
-                class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
+                class="flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
                 aria-label="Pengaturan papan"
                 title="Pengaturan papan"
               >
-                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="10" cy="10" r="2.5" />
                   <path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M5.05 14.95l1.06-1.06M13.89 6.11l1.06-1.06" />
                 </svg>
@@ -355,46 +349,25 @@
             <button
               type="button"
               onclick={() => (archiveOpen = true)}
-              class="hidden md:flex h-7 items-center gap-1 rounded-md px-2 text-xs text-stone-500 hover:bg-stone-100 hover:text-stone-700"
+              class="hidden md:flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
               aria-label="Buka arsip"
               title="Arsip kartu dan daftar"
             >
-              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 6h14M5 6v10a1 1 0 001 1h8a1 1 0 001-1V6M8 6V4h4v2" />
               </svg>
-              Arsip
             </button>
-            <span class="hidden md:inline-flex"><RealtimeStatusBadge /></span>
-          </div>
-          <!-- Filter button + panel -->
-          <div class="relative flex items-center gap-1.5">
-            {#if filterActive}
-              <button
-                type="button"
-                onclick={() => boardFilterStore.clearAll()}
-                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs text-stone-500 hover:bg-stone-50 hover:text-stone-700"
-                aria-label="Hapus semua filter"
-              >
-                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
-                  <path d="M5 5l10 10M15 5l-10 10" />
-                </svg>
-                Hapus filter
-              </button>
-            {/if}
+            <div class="relative">
             <button
               type="button"
               onclick={() => (filterOpen = !filterOpen)}
-              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors {filterActive ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
+              class="flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600 {filterActive ? 'text-brand-600 bg-brand-50' : ''}"
               aria-label="Filter kartu"
               aria-pressed={filterOpen}
             >
-              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+              <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M3 5h14M6 10h8M9 15h2" />
               </svg>
-              Filter
-              {#if filterActive}
-                <span class="flex h-4 w-4 items-center justify-center rounded-full bg-brand-500 text-[9px] font-bold text-white" aria-label="Filter aktif">●</span>
-              {/if}
             </button>
             {#if filterOpen}
               <BoardFilterBar
@@ -403,6 +376,7 @@
                 onClose={() => (filterOpen = false)}
               />
             {/if}
+            </div>
           </div>
         </div>
 
