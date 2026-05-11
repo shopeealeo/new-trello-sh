@@ -311,7 +311,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="flex w-full flex-col gap-2" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
+    <div class="flex w-full flex-col" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}
@@ -321,6 +321,8 @@
           onRetry={loadDetail}
         />
       {:else}
+        <!-- Sticky header on mobile -->
+        <div class="sticky top-12 z-[5] bg-white/95 backdrop-blur md:static md:bg-transparent md:backdrop-blur-none">
         <!-- Compact board header — nama + icon ⚙️ + filter -->
         <div class="flex flex-wrap items-center justify-between gap-2 px-1 py-1">
           <div class="flex min-w-0 flex-wrap items-center gap-2">
@@ -412,6 +414,7 @@
           onChange={(id) => (activeTab = id as 'overview' | 'activity' | 'settings')}
           ariaLabel="Navigasi papan"
         />
+        </div><!-- end sticky header -->
 
         {#if activeTab === 'overview'}
           <KanbanBoard

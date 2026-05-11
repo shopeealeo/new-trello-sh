@@ -358,8 +358,8 @@
 
   {#if !isCollapsed}
     <div
-      class="flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5"
-      style="min-height: 4px; {isMobile ? '' : 'max-height: 75vh;'}"
+      class="flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5 max-h-[200px] md:max-h-[75vh]"
+      style="min-height: 4px;"
       use:dndzone={{
         items: displayCards,
         type: 'card',
