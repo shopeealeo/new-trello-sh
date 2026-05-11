@@ -22,6 +22,7 @@ const VALID_TRIGGERS: AutomationTriggerType[] = [
   'card.moved_to_list',
   'card.created_in_list',
   'label.added_to_card',
+  'comment.created',
 ];
 
 const VALID_ACTIONS: AutomationActionType[] = [

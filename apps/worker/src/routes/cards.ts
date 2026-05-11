@@ -102,7 +102,7 @@ listScopedCardRoutes.post(
     // Fire automation triggers (menggunakan waitUntil agar dijamin selesai)
     c.executionCtx.waitUntil((async () => {
       try {
-        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.created_in_list', { list_id: card.list_id });
+        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.created_in_list', { list_id: card.list_id, actor_id: subject.user_id });
         if (matches.length > 0) {
           await executeAutomations(matches, {
             db: c.env.DB,
@@ -228,7 +228,7 @@ cardRoutes.patch(
     // Fire automation triggers (menggunakan waitUntil agar dijamin selesai)
     c.executionCtx.waitUntil((async () => {
       try {
-        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.moved_to_list', { list_id: card.list_id });
+        const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.moved_to_list', { list_id: card.list_id, actor_id: subject.user_id });
         if (matches.length > 0) {
           await executeAutomations(matches, {
             db: c.env.DB,

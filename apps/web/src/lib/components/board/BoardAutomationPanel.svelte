@@ -13,6 +13,7 @@
     type AutomationActionType,
   } from '$lib/api/automation-api.js';
   import { getKanban, type KanbanListWithCards } from '$lib/api/board-api.js';
+  import { listBoardMembers, type BoardMember } from '$lib/api/board-api.js';
   import { kanbanStore } from '$lib/stores/kanban-store.js';
   import { currentSessionStore } from '$lib/stores/session-store.js';
   import type { VisibleBoard } from '$lib/api/auth-api.js';
@@ -35,7 +36,10 @@
   let formTriggerType = $state<AutomationTriggerType>('card.moved_to_list');
   let formTriggerListId = $state('');
   let formTriggerLabelId = $state('');
-  let formActionType = $state<AutomationActionType>('move_card_to_list');
+  let formActorFilter = $state('all'); // 'all' or user_id
+  let formCommentMatchMode = $state<'starts_with' | 'contains'>('starts_with');
+  let formCommentKeyword = $state('');
+  let formActionType = $state<AutomationActionType>('move_card_to_board');
   let formActionListId = $state('');
   let formActionBoardId = $state('');
   let formActionBoardListId = $state('');
@@ -76,7 +80,20 @@
 
   onDestroy(() => { unsubKanban(); unsubSession(); unsubLabels(); });
 
-  onMount(() => void loadAutomations());
+  // Board members for actor filter
+  let boardMembers = $state<BoardMember[]>([]);
+
+  onMount(() => {
+    void loadAutomations();
+    void loadMembers();
+  });
+
+  async function loadMembers() {
+    try {
+      const res = await listBoardMembers(boardId);
+      boardMembers = res.members;
+    } catch { /* ignore */ }
+  }
 
   async function loadAutomations() {
     loading = true;
@@ -116,11 +133,14 @@
     if (formTriggerType === 'card.moved_to_list' || formTriggerType === 'card.created_in_list') {
       if (!formTriggerListId) { toastStore.error('Pilih daftar pemicu.'); return; }
       const list = boardLists.find((l) => l.id === formTriggerListId);
-      triggerConfig = { list_id: formTriggerListId, list_name: list?.name ?? '' };
+      triggerConfig = { list_id: formTriggerListId, list_name: list?.name ?? '', actor_filter: formActorFilter };
     } else if (formTriggerType === 'label.added_to_card') {
       if (!formTriggerLabelId) { toastStore.error('Pilih label pemicu.'); return; }
       const label = boardLabels.find((l) => l.id === formTriggerLabelId);
-      triggerConfig = { label_id: formTriggerLabelId, label_name: label?.name ?? '' };
+      triggerConfig = { label_id: formTriggerLabelId, label_name: label?.name ?? '', actor_filter: formActorFilter };
+    } else if (formTriggerType === 'comment.created') {
+      if (!formCommentKeyword.trim()) { toastStore.error('Kata kunci komentar wajib diisi.'); return; }
+      triggerConfig = { actor_filter: formActorFilter, match_mode: formCommentMatchMode, keyword: formCommentKeyword.trim() };
     }
 
     let actionConfig: Record<string, unknown> = {};
@@ -169,7 +189,10 @@
     formTriggerType = 'card.moved_to_list';
     formTriggerListId = '';
     formTriggerLabelId = '';
-    formActionType = 'move_card_to_list';
+    formActorFilter = 'all';
+    formCommentMatchMode = 'starts_with';
+    formCommentKeyword = '';
+    formActionType = 'move_card_to_board';
     formActionListId = '';
     formActionBoardId = '';
     formActionBoardListId = '';
@@ -206,6 +229,7 @@
     'card.moved_to_list': 'Kartu dipindah ke daftar',
     'card.created_in_list': 'Kartu dibuat di daftar',
     'label.added_to_card': 'Label ditambahkan ke kartu',
+    'comment.created': 'Komentar dibuat di kartu',
   };
 
   const ACTION_LABELS: Record<AutomationActionType, string> = {
@@ -270,6 +294,7 @@
               <option value="card.moved_to_list">Kartu dipindah ke daftar</option>
               <option value="card.created_in_list">Kartu dibuat di daftar</option>
               <option value="label.added_to_card">Label ditambahkan ke kartu</option>
+              <option value="comment.created">Komentar dibuat di kartu</option>
             </select>
 
             {#if formTriggerType === 'card.moved_to_list' || formTriggerType === 'card.created_in_list'}
@@ -292,6 +317,33 @@
                 <p class="text-xs text-slate-400 italic">Belum ada label di kartu papan ini.</p>
               {/if}
             {/if}
+
+            {#if formTriggerType === 'comment.created'}
+              <div class="flex flex-col gap-1.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
+                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-500">Kondisi Komentar</span>
+                <select bind:value={formCommentMatchMode} class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                  <option value="starts_with">Dimulai dengan kata</option>
+                  <option value="contains">Mengandung kata</option>
+                </select>
+                <input
+                  type="text"
+                  bind:value={formCommentKeyword}
+                  placeholder="Ketik kata kunci (huruf besar/kecil sama)"
+                  class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                />
+              </div>
+            {/if}
+
+            <!-- Actor filter (berlaku untuk semua trigger) -->
+            <div class="flex flex-col gap-1">
+              <span class="text-[11px] font-medium text-slate-500">Oleh siapa?</span>
+              <select bind:value={formActorFilter} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                <option value="all">Semua anggota</option>
+                {#each boardMembers as member (member.user_id)}
+                  <option value={member.user_id}>{member.display_name ?? member.email}</option>
+                {/each}
+              </select>
+            </div>
           </div>
 
           <!-- Action -->

@@ -108,7 +108,7 @@ export async function findMatchingAutomations(
   db: D1Database,
   boardId: string,
   triggerType: AutomationTriggerType,
-  context: { list_id?: string; label_id?: string },
+  context: { list_id?: string; label_id?: string; actor_id?: string; comment_body?: string },
 ): Promise<AutomationRow[]> {
   const rows = await all<AutomationRow>(
     db
@@ -122,12 +122,29 @@ export async function findMatchingAutomations(
   return rows.filter((row) => {
     try {
       const config = JSON.parse(row.trigger_config) as Record<string, unknown>;
+
+      // Actor filter check (applies to all trigger types)
+      const actorFilter = (config.actor_filter as string) ?? 'all';
+      if (actorFilter !== 'all' && context.actor_id && actorFilter !== context.actor_id) {
+        return false;
+      }
+
       switch (triggerType) {
         case 'card.moved_to_list':
         case 'card.created_in_list':
           return config.list_id === context.list_id;
         case 'label.added_to_card':
           return config.label_id === context.label_id;
+        case 'comment.created': {
+          if (!context.comment_body) return false;
+          const matchMode = config.match_mode as string;
+          const keyword = (config.keyword as string ?? '').toLowerCase();
+          if (!keyword) return false;
+          const body = context.comment_body.toLowerCase();
+          if (matchMode === 'starts_with') return body.startsWith(keyword);
+          if (matchMode === 'contains') return body.includes(keyword);
+          return false;
+        }
         default:
           return false;
       }

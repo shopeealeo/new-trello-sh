@@ -5,7 +5,8 @@ import { apiDelete, apiGet, apiPatch, apiPost, createMutationId } from './client
 export type AutomationTriggerType =
   | 'card.moved_to_list'
   | 'card.created_in_list'
-  | 'label.added_to_card';
+  | 'label.added_to_card'
+  | 'comment.created';
 
 export type AutomationActionType =
   | 'move_card_to_list'

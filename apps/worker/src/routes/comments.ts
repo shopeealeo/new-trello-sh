@@ -23,6 +23,8 @@ import {
   completeIdempotentMutation,
   hashRequestPayload,
 } from '../comments/comment-idempotency.js';
+import { findMatchingAutomations } from '../automations/automation-service.js';
+import { executeAutomations } from '../automations/automation-executor.js';
 import {
   createComment,
   listCardComments,
@@ -154,6 +156,34 @@ cardCommentsRoutes.post(
     });
     const response = { comment, message: 'Komentar berhasil dikirim.' };
     await completeIdempotentMutation(c.env.DB, input.mutation_id, response);
+
+    // Fire comment automation triggers
+    c.executionCtx.waitUntil((async () => {
+      try {
+        // Get card info for automation context
+        const cardInfo = await one<{ id: string; board_id: string; workspace_id: string; title: string; server_revision: number }>(
+          c.env.DB.prepare('SELECT id, board_id, workspace_id, title, server_revision FROM cards WHERE id = ? AND deleted_at IS NULL').bind(cardId),
+        );
+        if (!cardInfo) return;
+        const matches = await findMatchingAutomations(c.env.DB, cardInfo.board_id, 'comment.created', {
+          actor_id: subject.user_id,
+          comment_body: input.body,
+        });
+        if (matches.length > 0) {
+          await executeAutomations(matches, {
+            db: c.env.DB,
+            cardId: cardInfo.id,
+            cardTitle: cardInfo.title,
+            cardRevision: cardInfo.server_revision,
+            boardId: cardInfo.board_id,
+            workspaceId: cardInfo.workspace_id,
+            actorId: subject.user_id,
+            actorName: firebaseUser?.displayName ?? null,
+          });
+        }
+      } catch (e) { console.error('[automation] comment trigger error:', e); }
+    })());
+
     return success(c, response, 201);
   },
 );
