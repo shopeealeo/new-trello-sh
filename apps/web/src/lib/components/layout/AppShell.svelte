@@ -70,7 +70,7 @@
       sidebarCollapsed={sidebarCollapsed}
       onExpandSidebar={() => toggleSidebarCollapse()}
     />
-    <main class="flex-1 px-3 py-2 md:px-4 md:py-3">
+    <main class="flex-1 overflow-x-hidden px-3 py-2 md:px-4 md:py-3">
       {#if children}{@render children()}{/if}
     </main>
   </div>

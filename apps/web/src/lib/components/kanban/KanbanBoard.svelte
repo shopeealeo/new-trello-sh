@@ -156,7 +156,7 @@
       {/if}
     {:else}
       <div
-        class="flex flex-row gap-3 overflow-x-auto pb-3 snap-x snap-mandatory scroll-pl-3"
+        class="flex flex-row gap-3 overflow-x-auto pb-3 snap-x snap-mandatory scroll-pl-2 -mx-2 px-2"
         use:dndzone={{
           items: displayLists,
           type: 'list',
@@ -168,7 +168,7 @@
         onfinalize={handleListFinalize}
       >
         {#each displayLists as list (list.id)}
-          <div animate:flip={{ duration: 120 }} class="snap-start shrink-0 w-[85vw] md:w-auto">
+          <div animate:flip={{ duration: 120 }} class="snap-start shrink-0 w-[calc(100vw-3rem)] md:w-auto">
             <KanbanList
               list={list}
               canCreateCard={canCreateCard}

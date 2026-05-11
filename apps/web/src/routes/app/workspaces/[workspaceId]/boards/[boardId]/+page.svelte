@@ -311,7 +311,7 @@
     activeBoardId={boardId}
     pageTitle={boardDetail?.name ?? 'Papan'}
   >
-    <div class="flex w-full flex-col" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
+    <div class="flex w-full flex-col overflow-hidden" style={boardDetail ? boardBackgroundStyle(boardDetail) : ''}>
       {#if loading}
         <LoadingState label="Memuat papan..." />
       {:else if loadError || !boardDetail}
@@ -324,27 +324,29 @@
         <!-- Sticky header on mobile -->
         <div class="sticky top-12 z-[5] bg-white/95 backdrop-blur md:static md:bg-transparent md:backdrop-blur-none">
         <!-- Compact board header — nama + icon ⚙️ + filter -->
-        <div class="flex flex-wrap items-center justify-between gap-2 px-1 py-1">
-          <div class="flex min-w-0 flex-wrap items-center gap-2">
-            <h2 class="truncate text-base font-semibold text-slate-900 md:text-lg">{boardDetail.name}</h2>
-            <BoardVisibilityBadge visibility={boardDetail.visibility} />
+        <div class="flex items-center justify-between gap-2 px-1 py-1">
+          <div class="flex min-w-0 items-center gap-1.5">
+            <h2 class="truncate text-sm font-semibold text-slate-900 md:text-lg">{boardDetail.name}</h2>
+            <span class="hidden md:inline-flex"><BoardVisibilityBadge visibility={boardDetail.visibility} /></span>
             {#if boardDetail.archived_at}
               <Badge tone="warning">Diarsipkan</Badge>
             {/if}
-            {#if boardDetail.board_role}
-              <Badge tone="brand">
-                {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
-              </Badge>
-            {/if}
+            <span class="hidden md:inline-flex">
+              {#if boardDetail.board_role}
+                <Badge tone="brand">
+                  {BOARD_ROLE_LABELS[boardDetail.board_role] ?? boardDetail.board_role}
+                </Badge>
+              {/if}
+            </span>
             {#if canUpdate}
               <button
                 type="button"
                 onclick={() => (editOpen = true)}
-                class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                class="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
                 aria-label="Pengaturan papan"
                 title="Pengaturan papan"
               >
-                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
                   <circle cx="10" cy="10" r="2.5" />
                   <path d="M10 3v1.5M10 15.5V17M3 10h1.5M15.5 10H17M5.05 5.05l1.06 1.06M13.89 13.89l1.06 1.06M5.05 14.95l1.06-1.06M13.89 6.11l1.06-1.06" />
                 </svg>
@@ -353,7 +355,7 @@
             <button
               type="button"
               onclick={() => (archiveOpen = true)}
-              class="flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              class="hidden md:flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700"
               aria-label="Buka arsip"
               title="Arsip kartu dan daftar"
             >
@@ -362,7 +364,7 @@
               </svg>
               Arsip
             </button>
-            <RealtimeStatusBadge />
+            <span class="hidden md:inline-flex"><RealtimeStatusBadge /></span>
           </div>
           <!-- Filter button + panel -->
           <div class="relative flex items-center gap-1.5">
