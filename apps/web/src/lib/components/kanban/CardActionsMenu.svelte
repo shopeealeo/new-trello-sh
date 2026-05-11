@@ -81,7 +81,7 @@
     aria-expanded={open}
     aria-label="Aksi kartu"
     onclick={toggleOpen}
-    class="absolute right-1.5 top-1.5 flex h-6 w-6 items-center justify-center rounded-md bg-white/80 text-slate-500 opacity-0 shadow-sm ring-1 ring-black/10 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-white hover:text-slate-800 focus:opacity-100"
+    class="absolute right-1.5 top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-md bg-white/80 text-slate-500 opacity-0 shadow-sm ring-1 ring-black/10 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-white hover:text-slate-800 focus:opacity-100"
   >
     <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <path d="M13.5 3.5l3 3L7 16H4v-3L13.5 3.5z" />

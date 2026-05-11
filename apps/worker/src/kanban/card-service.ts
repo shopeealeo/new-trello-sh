@@ -354,6 +354,7 @@ export interface MoveCardParams {
     target_list_id: string;
     position: string;
     expected_revision: number;
+    target_board_id?: string | null; // opsional — cross-board move
   };
 }
 
@@ -365,14 +366,14 @@ export async function moveCard(params: MoveCardParams): Promise<CardRowView> {
   }
 
   const targetList = await loadListMeta(db, input.target_list_id);
-  if (targetList.board_id !== before.board_id) {
-    throw Errors.validation(
-      'Memindahkan kartu ke papan lain belum tersedia.',
-      { board_id: before.board_id, target_board_id: targetList.board_id },
-    );
-  }
+
+  // Cross-board move: target list boleh di board berbeda
+  const isCrossBoard = targetList.board_id !== before.board_id;
+  const newBoardId = targetList.board_id;
+  const newWorkspaceId = targetList.workspace_id;
 
   if (
+    !isCrossBoard &&
     before.list_id === input.target_list_id &&
     before.position === input.position
   ) {
@@ -382,18 +383,20 @@ export async function moveCard(params: MoveCardParams): Promise<CardRowView> {
   const now = nowMillis();
   const nextRevision = before.server_revision + 1;
 
-  await batch(db, [
+  const stmts = [
     db
       .prepare(
         `UPDATE cards
-            SET list_id = ?, position = ?, updated_at = ?,
-                server_revision = ?
+            SET list_id = ?, board_id = ?, workspace_id = ?,
+                position = ?, updated_at = ?, server_revision = ?
           WHERE id = ? AND server_revision = ?`,
       )
       .bind(
-        input.target_list_id, input.position, now,
-        nextRevision, cardId, before.server_revision,
+        input.target_list_id, newBoardId, newWorkspaceId,
+        input.position, now, nextRevision,
+        cardId, before.server_revision,
       ),
+    // Activity log di board asal
     buildActivityLogInsert(db, {
       workspace_id: before.workspace_id,
       board_id: before.board_id,
@@ -402,31 +405,34 @@ export async function moveCard(params: MoveCardParams): Promise<CardRowView> {
       actor_id: userId,
       action_type: 'card.moved',
       category: 'movement',
-      summary: `${actorName ?? 'Pengguna'} memindahkan kartu ${before.title}.`,
-      before_json: JSON.stringify({ list_id: before.list_id, position: before.position }),
+      summary: `${actorName ?? 'Pengguna'} memindahkan kartu ${before.title}${isCrossBoard ? ' ke papan lain' : ''}.`,
+      before_json: JSON.stringify({ list_id: before.list_id, board_id: before.board_id, position: before.position }),
       after_json: JSON.stringify({
         list_id: input.target_list_id,
+        board_id: newBoardId,
         position: input.position,
       }),
       visibility_scope: 'board_members',
       deep_link_uri: `/w/${before.workspace_id}/b/${before.board_id}?card=${cardId}`,
     }),
+    // Realtime outbox — board asal (kartu hilang dari sini)
     buildRealtimeOutboxInsert(db, {
       workspace_id: before.workspace_id,
       board_id: before.board_id,
       entity_type: 'card',
       entity_id: cardId,
-      action: 'moved',
+      action: isCrossBoard ? 'deleted' : 'moved',
       payload: {
         board_id: before.board_id,
         card_id: cardId,
         from_list_id: before.list_id,
         to_list_id: input.target_list_id,
+        to_board_id: newBoardId,
         from_position: before.position,
         to_position: input.position,
       },
       before: { list_id: before.list_id, position: before.position },
-      after: {
+      after: isCrossBoard ? {} : {
         list_id: input.target_list_id,
         position: input.position,
       },
@@ -434,8 +440,55 @@ export async function moveCard(params: MoveCardParams): Promise<CardRowView> {
       actor_name: actorName,
       server_revision: nextRevision,
     }),
-  ]);
+  ];
 
+  // Jika cross-board: tambah activity log + realtime di board tujuan
+  if (isCrossBoard) {
+    stmts.push(
+      buildActivityLogInsert(db, {
+        workspace_id: newWorkspaceId,
+        board_id: newBoardId,
+        entity_type: 'card',
+        entity_id: cardId,
+        actor_id: userId,
+        action_type: 'card.created',
+        category: 'movement',
+        summary: `${actorName ?? 'Pengguna'} memindahkan kartu ${before.title} dari papan lain.`,
+        after_json: JSON.stringify({
+          list_id: input.target_list_id,
+          board_id: newBoardId,
+          position: input.position,
+        }),
+        visibility_scope: 'board_members',
+        deep_link_uri: `/w/${newWorkspaceId}/b/${newBoardId}?card=${cardId}`,
+      }),
+      buildRealtimeOutboxInsert(db, {
+        workspace_id: newWorkspaceId,
+        board_id: newBoardId,
+        entity_type: 'card',
+        entity_id: cardId,
+        action: 'created',
+        payload: {
+          board_id: newBoardId,
+          list_id: input.target_list_id,
+          card_id: cardId,
+          moved_from_board: before.board_id,
+        },
+        after: {
+          id: cardId,
+          title: before.title,
+          list_id: input.target_list_id,
+          board_id: newBoardId,
+          position: input.position,
+        },
+        actor_id: userId,
+        actor_name: actorName,
+        server_revision: nextRevision,
+      }),
+    );
+  }
+
+  await batch(db, stmts);
   return loadCardRow(db, cardId);
 }
 

@@ -118,14 +118,14 @@
 </script>
 
 <div
-  class="group relative flex flex-col overflow-hidden rounded-lg bg-white shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
+  class="group relative flex flex-col rounded-lg bg-white shadow-sm ring-1 ring-black/[0.06] transition-all hover:ring-brand-300 hover:shadow-md cursor-pointer {priorityAccent ? `border-l-[3px] ${priorityAccent.border}` : ''}"
   onclick={onOpenDetail}
   onkeydown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onOpenDetail(); } }}
   role="button"
   tabindex="0"
   aria-label="Buka detail kartu: {card.title}"
 >
-  <!-- Tombol aksi ✏️ — absolute pojok kanan atas, muncul saat hover -->
+  <!-- Tombol aksi ✏️ — absolute pojok kanan atas, z-20 agar di atas cover image -->
   <CardActionsMenu
     onEdit={onEdit}
     onArchive={onArchive}
@@ -138,12 +138,11 @@
     hasOtherLists={otherLists.length > 0}
     hasOtherBoards={otherBoards.length > 0}
   />
-  <!-- Cover image: klik gambar = buka zoom (stopPropagation). Klik area lain
-       di card tetap buka detail. Gunakan canonical_url utuh agar proporsional. -->
+  <!-- Cover image: rounded-t-lg karena card tidak lagi overflow-hidden -->
   {#if hasCover && card.cover}
     <button
       type="button"
-      class="block h-36 w-full overflow-hidden bg-slate-100 p-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
+      class="block h-36 w-full overflow-hidden rounded-t-lg bg-slate-100 p-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
       onclick={openLightbox}
       aria-label="Perbesar gambar kartu: {card.title}"
       title="Klik untuk memperbesar gambar"

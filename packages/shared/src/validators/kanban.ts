@@ -285,6 +285,7 @@ export interface MoveCardRequestInput {
   expected_revision: number;
   target_list_id: string;
   position: string;
+  target_board_id?: string | null;
 }
 
 export function validateMoveCardInput(input: unknown): MoveCardRequestInput {
@@ -298,11 +299,16 @@ export function validateMoveCardInput(input: unknown): MoveCardRequestInput {
   if (!position) {
     throw new ValidationError('position wajib diisi.', 'position');
   }
+  // target_board_id opsional — untuk cross-board move
+  const targetBoardId = obj.target_board_id != null
+    ? (assertUuid(obj.target_board_id, 'target_board_id'), obj.target_board_id as string)
+    : null;
   return {
     mutation_id: obj.mutation_id as string,
     expected_revision: assertExpectedRevision(obj.expected_revision),
     target_list_id: obj.target_list_id as string,
     position,
+    target_board_id: targetBoardId,
   };
 }
 
