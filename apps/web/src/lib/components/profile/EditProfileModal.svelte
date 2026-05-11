@@ -206,7 +206,7 @@
       </div>
       <div class="min-w-0 flex-1">
         <h3 class="text-sm font-semibold text-slate-900">Foto Profil</h3>
-        <p class="mt-1 text-xs text-slate-500">JPG, PNG, atau WebP. Maksimal 2 MB.</p>
+        <p class="mt-1 text-xs text-slate-500">JPG, PNG, atau WebP. Maksimal 2 MB. Jika dihapus, foto kembali ke bawaan akun Google.</p>
 
         <input
           type="file"
