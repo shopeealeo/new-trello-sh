@@ -99,8 +99,8 @@ listScopedCardRoutes.post(
     const response = { card };
     await completeIdempotentMutation(c.env.DB, input.mutation_id, response);
 
-    // Fire automation triggers (fire-and-forget)
-    void (async () => {
+    // Fire automation triggers (menggunakan waitUntil agar dijamin selesai)
+    c.executionCtx.waitUntil((async () => {
       try {
         const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.created_in_list', { list_id: card.list_id });
         if (matches.length > 0) {
@@ -116,7 +116,7 @@ listScopedCardRoutes.post(
           });
         }
       } catch (e) { console.error('[automation] trigger error:', e); }
-    })();
+    })());
 
     return success(c, response, 201);
   },
@@ -225,8 +225,8 @@ cardRoutes.patch(
     const response = { card, message: 'Kartu berhasil dipindahkan.' };
     await completeIdempotentMutation(c.env.DB, input.mutation_id, response);
 
-    // Fire automation triggers (fire-and-forget)
-    void (async () => {
+    // Fire automation triggers (menggunakan waitUntil agar dijamin selesai)
+    c.executionCtx.waitUntil((async () => {
       try {
         const matches = await findMatchingAutomations(c.env.DB, card.board_id, 'card.moved_to_list', { list_id: card.list_id });
         if (matches.length > 0) {
@@ -242,7 +242,7 @@ cardRoutes.patch(
           });
         }
       } catch (e) { console.error('[automation] trigger error:', e); }
-    })();
+    })());
 
     return success(c, response);
   },
