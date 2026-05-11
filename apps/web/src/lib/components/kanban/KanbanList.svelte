@@ -218,7 +218,7 @@
 </script>
 
 <section
-  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'w-10 cursor-pointer items-center' : 'w-72'}"
+  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'w-12 cursor-pointer items-center' : 'w-72'}"
   aria-label={`Daftar ${list.name}`}
 >
   <header class="flex items-center gap-1 px-1 py-0.5 {isCollapsed ? 'hidden' : ''}">
@@ -369,7 +369,7 @@
     <button
       type="button"
       onclick={handleToggleCollapse}
-      class="flex w-full flex-col items-center gap-2 rounded-lg py-2 text-xs {listStyle.text} {hoverBg}"
+      class="flex w-full flex-col items-center gap-2 rounded-lg py-2 text-base {listStyle.text} {hoverBg}"
       aria-label="Buka daftar {list.name}"
     >
       <!-- Chevron ikon -->
@@ -384,7 +384,7 @@
         {list.name}
       </span>
       <!-- Card count di bawah -->
-      <span class="shrink-0 text-[11px] tabular-nums {listStyle.textMuted}">{list.card_count}</span>
+      <span class="shrink-0 text-sm tabular-nums {listStyle.textMuted}">{list.card_count}</span>
     </button>
   {/if}
 </section>
