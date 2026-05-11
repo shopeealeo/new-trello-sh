@@ -184,8 +184,8 @@ async function upsertUser(
           `UPDATE users
               SET firebase_uid  = COALESCE(firebase_uid, ?),
                   email         = ?,
-                  display_name  = ?,
-                  photo_url     = ?,
+                  display_name  = COALESCE(display_name, ?),
+                  photo_url     = COALESCE(photo_url, ?),
                   provider      = 'google',
                   last_login_at = ?,
                   updated_at    = ?
@@ -208,8 +208,8 @@ async function upsertUser(
         ...existing,
         firebase_uid: existing.firebase_uid ?? token.firebaseUid,
         email: token.email,
-        display_name: token.displayName,
-        photo_url: token.photoUrl,
+        display_name: existing.display_name ?? token.displayName,
+        photo_url: existing.photo_url ?? token.photoUrl,
         last_login_at: now,
         updated_at: now,
       },
