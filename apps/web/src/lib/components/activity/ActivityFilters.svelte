@@ -46,7 +46,7 @@
     e.preventDefault();
     apply();
   }}
-  class="flex flex-col gap-3 rounded-xl border border-slate-200 bg-white p-4"
+  class="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-4"
 >
   <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
     <FormField label="Kategori">
@@ -84,7 +84,7 @@
       <input
         type="date"
         bind:value={fromDate}
-        class="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        class="block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         aria-label="Dari tanggal"
       />
     </FormField>
@@ -92,7 +92,7 @@
       <input
         type="date"
         bind:value={toDate}
-        class="block w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        class="block w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
         aria-label="Sampai tanggal"
       />
     </FormField>

@@ -139,7 +139,7 @@
       />
     </FormField>
 
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
       Izin khusus per undangan akan tersedia melalui editor izin papan setelah
       undangan diterima.
     </p>

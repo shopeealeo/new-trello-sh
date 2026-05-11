@@ -14,7 +14,7 @@
 </script>
 
 <div class="flex flex-col gap-1.5">
-  <label for={forId} class="text-sm font-medium text-slate-800">
+  <label for={forId} class="text-sm font-medium text-stone-800">
     {label}
     {#if required}
       <span class="text-rose-600" aria-hidden="true">*</span>
@@ -24,6 +24,6 @@
   {#if error}
     <p class="text-xs text-rose-600">{error}</p>
   {:else if hint}
-    <p class="text-xs text-slate-500">{hint}</p>
+    <p class="text-xs text-stone-500">{hint}</p>
   {/if}
 </div>

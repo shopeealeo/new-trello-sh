@@ -15,7 +15,7 @@
   const toneClasses: Record<string, string> = {
     success: 'bg-emerald-50 text-emerald-900 ring-emerald-200',
     error: 'bg-rose-50 text-rose-900 ring-rose-200',
-    info: 'bg-slate-50 text-slate-900 ring-slate-200',
+    info: 'bg-stone-50 text-stone-900 ring-stone-200',
     warning: 'bg-amber-50 text-amber-900 ring-amber-200',
   };
 </script>
@@ -33,7 +33,7 @@
       <span class="flex-1 leading-snug">{toast.message}</span>
       <button
         type="button"
-        class="-mr-1 rounded p-1 text-slate-500 hover:bg-white/50"
+        class="-mr-1 rounded p-1 text-stone-500 hover:bg-white/50"
         aria-label="Tutup notifikasi"
         onclick={() => toastStore.dismiss(toast.id)}
       >

@@ -113,20 +113,20 @@
 </script>
 
 <div class="flex flex-col gap-4">
-  <h4 class="text-sm font-medium text-slate-700">Latar Papan</h4>
+  <h4 class="text-sm font-medium text-stone-700">Latar Papan</h4>
 
   <!-- Current background preview -->
   {#if isActive}
     <div class="flex items-center gap-3">
       <div
-        class="h-10 w-16 rounded-md border border-slate-200 shadow-sm"
+        class="h-10 w-16 rounded-md border border-stone-200 shadow-sm"
         style={board.background_type === 'color'
           ? `background-color: ${board.background_value}`
           : board.background_type === 'gradient'
             ? `background: ${board.background_value}`
             : `background-image: url(${board.background_value}); background-size: cover; background-position: center;`}
       ></div>
-      <span class="text-xs text-slate-500">
+      <span class="text-xs text-stone-500">
         {board.background_type === 'color'
           ? 'Warna solid'
           : board.background_type === 'gradient'
@@ -138,14 +138,14 @@
 
   <!-- Preset colors -->
   <div>
-    <p class="mb-2 text-xs font-medium text-slate-500">Warna</p>
+    <p class="mb-2 text-xs font-medium text-stone-500">Warna</p>
     <div class="flex flex-wrap gap-2">
       {#each PRESET_COLORS as color (color.value)}
         <button
           type="button"
           disabled={submitting || uploading}
           onclick={() => handleColorClick(color.value)}
-          class="h-8 w-8 rounded-md border-2 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-1 disabled:opacity-50 {board.background_type === 'color' && board.background_value === color.value ? 'border-slate-900 ring-2 ring-slate-900/20' : 'border-transparent'}"
+          class="h-8 w-8 rounded-md border-2 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-1 disabled:opacity-50 {board.background_type === 'color' && board.background_value === color.value ? 'border-stone-900 ring-2 ring-stone-900/20' : 'border-transparent'}"
           style="background-color: {color.value}"
           title={color.label}
           aria-label="Pilih warna {color.label}"
@@ -156,14 +156,14 @@
 
   <!-- Preset gradients -->
   <div>
-    <p class="mb-2 text-xs font-medium text-slate-500">Gradien</p>
+    <p class="mb-2 text-xs font-medium text-stone-500">Gradien</p>
     <div class="flex flex-wrap gap-2">
       {#each PRESET_GRADIENTS as gradient (gradient.value)}
         <button
           type="button"
           disabled={submitting || uploading}
           onclick={() => handleGradientClick(gradient.value)}
-          class="h-8 w-14 rounded-md border-2 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-1 disabled:opacity-50 {board.background_type === 'gradient' && board.background_value === gradient.value ? 'border-slate-900 ring-2 ring-slate-900/20' : 'border-transparent'}"
+          class="h-8 w-14 rounded-md border-2 transition-transform hover:scale-110 focus:outline-none focus:ring-2 focus:ring-brand-400 focus:ring-offset-1 disabled:opacity-50 {board.background_type === 'gradient' && board.background_value === gradient.value ? 'border-stone-900 ring-2 ring-stone-900/20' : 'border-transparent'}"
           style="background: {gradient.value}"
           title={gradient.label}
           aria-label="Pilih gradien {gradient.label}"
@@ -174,7 +174,7 @@
 
   <!-- Upload image -->
   <div>
-    <p class="mb-2 text-xs font-medium text-slate-500">Gambar</p>
+    <p class="mb-2 text-xs font-medium text-stone-500">Gambar</p>
     <input
       bind:this={fileInput}
       type="file"
@@ -194,7 +194,7 @@
 
   <!-- Remove background -->
   {#if isActive}
-    <div class="border-t border-slate-100 pt-3">
+    <div class="border-t border-stone-100 pt-3">
       <Button
         variant="ghost"
         size="sm"

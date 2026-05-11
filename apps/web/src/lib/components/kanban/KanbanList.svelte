@@ -50,7 +50,6 @@
   }: Props = $props();
 
   // Long-press activation delay untuk touch devices (ms).
-  // 2 detik agar tidak konflik dengan tap-to-open dan scroll.
   const TOUCH_CARD_DRAG_DELAY_MS = 2000;
 
   function isTouchDevice(): boolean {
@@ -124,8 +123,6 @@
   type CardItem = KanbanCardRow & { id: string };
   let displayCards = $derived(list.cards as CardItem[]);
 
-  // Kartu yang lolos filter — untuk display. DnD tetap pakai displayCards penuh
-  // agar posisi drag tidak kacau saat filter aktif.
   const isFilterOn = $derived(
     activeFilter.text.trim().length > 0 ||
     activeFilter.labelIds.size > 0 ||
@@ -138,7 +135,7 @@
             .filter((c) => cardMatchesFilter(c, activeFilter))
             .map((c) => c.id),
         )
-      : null, // null = semua visible
+      : null,
   );
 
   function handleConsider(e: CustomEvent<DndEvent<CardItem>>) {
@@ -158,7 +155,6 @@
       displayCards = list.cards as CardItem[];
       return;
     }
-    // Cari source list sebelum drop.
     const draggedFromAnotherList = !list.cards.some((c) => c.id === droppedId);
     if (draggedFromAnotherList) {
       const sourceListId = findSourceListId(droppedId);
@@ -173,19 +169,11 @@
     displayCards = list.cards as CardItem[];
   }
 
-  // Helper cari source list dari kanban-store snapshot.
   function findSourceListId(cardId: string): string | null {
-    // Ambil dari window store snapshot via kanbanStore subscriber tidak praktis;
-    // sebagai gantinya, manfaatkan memoisasi: saat svelte-dnd-action menyerahkan
-    // "items" list target, berarti source list tidak lagi punya card.
-    // Kita memakai snapshot dari list.cards; untuk cross-list, kita perlu akses
-    // seluruh papan — store-nya ada di kanbanStore, tetapi komponen ini tidak
-    // subscribe. Kita fallback membaca via import dinamis.
     const current = currentSnapshotListIds();
     return current.get(cardId) ?? null;
   }
 
-  // Resolved dari kanbanStore subscriber — kita subscribe sekali saja.
   let snapshotCardToList = $state(new Map<string, string>());
   let snapshotOtherLists = $state<{ id: string; name: string }[]>([]);
   const unsubSnapshot = kanbanStore.subscribe((s) => {
@@ -195,7 +183,6 @@
       for (const c of l.cards) map.set(c.id, l.id);
     }
     snapshotCardToList = map;
-    // List lain di board ini (exclude list saat ini, exclude archived)
     snapshotOtherLists = s.snapshot.lists
       .filter((l) => l.id !== list.id && !l.archived_at)
       .map((l) => ({ id: l.id, name: l.name }));
@@ -206,26 +193,20 @@
 
   onDestroy(() => unsubSnapshot());
 
-  // Map list color ID ke Tailwind
-  // dari hue yang sama (Trello-style). Yellow/lime pakai -600 karena -700 terlalu gelap.
-  const LIST_COLOR_BG: Record<string, { bg: string; text: string; textMuted: string }> = {
-    green:  { bg: 'bg-emerald-700', text: 'text-emerald-50', textMuted: 'text-emerald-200' },
-    yellow: { bg: 'bg-amber-600',   text: 'text-amber-50',   textMuted: 'text-amber-200' },
-    orange: { bg: 'bg-orange-700',  text: 'text-orange-50',  textMuted: 'text-orange-200' },
-    red:    { bg: 'bg-rose-700',    text: 'text-rose-50',    textMuted: 'text-rose-200' },
-    purple: { bg: 'bg-violet-700',  text: 'text-violet-50',  textMuted: 'text-violet-200' },
-    blue:   { bg: 'bg-blue-700',    text: 'text-blue-50',    textMuted: 'text-blue-200' },
-    teal:   { bg: 'bg-teal-700',    text: 'text-teal-50',    textMuted: 'text-teal-200' },
-    lime:   { bg: 'bg-lime-600',    text: 'text-lime-50',    textMuted: 'text-lime-200' },
-    pink:   { bg: 'bg-pink-700',    text: 'text-pink-50',    textMuted: 'text-pink-200' },
-    gray:   { bg: 'bg-slate-600',   text: 'text-slate-50',   textMuted: 'text-slate-300' },
+  // Color accent — top bar 3px saja, tidak flood bg.
+  const LIST_ACCENT_COLORS: Record<string, string> = {
+    green:  '#10b981',
+    yellow: '#f59e0b',
+    orange: '#f97316',
+    red:    '#f43f5e',
+    purple: '#8b5cf6',
+    blue:   '#3b82f6',
+    teal:   '#14b8a6',
+    lime:   '#84cc16',
+    pink:   '#ec4899',
+    gray:   '#64748b',
   };
-  const DEFAULT_LIST_STYLE = { bg: 'bg-slate-100', text: 'text-slate-800', textMuted: 'text-slate-500' };
-  const listStyle = $derived(
-    list.color && LIST_COLOR_BG[list.color] ? LIST_COLOR_BG[list.color] : DEFAULT_LIST_STYLE,
-  );
-  // Hover state untuk button di dalam list berwarna: overlay dark 20%
-  const hoverBg = $derived(list.color && LIST_COLOR_BG[list.color] ? 'hover:bg-black/20' : 'hover:bg-slate-200');
+  const accentColor = $derived(list.color && LIST_ACCENT_COLORS[list.color] ? LIST_ACCENT_COLORS[list.color] : null);
 
   // Color swatch picker state
   let colorPickerOpen = $state(false);
@@ -249,31 +230,36 @@
 </script>
 
 <section
-  class="flex shrink-0 flex-col gap-1.5 rounded-xl p-2 shadow-sm ring-1 ring-black/[0.06] {listStyle.bg} {isCollapsed ? 'hidden md:flex md:w-12 md:cursor-pointer md:items-center' : 'w-full md:w-72'}"
+  class="flex shrink-0 flex-col gap-1.5 overflow-hidden rounded-xl border border-stone-200/80 bg-white shadow-xs {isCollapsed ? 'hidden md:flex md:w-12 md:cursor-pointer md:items-center' : 'w-[calc(100vw-3rem)] md:w-[280px]'}"
   aria-label={`Daftar ${list.name}`}
 >
-  <header class="flex items-center gap-1 px-1 py-0.5 {isCollapsed && !isMobile ? 'hidden' : isCollapsed && isMobile ? 'hidden' : ''}">
+  <!-- Top accent bar (3px) untuk warna list -->
+  {#if accentColor && !isCollapsed}
+    <div class="h-[3px] w-full shrink-0" style="background-color: {accentColor};" aria-hidden="true"></div>
+  {/if}
+
+  <header class="flex items-center gap-1 bg-stone-50/60 px-3 py-2.5 {isCollapsed ? 'hidden' : ''}">
     {#if !isMobile}
-    <button
-      type="button"
-      onclick={handleToggleCollapse}
-      aria-label={isCollapsed ? 'Buka daftar' : 'Sembunyikan daftar'}
-      class="hidden md:flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg} disabled:cursor-not-allowed disabled:opacity-50"
-      disabled={!canTogglePreference}
-    >
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 20 20"
-        class="h-4 w-4 transition-transform {isCollapsed ? '-rotate-90' : 'rotate-0'}"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="1.75"
-        stroke-linecap="round"
-        stroke-linejoin="round"
+      <button
+        type="button"
+        onclick={handleToggleCollapse}
+        aria-label={isCollapsed ? 'Buka daftar' : 'Sembunyikan daftar'}
+        class="hidden md:flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600 disabled:cursor-not-allowed disabled:opacity-50"
+        disabled={!canTogglePreference}
       >
-        <path d="M5 8l5 5 5-5" />
-      </svg>
-    </button>
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 20 20"
+          class="h-3.5 w-3.5 transition-transform {isCollapsed ? '-rotate-90' : 'rotate-0'}"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="1.75"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 8l5 5 5-5" />
+        </svg>
+      </button>
     {/if}
 
     <div class="min-w-0 flex-1">
@@ -285,40 +271,44 @@
           onkeydown={handleRenameKey}
           maxlength={120}
           aria-label="Nama daftar"
-          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-base text-slate-900 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-md border border-brand-300 bg-white px-2 py-1 text-[15px] text-stone-900 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
         />
       {:else}
         <button
           type="button"
           onclick={() => (canUpdateList ? startRename() : undefined)}
           disabled={!canUpdateList}
-          class="w-full truncate rounded-md px-2 py-1 text-left text-base font-semibold {listStyle.text} {hoverBg} disabled:cursor-default disabled:hover:bg-transparent"
+          class="w-full truncate rounded-md px-1.5 py-0.5 text-left text-[15px] font-semibold text-stone-800 hover:bg-stone-100 disabled:cursor-default disabled:hover:bg-transparent"
         >
           {list.name}
         </button>
       {/if}
     </div>
 
-    <span class="text-sm font-medium {listStyle.textMuted}">{list.card_count}</span>
+    <span class="inline-flex items-center rounded-md bg-stone-100 px-1.5 py-0.5 text-xs font-medium tabular-nums text-stone-500">
+      {list.card_count}
+    </span>
 
-    <!-- Color swatch picker -->
     {#if canUpdateList}
       <div class="relative">
         <button
           type="button"
           onclick={() => (colorPickerOpen = !colorPickerOpen)}
-          class="flex h-7 w-7 items-center justify-center rounded-md {listStyle.textMuted} {hoverBg}"
+          class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
           aria-label="Ubah warna daftar"
           title="Ubah warna daftar"
         >
-          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="10" cy="10" r="6" />
-            <path d="M10 4v12M4 10h12" />
-          </svg>
+          {#if accentColor}
+            <span class="h-3 w-3 rounded-full" style="background-color: {accentColor};" aria-hidden="true"></span>
+          {:else}
+            <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="10" cy="10" r="6" />
+            </svg>
+          {/if}
         </button>
         {#if colorPickerOpen}
           <div
-            class="absolute right-0 top-8 z-20 w-48 rounded-lg border border-slate-200 bg-white p-2 shadow-lg"
+            class="absolute right-0 top-8 z-20 w-48 rounded-xl border border-stone-200 bg-white p-2 shadow-md"
             role="dialog"
             aria-label="Pilih warna daftar"
           >
@@ -337,7 +327,7 @@
             <button
               type="button"
               onclick={() => handleSetColor(null)}
-              class="mt-2 flex w-full items-center justify-center gap-1 rounded-md px-2 py-1 text-xs text-slate-500 hover:bg-slate-100"
+              class="mt-2 flex w-full items-center justify-center gap-1 rounded-md px-2 py-1 text-xs text-stone-500 hover:bg-stone-100"
             >
               Hapus warna
             </button>
@@ -358,7 +348,7 @@
 
   {#if !isCollapsed}
     <div
-      class="flex flex-col gap-2 overflow-y-auto px-1 pb-1 pt-0.5 max-h-[200px] md:max-h-[75vh]"
+      class="flex flex-col gap-2.5 overflow-y-auto px-2 py-1.5 max-h-[220px] md:max-h-[calc(100vh-280px)]"
       style="min-height: 4px;"
       use:dndzone={{
         items: displayCards,
@@ -398,40 +388,37 @@
         </div>
       {/each}
       {#if displayCards.length === 0}
-        <p class="px-2 py-3 text-center text-xs text-slate-500">Belum ada kartu.</p>
+        <p class="px-2 py-3 text-center text-xs text-stone-500">Belum ada kartu.</p>
       {:else if visibleCardIds !== null && visibleCardIds.size === 0}
-        <p class="px-2 py-3 text-center text-xs text-slate-400 italic">Tidak ada kartu yang cocok dengan filter.</p>
+        <p class="px-2 py-3 text-center text-xs text-stone-400 italic">Tidak ada kartu yang cocok dengan filter.</p>
       {/if}
     </div>
 
     {#if canCreateCard}
-      <div class="px-1 pb-1">
+      <div class="px-2 pb-2">
         <AddCardComposer onSubmit={handleCreateCard} />
       </div>
     {/if}
   {:else}
     <!-- Collapsed state: narrow strip (desktop only) -->
     {#if !isMobile}
-    <button
-      type="button"
-      onclick={handleToggleCollapse}
-      class="flex w-full flex-col items-center gap-2 rounded-lg py-2 text-base {listStyle.text} {hoverBg}"
-      aria-label="Buka daftar {list.name}"
-    >
-      <!-- Chevron ikon -->
-      <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 {listStyle.textMuted} -rotate-90" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M5 8l5 5 5-5" />
-      </svg>
-      <!-- Nama list — writing-mode vertical-rl (head-to-right, baca miring ke kanan, Trello-style) -->
-      <span
-        class="whitespace-nowrap font-semibold"
-        style="writing-mode: vertical-rl;"
+      <button
+        type="button"
+        onclick={handleToggleCollapse}
+        class="flex w-full flex-col items-center gap-2 rounded-lg py-2 text-sm text-stone-700 hover:bg-stone-50"
+        aria-label="Buka daftar {list.name}"
       >
-        {list.name}
-      </span>
-      <!-- Card count di bawah -->
-      <span class="shrink-0 text-sm tabular-nums {listStyle.textMuted}">{list.card_count}</span>
-    </button>
+        {#if accentColor}
+          <span class="h-1 w-6 rounded-full" style="background-color: {accentColor};" aria-hidden="true"></span>
+        {/if}
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5 shrink-0 -rotate-90 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M5 8l5 5 5-5" />
+        </svg>
+        <span class="whitespace-nowrap font-semibold text-stone-800" style="writing-mode: vertical-rl;">
+          {list.name}
+        </span>
+        <span class="shrink-0 text-xs tabular-nums text-stone-500">{list.card_count}</span>
+      </button>
     {/if}
   {/if}
 </section>

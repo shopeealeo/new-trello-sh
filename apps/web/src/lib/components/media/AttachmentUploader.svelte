@@ -67,7 +67,7 @@
     accept={allowedMimeTypes.join(',')}
     onFiles={handleFiles}
   />
-  <p class="text-xs text-slate-500">
+  <p class="text-xs text-stone-500">
     Maksimum {formatBytes(maxSizeBytes)} per berkas.
   </p>
 </div>

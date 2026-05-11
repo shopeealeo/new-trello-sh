@@ -54,7 +54,7 @@
     aria-expanded={open}
     aria-label={ariaLabel}
     onclick={(e) => { e.stopPropagation(); open = !open; }}
-    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+    class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-stone-500 hover:bg-stone-100 hover:text-stone-800"
   >
     <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="currentColor">
       <circle cx="4" cy="10" r="1.5" />
@@ -66,7 +66,7 @@
     <div
       bind:this={menuRef}
       role="menu"
-      class="absolute right-0 z-20 mt-1 {widthClass} overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-lg"
+      class="absolute right-0 z-20 mt-1 {widthClass} overflow-hidden rounded-xl border border-stone-200 bg-white p-1 shadow-lg"
     >
       {#each items as item (item.id)}
         <button
@@ -75,10 +75,10 @@
           disabled={item.disabled}
           onclick={(e) => { e.stopPropagation(); runItem(item); }}
           class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm {item.disabled
-            ? 'cursor-not-allowed text-slate-300'
+            ? 'cursor-not-allowed text-stone-300'
             : item.danger
               ? 'text-rose-700 hover:bg-rose-50'
-              : 'text-slate-700 hover:bg-slate-50'}"
+              : 'text-stone-700 hover:bg-stone-50'}"
         >
           {item.label}
         </button>

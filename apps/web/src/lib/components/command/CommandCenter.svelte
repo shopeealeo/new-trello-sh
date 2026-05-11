@@ -93,7 +93,7 @@
 
 {#if state.isOpen}
   <div
-    class="fixed inset-0 z-50 flex items-start justify-center bg-slate-900/40 pt-20"
+    class="fixed inset-0 z-50 flex items-start justify-center bg-stone-900/40 pt-20"
     role="dialog"
     aria-modal="true"
     aria-label="Pusat Perintah"
@@ -105,7 +105,7 @@
       tabindex="-1"
       onclick={() => commandStore.close()}
     ></button>
-    <div class="relative z-10 w-full max-w-xl rounded-2xl bg-white shadow-xl ring-1 ring-slate-200">
+    <div class="relative z-10 w-full max-w-xl rounded-2xl bg-white shadow-xl ring-1 ring-stone-200">
       <CommandSearchInput
         value={state.query}
         loading={state.loading}

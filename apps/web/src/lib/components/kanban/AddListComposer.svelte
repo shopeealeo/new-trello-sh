@@ -45,7 +45,7 @@
       type="button"
       {disabled}
       onclick={() => (open = true)}
-      class="flex w-full items-center gap-2 rounded-xl border border-dashed border-slate-300 bg-white/60 px-3 py-3 text-sm font-medium text-slate-600 hover:border-brand-400 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex w-full items-center gap-2 rounded-xl border border-dashed border-stone-300 bg-white/60 px-3 py-3 text-sm font-medium text-stone-600 hover:border-brand-400 hover:bg-white disabled:cursor-not-allowed disabled:opacity-50"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
         <path d="M10 4v12M4 10h12" />
@@ -58,7 +58,7 @@
         e.preventDefault();
         handleSubmit();
       }}
-      class="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-soft ring-1 ring-slate-200"
+      class="flex flex-col gap-2 rounded-xl bg-white p-3 shadow-soft ring-1 ring-stone-200"
     >
       <input
         bind:this={inputRef}
@@ -68,7 +68,7 @@
         maxlength={120}
         onkeydown={handleKey}
         aria-label="Nama daftar"
-        class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
       />
       <div class="flex items-center gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={busy || name.trim().length === 0}>

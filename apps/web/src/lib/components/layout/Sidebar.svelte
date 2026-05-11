@@ -53,13 +53,13 @@
 
 <!-- Desktop sidebar — collapsible -->
 {#if !collapsed}
-  <aside class="hidden min-h-screen w-64 shrink-0 border-r border-slate-200/80 bg-white md:flex md:flex-col">
-    <div class="flex h-12 items-center justify-between border-b border-slate-100 px-3">
-      <span class="text-sm font-semibold text-slate-800">New Trello</span>
+  <aside class="hidden min-h-screen w-64 shrink-0 border-r border-stone-200/80 bg-white md:flex md:flex-col">
+    <div class="flex h-14 items-center justify-between border-b border-stone-200/80 px-3">
+      <span class="text-sm font-semibold tracking-tight text-stone-800">New Trello</span>
       <button
         type="button"
         onclick={onToggleCollapse}
-        class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        class="flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
         aria-label="Sembunyikan panel navigasi"
         title="Sembunyikan panel navigasi"
       >
@@ -88,18 +88,18 @@
   <div class="fixed inset-0 z-40 md:hidden">
     <button
       type="button"
-      class="absolute inset-0 h-full w-full bg-slate-900/40"
+      class="absolute inset-0 h-full w-full bg-stone-900/40"
       aria-label="Tutup menu navigasi"
       tabindex="-1"
       onclick={handleOverlayClick}
     ></button>
     <aside class="relative z-50 flex h-full w-72 max-w-[80vw] flex-col bg-white shadow-xl">
-      <div class="flex h-12 items-center justify-between border-b border-slate-100 px-3">
-        <span class="text-sm font-semibold text-slate-800">New Trello</span>
+      <div class="flex h-14 items-center justify-between border-b border-stone-200/80 px-3">
+        <span class="text-sm font-semibold tracking-tight text-stone-800">New Trello</span>
         <button
           type="button"
           onclick={handleOverlayClick}
-          class="flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+          class="flex h-7 w-7 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
           aria-label="Tutup menu"
         >
           <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">

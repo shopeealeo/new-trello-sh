@@ -78,16 +78,16 @@
 
 <div class="flex flex-col gap-3">
   <header class="flex items-center justify-between gap-3">
-    <h3 class="text-sm font-semibold text-slate-800">Lampiran</h3>
+    <h3 class="text-sm font-semibold text-stone-800">Lampiran</h3>
     {#if panelState.loaded}
-      <span class="text-xs text-slate-500">{panelState.items.length} berkas</span>
+      <span class="text-xs text-stone-500">{panelState.items.length} berkas</span>
     {/if}
   </header>
 
   {#if panelState.can_upload}
     <AttachmentUploader {cardId} />
   {:else}
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-500">
       Anda tidak memiliki izin untuk mengunggah lampiran di kartu ini.
     </p>
   {/if}
@@ -96,7 +96,7 @@
     <ul class="flex flex-col gap-2">
       {#each panelState.uploading as upload (upload.id)}
         <li
-          class="flex items-center justify-between gap-2 rounded-lg border border-slate-200 bg-white p-2 text-sm"
+          class="flex items-center justify-between gap-2 rounded-lg border border-stone-200 bg-white p-2 text-sm"
         >
           <div class="flex min-w-0 items-center gap-2">
             <img
@@ -106,14 +106,14 @@
               loading="lazy"
             />
             <div class="min-w-0">
-              <p class="truncate text-sm text-slate-700">{upload.filename}</p>
-              <p class="text-xs text-slate-500">
+              <p class="truncate text-sm text-stone-700">{upload.filename}</p>
+              <p class="text-xs text-stone-500">
                 {formatBytes(upload.size_bytes)}
               </p>
             </div>
           </div>
           <span
-            class="text-xs {upload.progress === 'failed' ? 'text-rose-600' : 'text-slate-500'}"
+            class="text-xs {upload.progress === 'failed' ? 'text-rose-600' : 'text-stone-500'}"
           >
             {upload.progress === 'failed'
               ? (upload.error_message ?? 'Gagal mengunggah lampiran.')

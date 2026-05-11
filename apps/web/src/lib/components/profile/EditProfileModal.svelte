@@ -193,11 +193,11 @@
             src={user.photo_url}
             alt="Foto profil saat ini"
             referrerpolicy="no-referrer"
-            class="h-20 w-20 rounded-full object-cover ring-1 ring-slate-200"
+            class="h-20 w-20 rounded-full object-cover ring-1 ring-stone-200"
           />
         {:else}
           <span
-            class="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-semibold text-brand-700 ring-1 ring-slate-200"
+            class="flex h-20 w-20 items-center justify-center rounded-full bg-brand-100 text-2xl font-semibold text-brand-700 ring-1 ring-stone-200"
             aria-hidden="true"
           >
             {initials(user.display_name, user.email)}
@@ -205,8 +205,8 @@
         {/if}
       </div>
       <div class="min-w-0 flex-1">
-        <h3 class="text-sm font-semibold text-slate-900">Foto Profil</h3>
-        <p class="mt-1 text-xs text-slate-500">JPG, PNG, atau WebP. Maksimal 2 MB. Jika dihapus, foto kembali ke bawaan akun Google.</p>
+        <h3 class="text-sm font-semibold text-stone-900">Foto Profil</h3>
+        <p class="mt-1 text-xs text-stone-500">JPG, PNG, atau WebP. Maksimal 2 MB. Jika dihapus, foto kembali ke bawaan akun Google.</p>
 
         <input
           type="file"
@@ -258,7 +258,7 @@
       </div>
     </section>
 
-    <hr class="border-slate-100" />
+    <hr class="border-stone-100" />
 
     <!-- Display name section -->
     <section class="flex flex-col gap-3">
@@ -271,7 +271,7 @@
           invalid={nameError !== null}
         />
       </FormField>
-      <p class="text-xs text-slate-500">
+      <p class="text-xs text-stone-500">
         Nama ini muncul di kartu, komentar, dan aktivitas yang Anda lakukan.
       </p>
       {#if nameSuccess}
@@ -288,8 +288,8 @@
       </div>
     </section>
 
-    <div class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-500">
-      Alamat email <span class="font-medium text-slate-700">{user.email}</span> mengikuti akun Google Anda dan tidak dapat diubah di sini.
+    <div class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-500">
+      Alamat email <span class="font-medium text-stone-700">{user.email}</span> mengikuti akun Google Anda dan tidak dapat diubah di sini.
     </div>
   </div>
 

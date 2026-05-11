@@ -28,7 +28,7 @@
 </script>
 
 <Modal {open} {title} size="sm" onClose={onCancel}>
-  <p class="text-sm leading-relaxed text-slate-700">{message}</p>
+  <p class="text-sm leading-relaxed text-stone-700">{message}</p>
 
   {#snippet footer()}
     <Button variant="secondary" onclick={onCancel} disabled={busy}>

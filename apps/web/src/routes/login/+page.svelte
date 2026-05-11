@@ -49,8 +49,8 @@
   <title>Masuk — {getAppName()}</title>
 </svelte:head>
 
-<div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-soft ring-1 ring-slate-200">
+<div class="flex min-h-screen items-center justify-center bg-stone-50 px-4">
+  <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-soft ring-1 ring-stone-200">
     <div class="text-center">
       <span class="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white" aria-hidden="true">
         <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -58,10 +58,10 @@
           <rect x="14" y="4" width="7" height="10" rx="1.5" />
         </svg>
       </span>
-      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-slate-900">
+      <h1 class="mt-4 text-2xl font-semibold tracking-tight text-stone-900">
         {authStrings.loginPage.title}
       </h1>
-      <p class="mt-2 text-sm leading-relaxed text-slate-600">
+      <p class="mt-2 text-sm leading-relaxed text-stone-600">
         {authStrings.loginPage.subtitle}
       </p>
     </div>
@@ -76,7 +76,7 @@
       </p>
     {/if}
 
-    <p class="mt-6 text-center text-xs text-slate-500">
+    <p class="mt-6 text-center text-xs text-stone-500">
       {authStrings.loginPage.footer}
     </p>
   </div>

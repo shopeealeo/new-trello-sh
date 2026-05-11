@@ -81,7 +81,7 @@
     aria-expanded={open}
     aria-label="Aksi kartu"
     onclick={toggleOpen}
-    class="absolute right-1.5 top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-md bg-white/80 text-slate-500 opacity-0 shadow-sm ring-1 ring-black/10 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-white hover:text-slate-800 focus:opacity-100"
+    class="absolute right-1.5 top-1.5 z-20 flex h-6 w-6 items-center justify-center rounded-md bg-white/80 text-stone-500 opacity-0 shadow-sm ring-1 ring-black/10 backdrop-blur-sm transition-opacity group-hover:opacity-100 hover:bg-white hover:text-stone-800 focus:opacity-100"
   >
     <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
       <path d="M13.5 3.5l3 3L7 16H4v-3L13.5 3.5z" />
@@ -98,13 +98,13 @@
       style={menuStyle}
       onclick={(e) => e.stopPropagation()}
       onkeydown={(e) => { if (e.key === 'Escape') { open = false; } }}
-      class="overflow-hidden rounded-xl border border-slate-200 bg-white p-1 shadow-xl"
+      class="overflow-hidden rounded-xl border border-stone-200 bg-white p-1 shadow-xl"
     >
       {#if canUpdate}
         <button type="button" role="menuitem"
           onclick={() => runAction(onEdit)}
-          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
-          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-stone-700 hover:bg-stone-50">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M13.5 3.5l3 3L7 16H4v-3L13.5 3.5z" />
           </svg>
           Ubah kartu
@@ -114,8 +114,8 @@
       {#if canMoveCard}
         <button type="button" role="menuitem"
           onclick={() => runAction(onOpenMove)}
-          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
-          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-stone-700 hover:bg-stone-50">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M4 10h12M10 4l6 6-6 6" />
           </svg>
           Pindah kartu
@@ -123,14 +123,14 @@
       {/if}
 
       {#if (canUpdate || canMoveCard) && (canArchive || canDelete)}
-        <div class="my-1 border-t border-slate-100"></div>
+        <div class="my-1 border-t border-stone-100"></div>
       {/if}
 
       {#if canArchive}
         <button type="button" role="menuitem"
           onclick={() => runAction(onArchive)}
-          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-slate-700 hover:bg-slate-50">
-          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+          class="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-sm text-stone-700 hover:bg-stone-50">
+          <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 shrink-0 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
             <path d="M3 6h14M5 6v10a1 1 0 001 1h8a1 1 0 001-1V6M8 6V4h4v2" />
           </svg>
           Arsipkan

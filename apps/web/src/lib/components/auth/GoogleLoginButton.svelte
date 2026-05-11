@@ -11,7 +11,7 @@
   type="button"
   onclick={onclick}
   disabled={loading}
-  class="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-white px-5 text-sm font-medium text-slate-800 shadow-soft ring-1 ring-slate-200 transition-colors hover:bg-slate-50 disabled:cursor-not-allowed disabled:bg-slate-100"
+  class="inline-flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-white px-5 text-sm font-medium text-stone-800 shadow-soft ring-1 ring-stone-200 transition-colors hover:bg-stone-50 disabled:cursor-not-allowed disabled:bg-stone-100"
   aria-label={label}
 >
   {#if loading}

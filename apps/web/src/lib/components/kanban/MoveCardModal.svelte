@@ -136,7 +136,7 @@
 
 {#if open}
   <!-- Backdrop -->
-  <div use:portal class="fixed inset-0 z-50 bg-slate-900/40" aria-hidden="true" onclick={onClose}></div>
+  <div use:portal class="fixed inset-0 z-50 bg-stone-900/40" aria-hidden="true" onclick={onClose}></div>
 
   <!-- Modal -->
   <div
@@ -144,15 +144,15 @@
     role="dialog"
     aria-modal="true"
     aria-label="Pindah kartu"
-    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-2xl ring-1 ring-slate-200"
+    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -transtone-x-1/2 -transtone-y-1/2 rounded-2xl bg-white shadow-2xl ring-1 ring-stone-200"
   >
     <!-- Header -->
-    <div class="flex items-center justify-between border-b border-slate-100 px-4 py-3">
-      <h2 class="text-sm font-semibold text-slate-800">Pindah Kartu</h2>
+    <div class="flex items-center justify-between border-b border-stone-100 px-4 py-3">
+      <h2 class="text-sm font-semibold text-stone-800">Pindah Kartu</h2>
       <button
         type="button"
         onclick={onClose}
-        class="flex h-7 w-7 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+        class="flex h-7 w-7 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-600"
         aria-label="Tutup"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -162,16 +162,16 @@
     </div>
 
     <div class="flex flex-col gap-3 p-4">
-      <p class="text-xs text-slate-500">Pilih tujuan untuk <span class="font-medium text-slate-700">"{cardTitle}"</span></p>
+      <p class="text-xs text-stone-500">Pilih tujuan untuk <span class="font-medium text-stone-700">"{cardTitle}"</span></p>
 
       <!-- Board selector -->
       <div class="flex flex-col gap-1">
-        <label for="move-board" class="text-xs font-medium text-slate-600">Papan</label>
+        <label for="move-board" class="text-xs font-medium text-stone-600">Papan</label>
         <select
           id="move-board"
           value={selectedBoardId}
           onchange={(e) => handleBoardChange((e.target as HTMLSelectElement).value)}
-          class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
         >
           {#each allBoards as board (board.id)}
             <option value={board.id}>{board.name}{board.id === currentBoardId ? ' (papan ini)' : ''}</option>
@@ -182,15 +182,15 @@
       <!-- List + Position row -->
       <div class="flex gap-2">
         <div class="flex flex-1 flex-col gap-1">
-          <label for="move-list" class="text-xs font-medium text-slate-600">Daftar</label>
+          <label for="move-list" class="text-xs font-medium text-stone-600">Daftar</label>
           {#if loadingLists}
-            <div class="flex h-9 items-center rounded-lg border border-slate-200 px-3 text-xs text-slate-400">Memuat...</div>
+            <div class="flex h-9 items-center rounded-lg border border-stone-200 px-3 text-xs text-stone-400">Memuat...</div>
           {:else}
             <select
               id="move-list"
               bind:value={selectedListId}
               onchange={() => (selectedPosition = 1)}
-              class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+              class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
             >
               {#each activeLists as list (list.id)}
                 <option value={list.id}>{list.name}{list.id === currentListId && selectedBoardId === currentBoardId ? ' (sekarang)' : ''}</option>
@@ -199,11 +199,11 @@
           {/if}
         </div>
         <div class="flex w-20 flex-col gap-1">
-          <label for="move-position" class="text-xs font-medium text-slate-600">Posisi</label>
+          <label for="move-position" class="text-xs font-medium text-stone-600">Posisi</label>
           <select
             id="move-position"
             bind:value={selectedPosition}
-            class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm text-stone-800 focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
           >
             {#each positionOptions as pos (pos)}
               <option value={pos}>{pos}</option>

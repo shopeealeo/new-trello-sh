@@ -57,7 +57,7 @@
     onclick={() => (open = !open)}
     aria-haspopup="menu"
     aria-expanded={open}
-    class="flex items-center gap-2 rounded-full bg-white px-2 py-1.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50"
+    class="flex items-center gap-2 rounded-full bg-white px-2 py-1.5 text-sm font-medium text-stone-700 ring-1 ring-stone-200 hover:bg-stone-50"
   >
     {#if user.photo_url}
       <img
@@ -72,7 +72,7 @@
       </span>
     {/if}
     <span class="hidden max-w-[10rem] truncate sm:inline">{user.display_name ?? user.email}</span>
-    <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 text-slate-400">
+    <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4 text-stone-400">
       <path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
     </svg>
   </button>
@@ -81,23 +81,23 @@
     <div
       bind:this={menuRef}
       role="menu"
-      class="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-slate-200 bg-white p-2 shadow-lg"
+      class="absolute right-0 z-20 mt-2 w-64 rounded-xl border border-stone-200 bg-white p-2 shadow-lg"
     >
       <div class="rounded-lg p-3 text-sm">
-        <p class="font-semibold text-slate-900 truncate">{user.display_name ?? user.email}</p>
-        <p class="mt-0.5 truncate text-slate-500">{user.email}</p>
+        <p class="font-semibold text-stone-900 truncate">{user.display_name ?? user.email}</p>
+        <p class="mt-0.5 truncate text-stone-500">{user.email}</p>
         {#if isMaster}
           <span class="mt-2 inline-flex items-center rounded-full bg-brand-50 px-2 py-0.5 text-xs font-medium text-brand-700 ring-1 ring-inset ring-brand-100">
             Akun Master
           </span>
         {/if}
       </div>
-      <div class="my-1 h-px bg-slate-100"></div>
+      <div class="my-1 h-px bg-stone-100"></div>
       <button
         type="button"
         role="menuitem"
         onclick={handleEditProfile}
-        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-stone-50"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2" />
@@ -109,7 +109,7 @@
         type="button"
         role="menuitem"
         onclick={handleSignOut}
-        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-slate-700 hover:bg-slate-50"
+        class="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-stone-50"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/>

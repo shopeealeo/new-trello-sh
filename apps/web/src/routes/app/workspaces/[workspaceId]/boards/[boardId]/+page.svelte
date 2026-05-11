@@ -326,7 +326,7 @@
         <!-- Compact board header — nama + icon ⚙️ + filter -->
         <div class="flex items-center justify-between gap-2 px-1 py-1">
           <div class="flex min-w-0 items-center gap-1.5">
-            <h2 class="truncate text-sm font-semibold text-slate-900 md:text-lg">{boardDetail.name}</h2>
+            <h2 class="truncate text-sm font-semibold text-stone-900 md:text-lg">{boardDetail.name}</h2>
             <span class="hidden md:inline-flex"><BoardVisibilityBadge visibility={boardDetail.visibility} /></span>
             {#if boardDetail.archived_at}
               <Badge tone="warning">Diarsipkan</Badge>
@@ -342,7 +342,7 @@
               <button
                 type="button"
                 onclick={() => (editOpen = true)}
-                class="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
                 aria-label="Pengaturan papan"
                 title="Pengaturan papan"
               >
@@ -355,7 +355,7 @@
             <button
               type="button"
               onclick={() => (archiveOpen = true)}
-              class="hidden md:flex h-7 items-center gap-1 rounded-md px-2 text-xs text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+              class="hidden md:flex h-7 items-center gap-1 rounded-md px-2 text-xs text-stone-500 hover:bg-stone-100 hover:text-stone-700"
               aria-label="Buka arsip"
               title="Arsip kartu dan daftar"
             >
@@ -372,7 +372,7 @@
               <button
                 type="button"
                 onclick={() => boardFilterStore.clearAll()}
-                class="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2 py-1 text-xs text-slate-500 hover:bg-slate-50 hover:text-slate-700"
+                class="inline-flex items-center gap-1 rounded-lg border border-stone-200 bg-white px-2 py-1 text-xs text-stone-500 hover:bg-stone-50 hover:text-stone-700"
                 aria-label="Hapus semua filter"
               >
                 <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
@@ -384,7 +384,7 @@
             <button
               type="button"
               onclick={() => (filterOpen = !filterOpen)}
-              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors {filterActive ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:bg-slate-50'}"
+              class="inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors {filterActive ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-stone-200 bg-white text-stone-600 hover:border-stone-300 hover:bg-stone-50'}"
               aria-label="Filter kartu"
               aria-pressed={filterOpen}
             >
@@ -468,13 +468,13 @@
           <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-2 pb-8 pt-12 md:px-0 md:pt-14">
             <button
               type="button"
-              class="fixed inset-0 h-full w-full bg-slate-900/50"
+              class="fixed inset-0 h-full w-full bg-stone-900/50"
               aria-label="Tutup detail kartu"
               tabindex="-1"
               onclick={closeCardDetail}
             ></button>
             <div
-              class="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-slate-900/5 md:max-w-3xl"
+              class="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-stone-900/5 md:max-w-3xl"
               role="dialog"
               aria-modal="true"
               aria-label="Detail kartu: {focusedCard.title}"
@@ -483,7 +483,7 @@
               {#if focusedCard.cover}
                 <button
                   type="button"
-                  class="relative block h-48 w-full cursor-zoom-in overflow-hidden bg-slate-950 md:h-56"
+                  class="relative block h-48 w-full cursor-zoom-in overflow-hidden bg-stone-950 md:h-56"
                   onclick={() => {
                     if (!focusedCard?.cover) return;
                     const cid = focusedCard.id;
@@ -505,7 +505,7 @@
               <!-- Header -->
               <header class="flex items-start justify-between gap-3 px-5 pb-3 pt-5 md:px-6 md:pt-6">
                 <div class="min-w-0 flex-1">
-                  <h3 class="text-lg font-semibold text-slate-900 md:text-xl">{focusedCard.title}</h3>
+                  <h3 class="text-lg font-semibold text-stone-900 md:text-xl">{focusedCard.title}</h3>
                   <div class="mt-1.5 flex flex-wrap items-center gap-2">
                     {#if focusedCard.priority}
                       <Badge tone="brand">
@@ -534,7 +534,7 @@
                   <button
                     type="button"
                     onclick={closeCardDetail}
-                    class="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+                    class="flex h-8 w-8 items-center justify-center rounded-lg text-stone-400 hover:bg-stone-100 hover:text-stone-600"
                     aria-label="Tutup detail kartu"
                   >
                     <svg aria-hidden="true" viewBox="0 0 20 20" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -548,11 +548,11 @@
                 <!-- Labels section -->
                 <div class="flex flex-col gap-2">
                   <div class="flex items-center gap-2">
-                    <h4 class="text-xs font-medium uppercase tracking-wide text-slate-500">Label</h4>
+                    <h4 class="text-xs font-medium uppercase tracking-wide text-stone-500">Label</h4>
                     <button
                       type="button"
                       onclick={() => (labelPickerOpen = !labelPickerOpen)}
-                      class="flex h-6 items-center gap-1 rounded-md bg-slate-100 px-2 text-xs text-slate-600 hover:bg-slate-200"
+                      class="flex h-6 items-center gap-1 rounded-md bg-stone-100 px-2 text-xs text-stone-600 hover:bg-stone-200"
                     >
                       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round">
                         <path d="M10 4v12M4 10h12" />
@@ -568,7 +568,7 @@
                     </div>
                   {/if}
                   {#if labelPickerOpen && boardDetail}
-                    <div class="rounded-lg border border-slate-200 bg-white p-3 shadow-sm">
+                    <div class="rounded-lg border border-stone-200 bg-white p-3 shadow-sm">
                       <LabelPicker
                         boardId={boardDetail.id}
                         workspaceId={boardDetail.workspace_id}
@@ -588,11 +588,11 @@
                 </div>
                 <!-- Description -->
                 {#if focusedCard.description}
-                  <p class="whitespace-pre-wrap text-sm leading-relaxed text-slate-600">
+                  <p class="whitespace-pre-wrap text-sm leading-relaxed text-stone-600">
                     {focusedCard.description}
                   </p>
                 {:else}
-                  <p class="text-sm text-slate-400 italic">
+                  <p class="text-sm text-stone-400 italic">
                     Belum ada deskripsi.
                   </p>
                 {/if}

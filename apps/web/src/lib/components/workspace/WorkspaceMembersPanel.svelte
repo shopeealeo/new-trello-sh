@@ -166,8 +166,8 @@
 <section class="flex flex-col gap-4">
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h3 class="text-base font-semibold text-slate-900">Anggota</h3>
-      <p class="text-sm text-slate-500">
+      <h3 class="text-base font-semibold text-stone-900">Anggota</h3>
+      <p class="text-sm text-stone-500">
         Kelola peran dan cakupan akses anggota ruang kerja.
       </p>
     </div>
@@ -212,10 +212,10 @@
                 </span>
               {/if}
               <div class="min-w-0">
-                <p class="truncate text-sm font-medium text-slate-900">
+                <p class="truncate text-sm font-medium text-stone-900">
                   {member.display_name ?? member.email}
                 </p>
-                <p class="truncate text-xs text-slate-500">{member.email}</p>
+                <p class="truncate text-xs text-stone-500">{member.email}</p>
               </div>
             </div>
           </td>
@@ -224,7 +224,7 @@
               {WORKSPACE_ROLE_LABELS[member.role] ?? member.role}
             </Badge>
           </td>
-          <td class="px-4 py-3 align-top text-sm text-slate-600">
+          <td class="px-4 py-3 align-top text-sm text-stone-600">
             {ACCESS_SCOPE_LABELS[member.access_scope] ?? member.access_scope}
           </td>
           <td class="px-4 py-3 align-top">
@@ -250,10 +250,10 @@
         <div class="flex flex-col gap-2 p-4 md:hidden">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-slate-900">
+              <p class="truncate text-sm font-medium text-stone-900">
                 {member.display_name ?? member.email}
               </p>
-              <p class="truncate text-xs text-slate-500">{member.email}</p>
+              <p class="truncate text-xs text-stone-500">{member.email}</p>
             </div>
             {#if buildMenu(member).length > 0}
               <DropdownMenu items={buildMenu(member)} ariaLabel="Aksi anggota" />
@@ -287,11 +287,11 @@
 >
   {#if editingMember}
     <div class="flex flex-col gap-4">
-      <div class="rounded-lg bg-slate-50 px-3 py-2 text-sm">
-        <p class="font-medium text-slate-900">
+      <div class="rounded-lg bg-stone-50 px-3 py-2 text-sm">
+        <p class="font-medium text-stone-900">
           {editingMember.display_name ?? editingMember.email}
         </p>
-        <p class="text-xs text-slate-500">{editingMember.email}</p>
+        <p class="text-xs text-stone-500">{editingMember.email}</p>
       </div>
 
       <FormField label="Peran">

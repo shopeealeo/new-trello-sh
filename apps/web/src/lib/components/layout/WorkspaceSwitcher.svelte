@@ -21,12 +21,12 @@
 </script>
 
 <nav aria-label={workspaceStrings.switcher.title} class="flex flex-col gap-1">
-  <p class="px-2 text-xs font-semibold uppercase tracking-wider text-slate-500">
+  <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
     {workspaceStrings.switcher.title}
   </p>
 
   {#if workspaces.length === 0}
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
       {workspaceStrings.switcher.empty}
     </p>
   {:else}
@@ -37,10 +37,10 @@
             type="button"
             onclick={() => handleClick(ws.id)}
             aria-current={ws.id === selectedWorkspaceId ? 'page' : undefined}
-            class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors {ws.id === selectedWorkspaceId ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'text-slate-700 hover:bg-slate-100'}"
+            class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors {ws.id === selectedWorkspaceId ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-100/60 hover:text-stone-800'}"
           >
-            <span class="flex-1 truncate font-medium">{ws.name}</span>
-            <span class="text-[11px] text-slate-500">{roleLabel(ws.role)}</span>
+            <span class="flex-1 truncate">{ws.name}</span>
+            <span class="text-[11px] text-stone-500">{roleLabel(ws.role)}</span>
           </button>
         </li>
       {/each}

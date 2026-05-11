@@ -59,7 +59,7 @@
 </script>
 
 {#if open}
-  <div class="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-sm">
+  <div class="fixed inset-0 z-[60] bg-stone-950/90 backdrop-blur-sm">
     <button
       type="button"
       class="absolute inset-0 h-full w-full cursor-default bg-transparent"
@@ -69,7 +69,7 @@
     ></button>
 
     <!-- Toolbar -->
-    <header class="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-slate-900/60 px-4 py-2 text-white backdrop-blur">
+    <header class="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-stone-900/60 px-4 py-2 text-white backdrop-blur">
       <div class="min-w-0 flex-1">
         <p class="truncate text-sm font-medium">{title}</p>
       </div>

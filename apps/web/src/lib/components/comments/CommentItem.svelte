@@ -74,7 +74,7 @@
   }
 </script>
 
-<article class="flex items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-slate-200">
+<article class="flex items-start gap-3 rounded-lg bg-white p-3 ring-1 ring-stone-200">
   {#if comment.author_photo_url}
     <img
       src={comment.author_photo_url}
@@ -88,8 +88,8 @@
     </span>
   {/if}
   <div class="min-w-0 flex-1">
-    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-      <span class="font-medium text-slate-800">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500">
+      <span class="font-medium text-stone-800">
         {comment.author_display_name ?? 'Pengguna'}
       </span>
       <span>•</span>
@@ -112,7 +112,7 @@
         </div>
       </div>
     {:else}
-      <p class="mt-1 whitespace-pre-wrap break-words text-sm text-slate-800">
+      <p class="mt-1 whitespace-pre-wrap break-words text-sm text-stone-800">
         {comment.body}
       </p>
     {/if}

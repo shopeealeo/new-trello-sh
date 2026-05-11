@@ -162,12 +162,12 @@
   <!-- Header -->
   <div class="flex items-center justify-between">
     {#if mode === 'list'}
-      <h4 class="text-sm font-medium text-slate-700">Label</h4>
+      <h4 class="text-sm font-medium text-stone-700">Label</h4>
     {:else}
       <button
         type="button"
         onclick={backToList}
-        class="flex items-center gap-1 text-sm font-medium text-slate-600 hover:text-slate-900"
+        class="flex items-center gap-1 text-sm font-medium text-stone-600 hover:text-stone-900"
         aria-label="Kembali"
       >
         <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -179,7 +179,7 @@
     <button
       type="button"
       onclick={onClose}
-      class="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+      class="flex h-6 w-6 items-center justify-center rounded text-stone-400 hover:bg-stone-100 hover:text-stone-600"
       aria-label="Tutup"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -189,14 +189,14 @@
   </div>
 
   {#if loading}
-    <p class="text-xs text-slate-400">Memuat label...</p>
+    <p class="text-xs text-stone-400">Memuat label...</p>
   {:else if mode === 'list'}
     <!-- Search -->
     <input
       type="text"
       bind:value={searchQuery}
       placeholder="Cari label..."
-      class="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+      class="w-full rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
     />
 
     <!-- Label list: checkbox + full-width bar + edit pencil -->
@@ -207,7 +207,7 @@
           <button
             type="button"
             onclick={() => toggleLabel(label.id)}
-            class="flex h-5 w-5 shrink-0 items-center justify-center rounded border {attachedIds.has(label.id) ? 'border-brand-500 bg-brand-500' : 'border-slate-300 bg-white hover:border-brand-400'}"
+            class="flex h-5 w-5 shrink-0 items-center justify-center rounded border {attachedIds.has(label.id) ? 'border-brand-500 bg-brand-500' : 'border-stone-300 bg-white hover:border-brand-400'}"
             disabled={busy}
             aria-label={attachedIds.has(label.id) ? `Lepas ${label.name}` : `Pasang ${label.name}`}
           >
@@ -230,7 +230,7 @@
           <button
             type="button"
             onclick={() => openEdit(label)}
-            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+            class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
             aria-label="Ubah label {label.name}"
             title="Ubah label"
           >
@@ -241,7 +241,7 @@
         </div>
       {/each}
       {#if filteredLabels.length === 0}
-        <p class="px-2 py-3 text-center text-xs text-slate-400">
+        <p class="px-2 py-3 text-center text-xs text-stone-400">
           {searchQuery ? 'Tidak ada label yang cocok.' : 'Belum ada label di papan ini.'}
         </p>
       {/if}
@@ -251,7 +251,7 @@
     <button
       type="button"
       onclick={openCreate}
-      class="flex w-full items-center justify-center gap-1.5 rounded-md bg-slate-100 px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-200"
+      class="flex w-full items-center justify-center gap-1.5 rounded-md bg-stone-100 px-3 py-2 text-sm font-medium text-stone-700 hover:bg-stone-200"
     >
       Buat label baru
     </button>
@@ -269,14 +269,14 @@
 
       <!-- Name input -->
       <div class="flex flex-col gap-1">
-        <label for="label-name-input" class="text-xs font-medium text-slate-500">Nama</label>
+        <label for="label-name-input" class="text-xs font-medium text-stone-500">Nama</label>
         <input
           id="label-name-input"
           type="text"
           bind:value={draftName}
           placeholder="Nama label"
           maxlength={50}
-          class="w-full rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
           onkeydown={(e) => {
             if (e.key === 'Enter') {
               e.preventDefault();
@@ -292,7 +292,7 @@
 
       <!-- Color picker -->
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-medium text-slate-500">Pilih warna</span>
+        <span class="text-xs font-medium text-stone-500">Pilih warna</span>
         <div class="grid grid-cols-5 gap-1.5">
           {#each LABEL_COLORS as c (c.id)}
             <button

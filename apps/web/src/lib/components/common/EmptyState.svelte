@@ -9,10 +9,10 @@
   let { title, body, children }: Props = $props();
 </script>
 
-<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-300 bg-white/60 px-6 py-10 text-center">
-  <h3 class="text-base font-semibold text-slate-800">{title}</h3>
+<div class="flex flex-col items-center justify-center rounded-xl border border-dashed border-stone-300 bg-white/60 px-6 py-10 text-center">
+  <h3 class="text-base font-semibold text-stone-800">{title}</h3>
   {#if body}
-    <p class="mt-2 max-w-md text-sm leading-relaxed text-slate-600">{body}</p>
+    <p class="mt-2 max-w-md text-sm leading-relaxed text-stone-600">{body}</p>
   {/if}
   {#if children}
     <div class="mt-4">{@render children()}</div>

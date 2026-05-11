@@ -47,7 +47,7 @@
       type="button"
       {disabled}
       onclick={() => (open = true)}
-      class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-slate-600 hover:bg-slate-100 disabled:cursor-not-allowed disabled:opacity-50"
+      class="flex w-full items-center gap-2 rounded-lg px-2 py-1.5 text-sm text-stone-600 hover:bg-stone-100 disabled:cursor-not-allowed disabled:opacity-50"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
         <path d="M10 4v12M4 10h12" />
@@ -60,7 +60,7 @@
         e.preventDefault();
         handleSubmit();
       }}
-      class="flex flex-col gap-2 rounded-lg bg-white p-2 ring-1 ring-slate-200"
+      class="flex flex-col gap-2 rounded-lg bg-white p-2 ring-1 ring-stone-200"
     >
       <textarea
         bind:this={inputRef}
@@ -70,7 +70,7 @@
         maxlength={200}
         aria-label="Judul kartu"
         onkeydown={handleKey}
-        class="w-full resize-none rounded-md border border-slate-200 bg-white px-2.5 py-1.5 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
+        class="w-full resize-none rounded-md border border-stone-200 bg-white px-2.5 py-1.5 text-sm shadow-sm focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100"
       ></textarea>
       <div class="flex items-center gap-2">
         <Button type="submit" variant="primary" size="sm" disabled={busy || title.trim().length === 0}>

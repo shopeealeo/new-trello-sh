@@ -60,7 +60,7 @@
 
 {#if open && attachment}
   <!-- Fullscreen backdrop (clickable untuk close) -->
-  <div class="fixed inset-0 z-[60] bg-slate-950/90 backdrop-blur-sm">
+  <div class="fixed inset-0 z-[60] bg-stone-950/90 backdrop-blur-sm">
     <button
       type="button"
       class="absolute inset-0 h-full w-full cursor-default bg-transparent"
@@ -70,10 +70,10 @@
     ></button>
 
     <!-- Toolbar top -->
-    <header class="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-slate-900/60 px-4 py-2 text-white backdrop-blur">
+    <header class="relative z-10 flex items-center justify-between gap-3 border-b border-white/10 bg-stone-900/60 px-4 py-2 text-white backdrop-blur">
       <div class="min-w-0 flex-1">
         <p class="truncate text-sm font-medium">{attachment.filename}</p>
-        <p class="text-xs text-slate-400">{formatBytes(attachment.size_bytes)}</p>
+        <p class="text-xs text-stone-400">{formatBytes(attachment.size_bytes)}</p>
       </div>
       <div class="flex shrink-0 items-center gap-1">
         {#if isImage}
@@ -155,7 +155,7 @@
             draggable="false"
           />
         {:else}
-          <div class="rounded-lg bg-white p-6 text-center text-slate-700 shadow-xl">
+          <div class="rounded-lg bg-white p-6 text-center text-stone-700 shadow-xl">
             <p class="mb-2 text-sm">Pratinjau tidak tersedia untuk tipe berkas ini.</p>
             <a href={displayUrl} target="_blank" rel="noopener" class="text-sm font-medium text-brand-600 hover:underline">
               Buka berkas di tab baru

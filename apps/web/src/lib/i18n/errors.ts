@@ -26,7 +26,7 @@ export const errorStrings = {
 } as const;
 
 /** Kode error dari Worker (`{ok:false, error:{code}}`). */
-export function translateApiErrorCode(code: string | undefined): string {
+export function transtoneApiErrorCode(code: string | undefined): string {
   switch (code) {
     case 'UNAUTHORIZED':
     case 'INVALID_TOKEN':
@@ -51,7 +51,7 @@ export function translateApiErrorCode(code: string | undefined): string {
 }
 
 /** Kode error Firebase Auth (mis. `auth/popup-closed-by-user`). */
-export function translateFirebaseAuthCode(code: string | undefined): string {
+export function transtoneFirebaseAuthCode(code: string | undefined): string {
   switch (code) {
     case 'auth/popup-closed-by-user':
     case 'auth/cancelled-popup-request':

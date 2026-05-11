@@ -59,10 +59,10 @@
       <Card>
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
-            <h2 class="text-lg font-semibold text-slate-900">
+            <h2 class="text-lg font-semibold text-stone-900">
               {workspaceStrings.dashboard.welcome(session.user.display_name ?? session.user.email)}
             </h2>
-            <p class="mt-2 text-sm text-slate-600">
+            <p class="mt-2 text-sm text-stone-600">
               {#if session.visible_workspaces.length > 0}
                 {workspaceStrings.dashboard.pickWorkspace}
               {:else if session.is_master_account}
@@ -72,7 +72,7 @@
               {/if}
             </p>
             {#if session.pending_invitations.workspace + session.pending_invitations.board > 0}
-              <p class="mt-3 text-xs text-slate-500">
+              <p class="mt-3 text-xs text-stone-500">
                 Masih ada
                 <Badge tone="brand">
                   {session.pending_invitations.workspace + session.pending_invitations.board} undangan tertunda
@@ -104,18 +104,18 @@
         </EmptyState>
       {:else}
         <Card>
-          <h3 class="text-sm font-semibold text-slate-800">Ruang Kerja Anda</h3>
-          <ul class="mt-3 divide-y divide-slate-100">
+          <h3 class="text-sm font-semibold text-stone-800">Ruang Kerja Anda</h3>
+          <ul class="mt-3 divide-y divide-stone-100">
             {#each session.visible_workspaces as ws (ws.id)}
               <li>
                 <button
                   type="button"
                   onclick={() => handleSelectWorkspace(ws.id)}
-                  class="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-slate-50"
+                  class="flex w-full items-center justify-between gap-3 py-3 text-left hover:bg-stone-50"
                 >
                   <div class="min-w-0">
-                    <p class="truncate text-sm font-medium text-slate-900">{ws.name}</p>
-                    <p class="mt-0.5 truncate text-xs text-slate-500">
+                    <p class="truncate text-sm font-medium text-stone-900">{ws.name}</p>
+                    <p class="mt-0.5 truncate text-xs text-stone-500">
                       {workspaceStrings.roleLabel[ws.role]} · {workspaceStrings.accessScopeLabel[ws.access_scope]}
                     </p>
                   </div>

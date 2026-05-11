@@ -55,8 +55,8 @@
 
 <section aria-label="Komentar kartu" class="flex flex-col gap-3">
   <header>
-    <h3 class="text-sm font-semibold text-slate-900">Komentar</h3>
-    <p class="text-xs text-slate-500">Komentar hanya berupa teks pada tahap ini.</p>
+    <h3 class="text-sm font-semibold text-stone-900">Komentar</h3>
+    <p class="text-xs text-stone-500">Komentar hanya berupa teks pada tahap ini.</p>
   </header>
 
   {#if loading && comments.length === 0}
@@ -66,7 +66,7 @@
       {error}
     </p>
   {:else if comments.length === 0}
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-sm text-slate-600">Belum ada komentar.</p>
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-sm text-stone-600">Belum ada komentar.</p>
   {:else}
     <div class="flex flex-col gap-2">
       {#each comments as comment (comment.id)}

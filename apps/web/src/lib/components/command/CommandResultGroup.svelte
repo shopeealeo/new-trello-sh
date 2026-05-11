@@ -13,7 +13,7 @@
 </script>
 
 <div class="mt-2">
-  <p class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+  <p class="px-3 py-1 text-[11px] font-semibold uppercase tracking-wider text-stone-500">
     {label}
   </p>
   <ul class="flex flex-col">

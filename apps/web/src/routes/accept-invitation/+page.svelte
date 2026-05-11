@@ -61,19 +61,19 @@
   <title>Terima undangan — {getAppName()}</title>
 </svelte:head>
 
-<div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-  <div class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-soft ring-1 ring-slate-200">
-    <h1 class="text-2xl font-semibold text-slate-900">Terima Undangan</h1>
+<div class="flex min-h-screen items-center justify-center bg-stone-50 px-4">
+  <div class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-soft ring-1 ring-stone-200">
+    <h1 class="text-2xl font-semibold text-stone-900">Terima Undangan</h1>
 
     {#if state.kind === 'checking'}
-      <p class="mt-3 text-sm text-slate-600">
+      <p class="mt-3 text-sm text-stone-600">
         Sedang memeriksa undangan untuk akun Anda...
       </p>
       <div class="mt-6">
         <LoadingState label="Memproses undangan..." />
       </div>
     {:else if state.kind === 'not-logged-in'}
-      <p class="mt-3 text-sm leading-relaxed text-slate-600">
+      <p class="mt-3 text-sm leading-relaxed text-stone-600">
         Masuk terlebih dahulu untuk menerima undangan. Undangan akan otomatis
         diproses setelah Anda berhasil masuk dengan akun Google yang sesuai.
       </p>
@@ -83,7 +83,7 @@
         </Button>
       </div>
     {:else if state.kind === 'claimed'}
-      <p class="mt-3 text-sm text-slate-700">
+      <p class="mt-3 text-sm text-stone-700">
         Undangan berhasil diproses. Anda telah ditambahkan ke
         {state.payload.claimed_invitations.workspace} ruang kerja dan
         {state.payload.claimed_invitations.board} papan.
@@ -94,7 +94,7 @@
         </Button>
       </div>
     {:else if state.kind === 'none'}
-      <p class="mt-3 text-sm text-slate-700">
+      <p class="mt-3 text-sm text-stone-700">
         Tidak ada undangan aktif untuk email ini. Anda tetap bisa masuk ke
         aplikasi jika sudah terdaftar sebagai anggota ruang kerja atau papan.
       </p>

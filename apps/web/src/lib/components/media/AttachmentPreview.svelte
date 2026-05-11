@@ -73,7 +73,7 @@
 </script>
 
 <div
-  class="flex {sizeClass} items-center justify-center overflow-hidden rounded-lg bg-slate-100 text-slate-400"
+  class="flex {sizeClass} items-center justify-center overflow-hidden rounded-lg bg-stone-100 text-stone-400"
 >
   {#if displaySrc}
     <img
@@ -83,10 +83,10 @@
       loading="lazy"
     />
   {:else if loadError}
-    <span class="px-2 text-center text-xs text-slate-500">
+    <span class="px-2 text-center text-xs text-stone-500">
       Pratinjau tidak tersedia.
     </span>
   {:else}
-    <span class="text-xs text-slate-500">Memuat pratinjau...</span>
+    <span class="text-xs text-stone-500">Memuat pratinjau...</span>
   {/if}
 </div>

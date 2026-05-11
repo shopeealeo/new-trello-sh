@@ -37,16 +37,16 @@
   {#each BOARD_PERMISSION_GROUPS as group (group.id)}
     {@const isOpen = openGroup === group.id}
     {@const activeCount = group.permissions.filter((p) => overrides[p.key]).length}
-    <div class="rounded-xl border border-slate-200 bg-white">
+    <div class="rounded-xl border border-stone-200 bg-white">
       <button
         type="button"
         onclick={() => toggleGroup(group.id)}
         aria-expanded={isOpen}
-        class="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left hover:bg-slate-50"
+        class="flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3 text-left hover:bg-stone-50"
       >
         <div class="min-w-0">
-          <p class="text-sm font-semibold text-slate-900">{group.title}</p>
-          <p class="text-xs text-slate-500">
+          <p class="text-sm font-semibold text-stone-900">{group.title}</p>
+          <p class="text-xs text-stone-500">
             {group.permissions.length} izin
             {#if activeCount > 0}
               · {activeCount} override aktif
@@ -56,7 +56,7 @@
         <svg
           aria-hidden="true"
           viewBox="0 0 20 20"
-          class="h-4 w-4 shrink-0 text-slate-400 transition-transform {isOpen ? 'rotate-180' : ''}"
+          class="h-4 w-4 shrink-0 text-stone-400 transition-transform {isOpen ? 'rotate-180' : ''}"
           fill="none"
           stroke="currentColor"
           stroke-width="1.5"
@@ -67,18 +67,18 @@
         </svg>
       </button>
       {#if isOpen}
-        <div class="border-t border-slate-100">
-          <ul class="divide-y divide-slate-100">
+        <div class="border-t border-stone-100">
+          <ul class="divide-y divide-stone-100">
             {#each group.permissions as perm (perm.key)}
               {@const value = currentValue(perm.key)}
               <li class="flex flex-col gap-2 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
                 <div class="min-w-0">
-                  <p class="text-sm text-slate-800">{perm.label}</p>
-                  <p class="text-[11px] uppercase tracking-wide text-slate-400">
+                  <p class="text-sm text-stone-800">{perm.label}</p>
+                  <p class="text-[11px] uppercase tracking-wide text-stone-400">
                     {perm.key}
                   </p>
                 </div>
-                <div class="inline-flex rounded-lg bg-slate-100 p-0.5" role="radiogroup">
+                <div class="inline-flex rounded-lg bg-stone-100 p-0.5" role="radiogroup">
                   {#each OPTIONS as opt (opt.value)}
                     <button
                       type="button"
@@ -91,8 +91,8 @@
                           ? 'bg-rose-600 text-white'
                           : opt.value === 'allow'
                             ? 'bg-emerald-600 text-white'
-                            : 'bg-white text-slate-800 shadow-sm'
-                        : 'text-slate-600 hover:text-slate-900'}"
+                            : 'bg-white text-stone-800 shadow-sm'
+                        : 'text-stone-600 hover:text-stone-900'}"
                     >
                       {opt.label}
                     </button>

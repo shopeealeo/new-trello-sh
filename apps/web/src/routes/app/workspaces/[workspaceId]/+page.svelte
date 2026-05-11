@@ -151,7 +151,7 @@
           <div class="flex flex-wrap items-start justify-between gap-3">
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
-                <h2 class="text-lg font-semibold text-slate-900">{currentWorkspace.name}</h2>
+                <h2 class="text-lg font-semibold text-stone-900">{currentWorkspace.name}</h2>
                 <Badge tone="brand">
                   {WORKSPACE_ROLE_LABELS[currentWorkspace.role] ?? currentWorkspace.role}
                 </Badge>
@@ -159,7 +159,7 @@
                   {ACCESS_SCOPE_LABELS[currentWorkspace.access_scope] ?? currentWorkspace.access_scope}
                 </Badge>
               </div>
-              <p class="mt-2 text-sm text-slate-600">
+              <p class="mt-2 text-sm text-stone-600">
                 Pilih papan untuk membuka halaman papan, atau buka tab Pengaturan untuk mengelola anggota, undangan, dan pengaturan ruang kerja.
               </p>
             </div>
@@ -208,20 +208,20 @@
                 <button
                   type="button"
                   onclick={() => handleOpenBoard(board.id)}
-                  class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-soft transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                  class="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-4 text-left shadow-soft transition-colors hover:border-brand-300 hover:bg-brand-50/40"
                 >
                   <div class="flex items-start justify-between gap-2">
-                    <h3 class="text-base font-semibold text-slate-900 truncate">
+                    <h3 class="text-base font-semibold text-stone-900 truncate">
                       {board.name}
                     </h3>
                     <BoardVisibilityBadge visibility={board.visibility} />
                   </div>
                   {#if board.description}
-                    <p class="line-clamp-2 text-sm text-slate-600">
+                    <p class="line-clamp-2 text-sm text-stone-600">
                       {board.description}
                     </p>
                   {/if}
-                  <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-slate-500">
+                  <div class="mt-1 flex flex-wrap items-center gap-3 text-xs text-stone-500">
                     <span>{board.list_count} daftar</span>
                     <span>{board.card_count} kartu</span>
                     <span>{board.member_count} anggota</span>

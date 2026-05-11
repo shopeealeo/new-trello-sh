@@ -104,8 +104,8 @@
 <section aria-label={title} class="flex flex-col gap-4">
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h3 class="text-base font-semibold text-slate-900">{title}</h3>
-      <p class="text-sm text-slate-500">Daftar perubahan terbaru.</p>
+      <h3 class="text-base font-semibold text-stone-900">{title}</h3>
+      <p class="text-sm text-stone-500">Daftar perubahan terbaru.</p>
     </div>
     <Button variant="ghost" size="sm" onclick={() => activityStore.refresh()}>
       Muat ulang
@@ -132,7 +132,7 @@
     <div class="flex flex-col gap-5">
       {#each grouped as group (group.label)}
         <div class="flex flex-col gap-2">
-          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+          <p class="text-xs font-semibold uppercase tracking-wider text-stone-500">
             {group.label}
           </p>
           <div class="flex flex-col gap-2">

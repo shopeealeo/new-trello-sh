@@ -120,12 +120,12 @@
   </p>
 {:else}
   <div class="flex flex-col gap-4">
-    <div class="flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 px-4 py-3">
+    <div class="flex flex-wrap items-center gap-3 rounded-xl bg-stone-50 px-4 py-3">
       <div class="min-w-0 flex-1">
-        <p class="text-sm font-semibold text-slate-900 truncate">
+        <p class="text-sm font-semibold text-stone-900 truncate">
           {user.display_name ?? user.email}
         </p>
-        <p class="text-xs text-slate-500 truncate">{user.email}</p>
+        <p class="text-xs text-stone-500 truncate">{user.email}</p>
       </div>
       <Badge tone="brand">
         {BOARD_ROLE_LABELS[currentRole ?? user.role] ?? currentRole ?? user.role}

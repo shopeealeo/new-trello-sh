@@ -50,17 +50,17 @@
 </script>
 
 <div
-  class="absolute right-0 top-full z-30 mt-1 w-72 rounded-xl border border-slate-200 bg-white shadow-xl ring-1 ring-black/5"
+  class="absolute right-0 top-full z-30 mt-1 w-72 rounded-xl border border-stone-200 bg-white shadow-xl ring-1 ring-black/5"
   role="dialog"
   aria-label="Filter kartu"
 >
   <!-- Header -->
-  <div class="flex items-center justify-between border-b border-slate-100 px-3 py-2.5">
-    <span class="text-sm font-semibold text-slate-800">Filter Kartu</span>
+  <div class="flex items-center justify-between border-b border-stone-100 px-3 py-2.5">
+    <span class="text-sm font-semibold text-stone-800">Filter Kartu</span>
     <button
       type="button"
       onclick={onClose}
-      class="flex h-6 w-6 items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-slate-600"
+      class="flex h-6 w-6 items-center justify-center rounded-md text-stone-400 hover:bg-stone-100 hover:text-stone-600"
       aria-label="Tutup filter"
     >
       <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
@@ -72,9 +72,9 @@
   <div class="flex flex-col gap-4 p-3">
     <!-- Text search -->
     <div class="flex flex-col gap-1.5">
-      <label for="filter-text" class="text-xs font-medium text-slate-600">Judul kartu</label>
+      <label for="filter-text" class="text-xs font-medium text-stone-600">Judul kartu</label>
       <div class="relative">
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -transtone-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="9" r="6" />
           <path d="M17 17l-3.5-3.5" />
         </svg>
@@ -84,7 +84,7 @@
           value={filter.text}
           oninput={handleTextInput}
           placeholder="Cari judul kartu..."
-          class="w-full rounded-lg border border-slate-200 bg-slate-50 py-1.5 pl-8 pr-3 text-sm text-slate-800 placeholder-slate-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
+          class="w-full rounded-lg border border-stone-200 bg-stone-50 py-1.5 pl-8 pr-3 text-sm text-stone-800 placeholder-stone-400 focus:border-brand-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
       </div>
     </div>
@@ -92,7 +92,7 @@
     <!-- Label filter -->
     {#if labels.length > 0}
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-medium text-slate-600">Label</span>
+        <span class="text-xs font-medium text-stone-600">Label</span>
         <div class="flex flex-wrap gap-1.5">
           {#each labels as label (label.id)}
             {@const style = getLabelStyle(label.color)}
@@ -115,14 +115,14 @@
     <!-- Assignee filter -->
     {#if assignees.length > 0}
       <div class="flex flex-col gap-1.5">
-        <span class="text-xs font-medium text-slate-600">Dibuat oleh</span>
+        <span class="text-xs font-medium text-stone-600">Dibuat oleh</span>
         <div class="flex flex-wrap gap-1.5">
           {#each assignees as person (person.id)}
             {@const active = filter.assigneeIds.has(person.id)}
             <button
               type="button"
               onclick={() => boardFilterStore.toggleAssignee(person.id)}
-              class="inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-xs transition-all {active ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-slate-200 bg-white text-slate-700 hover:border-slate-300 hover:bg-slate-50'}"
+              class="inline-flex items-center gap-1.5 rounded-full border py-0.5 pl-0.5 pr-2.5 text-xs transition-all {active ? 'border-brand-400 bg-brand-50 text-brand-700 ring-1 ring-brand-300' : 'border-stone-200 bg-white text-stone-700 hover:border-stone-300 hover:bg-stone-50'}"
               aria-pressed={active}
               title={person.name}
             >
@@ -144,11 +144,11 @@
   </div>
 
   <!-- Footer: clear -->
-  <div class="border-t border-slate-100 px-3 py-2">
+  <div class="border-t border-stone-100 px-3 py-2">
     <button
       type="button"
       onclick={() => boardFilterStore.clearAll()}
-      class="w-full rounded-lg py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-700"
+      class="w-full rounded-lg py-1.5 text-xs font-medium text-stone-500 hover:bg-stone-100 hover:text-stone-700"
     >
       Hapus semua filter
     </button>

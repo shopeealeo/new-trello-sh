@@ -87,8 +87,8 @@
 <section class="flex flex-col gap-4">
   <header class="flex flex-wrap items-center justify-between gap-2">
     <div>
-      <h3 class="text-base font-semibold text-slate-900">Undangan</h3>
-      <p class="text-sm text-slate-500">
+      <h3 class="text-base font-semibold text-stone-900">Undangan</h3>
+      <p class="text-sm text-stone-500">
         Undangan yang masih aktif atau historis untuk ruang kerja ini.
       </p>
     </div>
@@ -115,11 +115,11 @@
     >
       {#each invitations as inv (inv.id)}
         <tr class="hidden md:table-row">
-          <td class="px-4 py-3 text-sm text-slate-900">{inv.email}</td>
-          <td class="px-4 py-3 text-sm text-slate-700">
+          <td class="px-4 py-3 text-sm text-stone-900">{inv.email}</td>
+          <td class="px-4 py-3 text-sm text-stone-700">
             {WORKSPACE_ROLE_LABELS[inv.role] ?? inv.role}
           </td>
-          <td class="px-4 py-3 text-sm text-slate-700">
+          <td class="px-4 py-3 text-sm text-stone-700">
             {ACCESS_SCOPE_LABELS[inv.access_scope] ?? inv.access_scope}
           </td>
           <td class="px-4 py-3">
@@ -135,7 +135,7 @@
               {INVITATION_STATUS_LABELS[inv.status] ?? inv.status}
             </Badge>
           </td>
-          <td class="px-4 py-3 text-sm text-slate-600">
+          <td class="px-4 py-3 text-sm text-stone-600">
             {formatExpiry(inv.expires_at)}
           </td>
           <td class="px-4 py-3 text-right">
@@ -155,8 +155,8 @@
         <div class="flex flex-col gap-2 p-4 md:hidden">
           <div class="flex items-start justify-between gap-2">
             <div class="min-w-0">
-              <p class="truncate text-sm font-medium text-slate-900">{inv.email}</p>
-              <p class="text-xs text-slate-500">
+              <p class="truncate text-sm font-medium text-stone-900">{inv.email}</p>
+              <p class="text-xs text-stone-500">
                 Kedaluwarsa {formatExpiry(inv.expires_at)}
               </p>
             </div>

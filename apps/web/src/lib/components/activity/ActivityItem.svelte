@@ -27,11 +27,11 @@
   }
 </script>
 
-<article class="flex items-start gap-3 rounded-xl bg-white p-3 ring-1 ring-slate-200 transition-shadow hover:ring-slate-300">
+<article class="flex items-start gap-3 rounded-xl bg-white p-3 ring-1 ring-stone-200 transition-shadow hover:ring-stone-300">
   <ActivityIcon category={item.category} />
   <div class="min-w-0 flex-1">
-    <div class="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-      <span class="font-medium text-slate-700">
+    <div class="flex flex-wrap items-center gap-2 text-xs text-stone-500">
+      <span class="font-medium text-stone-700">
         {item.actor.display_name ?? 'Pengguna'}
       </span>
       <span>•</span>
@@ -39,7 +39,7 @@
       <Badge tone="neutral">{labelForCategory(item.category)}</Badge>
       <Badge tone="neutral">{labelForEntity(item.entity_type)}</Badge>
     </div>
-    <p class="mt-1 break-words text-sm text-slate-800">
+    <p class="mt-1 break-words text-sm text-stone-800">
       {item.summary ?? 'Aktivitas tanpa ringkasan.'}
     </p>
     {#if hasLink}

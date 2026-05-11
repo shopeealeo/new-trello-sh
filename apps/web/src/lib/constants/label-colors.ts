@@ -1,7 +1,7 @@
 // apps/web/src/lib/constants/label-colors.ts
 //
 // Palet warna label — saturated Trello-style dengan text auto-contrast.
-// Light colors (yellow/lime) → text slate-900. Sisanya → text white.
+// Light colors (yellow/lime) → text stone-900. Sisanya → text white.
 
 export interface LabelColor {
   id: string;

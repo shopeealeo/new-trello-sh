@@ -114,7 +114,7 @@
         <div class="flex flex-wrap items-start justify-between gap-3">
           <div class="min-w-0 flex-1">
             <div class="flex flex-wrap items-center gap-2">
-              <h2 class="text-lg font-semibold text-slate-900">{detail.name}</h2>
+              <h2 class="text-lg font-semibold text-stone-900">{detail.name}</h2>
               <BoardVisibilityBadge visibility={detail.visibility} />
               {#if detail.archived_at}
                 <Badge tone="warning">Diarsipkan</Badge>
@@ -125,25 +125,25 @@
                 </Badge>
               {/if}
             </div>
-            <p class="mt-2 text-sm text-slate-600">
+            <p class="mt-2 text-sm text-stone-600">
               {detail.description ?? 'Belum ada deskripsi untuk papan ini.'}
             </p>
-            <div class="mt-3 grid grid-cols-2 gap-3 text-xs text-slate-500 sm:grid-cols-4">
+            <div class="mt-3 grid grid-cols-2 gap-3 text-xs text-stone-500 sm:grid-cols-4">
               <div>
                 <p class="uppercase tracking-wide">Daftar</p>
-                <p class="text-sm font-medium text-slate-800">{detail.list_count}</p>
+                <p class="text-sm font-medium text-stone-800">{detail.list_count}</p>
               </div>
               <div>
                 <p class="uppercase tracking-wide">Kartu</p>
-                <p class="text-sm font-medium text-slate-800">{detail.card_count}</p>
+                <p class="text-sm font-medium text-stone-800">{detail.card_count}</p>
               </div>
               <div>
                 <p class="uppercase tracking-wide">Anggota</p>
-                <p class="text-sm font-medium text-slate-800">{detail.member_count}</p>
+                <p class="text-sm font-medium text-stone-800">{detail.member_count}</p>
               </div>
               <div>
                 <p class="uppercase tracking-wide">Revisi</p>
-                <p class="text-sm font-medium text-slate-800">#{detail.server_revision}</p>
+                <p class="text-sm font-medium text-stone-800">#{detail.server_revision}</p>
               </div>
             </div>
           </div>

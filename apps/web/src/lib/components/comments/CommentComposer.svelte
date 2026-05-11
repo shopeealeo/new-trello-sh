@@ -53,7 +53,7 @@
     />
   </div>
   <div class="flex items-center justify-between gap-2">
-    <p class="text-xs text-slate-500">Enter untuk kirim, Shift+Enter untuk baris baru.</p>
+    <p class="text-xs text-stone-500">Enter untuk kirim, Shift+Enter untuk baris baru.</p>
     <Button
       type="submit"
       variant="primary"

@@ -109,7 +109,7 @@
 {#if !authReady || !firebaseUser || sessionState.status === 'idle' || sessionState.status === 'loading'}
   <AuthLoading />
 {:else if sessionState.status === 'error' && sessionState.error?.code !== 'NOT_INVITED'}
-  <div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
+  <div class="flex min-h-screen items-center justify-center bg-stone-50 px-4">
     <div class="w-full max-w-lg">
       <ErrorState
         title="Gagal memuat sesi"

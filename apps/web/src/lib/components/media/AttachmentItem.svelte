@@ -17,7 +17,7 @@
   let { attachment, canDelete, isCover = false, onOpen, onCopyLink, onDelete, onSetAsCover }: Props = $props();
 </script>
 
-<div class="flex flex-col gap-2 rounded-xl border border-slate-200 bg-white p-3 {isCover ? 'ring-2 ring-brand-300' : ''}">
+<div class="flex flex-col gap-2 rounded-xl border border-stone-200 bg-white p-3 {isCover ? 'ring-2 ring-brand-300' : ''}">
   <button
     type="button"
     class="block w-full cursor-zoom-in overflow-hidden rounded-lg"
@@ -28,10 +28,10 @@
   </button>
   <div class="flex items-start justify-between gap-2">
     <div class="min-w-0">
-      <p class="truncate text-sm font-medium text-slate-800" title={attachment.filename}>
+      <p class="truncate text-sm font-medium text-stone-800" title={attachment.filename}>
         {attachment.filename}
       </p>
-      <p class="text-xs text-slate-500">
+      <p class="text-xs text-stone-500">
         {formatBytes(attachment.size_bytes)}
         {#if isCover}<span class="ml-1 text-brand-600">· Cover</span>{/if}
       </p>

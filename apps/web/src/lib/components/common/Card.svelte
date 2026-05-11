@@ -9,7 +9,7 @@
 </script>
 
 <section
-  class="rounded-xl border border-slate-200 bg-white p-5 shadow-soft {extraClass}"
+  class="rounded-xl border border-stone-200 bg-white p-5 shadow-soft {extraClass}"
 >
   {#if children}{@render children()}{/if}
 </section>

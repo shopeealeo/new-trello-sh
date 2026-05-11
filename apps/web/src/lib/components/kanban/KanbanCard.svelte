@@ -64,7 +64,7 @@
   // Priority accent di outer card — left border warna + optional dot.
   // Prinsip Trello: priority ditampilkan jelas tapi tidak norak.
   const PRIORITY_ACCENT: Record<CardPriority, { border: string; dot: string; label: string }> = {
-    low: { border: 'border-l-slate-300', dot: 'bg-slate-400', label: 'text-slate-500' },
+    low: { border: 'border-l-stone-300', dot: 'bg-stone-400', label: 'text-stone-500' },
     normal: { border: 'border-l-blue-400', dot: 'bg-blue-500', label: 'text-blue-700' },
     high: { border: 'border-l-amber-400', dot: 'bg-amber-500', label: 'text-amber-700' },
     urgent: { border: 'border-l-rose-500', dot: 'bg-rose-600', label: 'text-rose-700' },
@@ -142,7 +142,7 @@
   {#if hasCover && card.cover}
     <button
       type="button"
-      class="block h-36 w-full overflow-hidden rounded-t-lg bg-slate-100 p-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
+      class="block h-36 w-full overflow-hidden rounded-t-lg bg-stone-100 p-0 focus:outline-none focus:ring-2 focus:ring-brand-400"
       onclick={openLightbox}
       aria-label="Perbesar gambar kartu: {card.title}"
       title="Klik untuk memperbesar gambar"
@@ -176,7 +176,7 @@
 
     <!-- Title -->
     <div class="min-w-0 flex-1 text-left">
-      <h4 class="break-words text-sm font-medium text-slate-900 pr-6">{card.title}</h4>
+      <h4 class="break-words text-sm font-medium text-stone-900 pr-6">{card.title}</h4>
     </div>
 
     <!-- Metadata row: priority + mini icons + due date -->
@@ -189,14 +189,14 @@
           </span>
         {/if}
         {#if card.description}
-          <span class="inline-flex items-center text-slate-400" title="Memiliki deskripsi" aria-label="Memiliki deskripsi">
+          <span class="inline-flex items-center text-stone-400" title="Memiliki deskripsi" aria-label="Memiliki deskripsi">
             <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
               <path d="M4 6h12M4 10h12M4 14h8" />
             </svg>
           </span>
         {/if}
         {#if attachmentCount > 0}
-          <span class="inline-flex items-center gap-0.5 text-slate-500" title="{attachmentCount} lampiran" aria-label="{attachmentCount} lampiran">
+          <span class="inline-flex items-center gap-0.5 text-stone-500" title="{attachmentCount} lampiran" aria-label="{attachmentCount} lampiran">
             <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14 6l-6 6a2.5 2.5 0 103.5 3.5L17 9a4 4 0 10-5.5-5.5L5 10" />
             </svg>
@@ -204,7 +204,7 @@
           </span>
         {/if}
         {#if commentCount > 0}
-          <span class="inline-flex items-center gap-0.5 text-slate-500" title="{commentCount} komentar" aria-label="{commentCount} komentar">
+          <span class="inline-flex items-center gap-0.5 text-stone-500" title="{commentCount} komentar" aria-label="{commentCount} komentar">
             <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3.5 w-3.5" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
               <path d="M4 5a2 2 0 012-2h8a2 2 0 012 2v6a2 2 0 01-2 2h-3l-4 3v-3H6a2 2 0 01-2-2V5z" />
             </svg>
@@ -212,7 +212,7 @@
           </span>
         {/if}
         {#if card.due_at}
-          <span class="inline-flex items-center gap-1 rounded-md bg-slate-100 px-1.5 py-0.5 text-slate-600">
+          <span class="inline-flex items-center gap-1 rounded-md bg-stone-100 px-1.5 py-0.5 text-stone-600">
             <svg aria-hidden="true" viewBox="0 0 20 20" class="h-3 w-3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round">
               <rect x="3" y="4" width="14" height="13" rx="2" />
               <path d="M7 3v4M13 3v4M3 9h14" />
@@ -224,12 +224,12 @@
     {/if}
 
     <!-- Author (pembuat kartu): avatar 20px + nama -->
-    <div class="mt-0.5 flex items-center gap-1.5 text-xs text-slate-500">
+    <div class="mt-0.5 flex items-center gap-1.5 text-xs text-stone-500">
       {#if authorPhoto}
         <img
           src={authorPhoto}
           alt=""
-          class="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-slate-200"
+          class="h-5 w-5 shrink-0 rounded-full object-cover ring-1 ring-stone-200"
           loading="lazy"
           referrerpolicy="no-referrer"
         />

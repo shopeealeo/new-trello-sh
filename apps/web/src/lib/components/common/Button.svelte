@@ -32,13 +32,13 @@
 
   const variantClasses: Record<NonNullable<Props['variant']>, string> = {
     primary:
-      'bg-brand-600 text-white hover:bg-brand-700 focus-visible:ring-brand-500 disabled:bg-brand-600/50',
+      'bg-gradient-to-b from-brand-500 to-brand-600 text-white font-semibold shadow-xs ring-1 ring-brand-600/20 hover:from-brand-600 hover:to-brand-700 active:shadow-inner disabled:from-brand-400 disabled:to-brand-500 disabled:opacity-70',
     secondary:
-      'bg-white text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50 disabled:bg-slate-100',
+      'bg-white text-stone-700 font-medium border border-stone-200 hover:bg-stone-50 hover:border-stone-300 active:bg-stone-100 disabled:bg-stone-50 disabled:text-stone-400',
     ghost:
-      'bg-transparent text-slate-700 hover:bg-slate-100 disabled:text-slate-400',
+      'bg-transparent text-stone-700 font-medium hover:bg-stone-100/80 disabled:text-stone-400',
     danger:
-      'bg-rose-600 text-white hover:bg-rose-700 focus-visible:ring-rose-500 disabled:bg-rose-600/50',
+      'bg-gradient-to-b from-rose-500 to-rose-600 text-white font-semibold shadow-xs ring-1 ring-rose-600/20 hover:from-rose-600 hover:to-rose-700 active:shadow-inner disabled:opacity-70',
   };
 
   const sizeClasses: Record<NonNullable<Props['size']>, string> = {
@@ -53,7 +53,7 @@
   {disabled}
   aria-label={ariaLabel}
   onclick={onclick}
-  class="inline-flex items-center justify-center rounded-lg font-medium shadow-soft transition-colors disabled:cursor-not-allowed {variantClasses[variant]} {sizeClasses[size]} {extraClass}"
+  class="inline-flex items-center justify-center rounded-lg transition-all disabled:cursor-not-allowed {variantClasses[variant]} {sizeClasses[size]} {extraClass}"
 >
   {#if children}{@render children()}{/if}
 </button>

@@ -17,18 +17,18 @@
 </script>
 
 <section aria-label={workspaceStrings.boardList.title} class="flex flex-col gap-2">
-  <div class="flex items-center justify-between px-2">
-    <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+  <div class="flex items-center justify-between px-3">
+    <p class="text-[11px] font-semibold uppercase tracking-wider text-stone-500">
       {workspaceStrings.boardList.title}
     </p>
   </div>
 
   {#if !workspaceId}
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
       {workspaceStrings.dashboard.pickWorkspace}
     </p>
   {:else if boards.length === 0}
-    <p class="rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
+    <p class="rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
       {workspaceStrings.boardList.empty}
     </p>
   {:else}
@@ -39,7 +39,7 @@
             type="button"
             onclick={() => handleOpen(board)}
             aria-current={board.id === activeBoardId ? 'page' : undefined}
-            class="flex w-full items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-sm transition-colors {board.id === activeBoardId ? 'bg-brand-50 text-brand-800 ring-1 ring-brand-100' : 'text-slate-700 hover:bg-slate-100'}"
+            class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors {board.id === activeBoardId ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-100/60 hover:text-stone-800'}"
           >
             <span class="flex-1 truncate">{board.name}</span>
             {#if board.visibility === 'private'}

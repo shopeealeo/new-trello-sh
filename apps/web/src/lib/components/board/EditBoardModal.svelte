@@ -111,7 +111,7 @@
     </FormField>
 
     <!-- Board Background Picker -->
-    <div class="border-t border-slate-100 pt-4">
+    <div class="border-t border-stone-100 pt-4">
       <BoardBackgroundPicker board={board} onSaved={onSaved} />
     </div>
 

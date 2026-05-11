@@ -9,8 +9,8 @@
   let { onSwitchAccount, email }: Props = $props();
 </script>
 
-<div class="flex min-h-screen items-center justify-center bg-slate-50 px-4">
-  <div class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-soft ring-1 ring-slate-200">
+<div class="flex min-h-screen items-center justify-center bg-stone-50 px-4">
+  <div class="w-full max-w-lg rounded-2xl bg-white p-8 shadow-soft ring-1 ring-stone-200">
     <span class="inline-flex h-10 w-10 items-center justify-center rounded-full bg-amber-100 text-amber-700" aria-hidden="true">
       <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M12 9v4" />
@@ -18,11 +18,11 @@
         <path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
       </svg>
     </span>
-    <h1 class="mt-4 text-2xl font-semibold text-slate-900">{authStrings.notInvitedPage.title}</h1>
-    <p class="mt-2 text-sm leading-relaxed text-slate-600">{authStrings.notInvitedPage.body}</p>
+    <h1 class="mt-4 text-2xl font-semibold text-stone-900">{authStrings.notInvitedPage.title}</h1>
+    <p class="mt-2 text-sm leading-relaxed text-stone-600">{authStrings.notInvitedPage.body}</p>
     {#if email}
-      <p class="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-xs text-slate-600">
-        {authStrings.signedInAs}: <span class="font-medium text-slate-900">{email}</span>
+      <p class="mt-3 rounded-lg bg-stone-50 px-3 py-2 text-xs text-stone-600">
+        {authStrings.signedInAs}: <span class="font-medium text-stone-900">{email}</span>
       </p>
     {/if}
     <div class="mt-6">

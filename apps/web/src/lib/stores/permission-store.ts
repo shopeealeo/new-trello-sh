@@ -9,7 +9,7 @@ import {
   type EffectivePermissionsResponse,
 } from '../api/permission-api.js';
 import { ApiClientError } from '../api/errors.js';
-import { translateApiErrorCode } from '../i18n/errors.js';
+import { transtoneApiErrorCode } from '../i18n/errors.js';
 
 export interface PermissionContext {
   workspaceId?: string;
@@ -85,7 +85,7 @@ async function runLoad(
     const message =
       err instanceof ApiClientError
         ? err.friendlyMessage
-        : translateApiErrorCode('UNKNOWN');
+        : transtoneApiErrorCode('UNKNOWN');
     inner.update((s) => ({
       entries: {
         ...s.entries,

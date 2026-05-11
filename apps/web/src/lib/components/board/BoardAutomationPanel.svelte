@@ -260,7 +260,7 @@
 
 <div class="flex flex-col gap-4">
   <div class="flex items-center justify-between">
-    <h3 class="text-sm font-semibold text-slate-800">⚡ Otomasi</h3>
+    <h3 class="text-sm font-semibold text-stone-800">⚡ Otomasi</h3>
     {#if isMaster && !showForm}
       <Button size="sm" variant="primary" onclick={() => (showForm = true)}>
         Buat Otomasi
@@ -269,7 +269,7 @@
   </div>
 
   {#if !isMaster}
-    <p class="text-xs text-slate-500 italic">Hanya Akun Master yang dapat mengelola otomasi.</p>
+    <p class="text-xs text-stone-500 italic">Hanya Akun Master yang dapat mengelola otomasi.</p>
   {/if}
 
   {#if loading}
@@ -278,19 +278,19 @@
     <!-- Create form -->
     {#if showForm && isMaster}
       <div class="rounded-lg border border-brand-200 bg-brand-50/50 p-4">
-        <h4 class="mb-3 text-sm font-medium text-slate-700">Buat Otomasi Baru</h4>
+        <h4 class="mb-3 text-sm font-medium text-stone-700">Buat Otomasi Baru</h4>
         <div class="flex flex-col gap-3">
           <input
             type="text"
             bind:value={formName}
             placeholder="Nama otomasi (contoh: Auto arsip selesai)"
-            class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+            class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
           />
 
           <!-- Trigger -->
           <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-medium text-slate-600">Ketika (Pemicu)</span>
-            <select bind:value={formTriggerType} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            <span class="text-xs font-medium text-stone-600">Ketika (Pemicu)</span>
+            <select bind:value={formTriggerType} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
               <option value="card.moved_to_list">Kartu dipindah ke daftar</option>
               <option value="card.created_in_list">Kartu dibuat di daftar</option>
               <option value="label.added_to_card">Label ditambahkan ke kartu</option>
@@ -298,7 +298,7 @@
             </select>
 
             {#if formTriggerType === 'card.moved_to_list' || formTriggerType === 'card.created_in_list'}
-              <select bind:value={formTriggerListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <select bind:value={formTriggerListId} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 <option value="">— Pilih daftar —</option>
                 {#each boardLists as list (list.id)}
                   <option value={list.id}>{list.name}</option>
@@ -307,21 +307,21 @@
             {/if}
 
             {#if formTriggerType === 'label.added_to_card'}
-              <select bind:value={formTriggerLabelId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <select bind:value={formTriggerLabelId} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 <option value="">— Pilih label —</option>
                 {#each boardLabels as label (label.id)}
                   <option value={label.id}>{label.name}</option>
                 {/each}
               </select>
               {#if boardLabels.length === 0}
-                <p class="text-xs text-slate-400 italic">Belum ada label di kartu papan ini.</p>
+                <p class="text-xs text-stone-400 italic">Belum ada label di kartu papan ini.</p>
               {/if}
             {/if}
 
             {#if formTriggerType === 'comment.created'}
-              <div class="flex flex-col gap-1.5 rounded-lg border border-slate-100 bg-slate-50 p-2.5">
-                <span class="text-[11px] font-medium uppercase tracking-wide text-slate-500">Kondisi Komentar</span>
-                <select bind:value={formCommentMatchMode} class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <div class="flex flex-col gap-1.5 rounded-lg border border-stone-100 bg-stone-50 p-2.5">
+                <span class="text-[11px] font-medium uppercase tracking-wide text-stone-500">Kondisi Komentar</span>
+                <select bind:value={formCommentMatchMode} class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                   <option value="starts_with">Dimulai dengan kata</option>
                   <option value="contains">Mengandung kata</option>
                 </select>
@@ -329,15 +329,15 @@
                   type="text"
                   bind:value={formCommentKeyword}
                   placeholder="Ketik kata kunci (huruf besar/kecil sama)"
-                  class="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                  class="w-full rounded-lg border border-stone-200 bg-white px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
                 />
               </div>
             {/if}
 
             <!-- Actor filter (berlaku untuk semua trigger) -->
             <div class="flex flex-col gap-1">
-              <span class="text-[11px] font-medium text-slate-500">Oleh siapa?</span>
-              <select bind:value={formActorFilter} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <span class="text-[11px] font-medium text-stone-500">Oleh siapa?</span>
+              <select bind:value={formActorFilter} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 <option value="all">Semua anggota</option>
                 {#each boardMembers as member (member.user_id)}
                   <option value={member.user_id}>{member.display_name ?? member.email}</option>
@@ -348,8 +348,8 @@
 
           <!-- Action -->
           <div class="flex flex-col gap-1.5">
-            <span class="text-xs font-medium text-slate-600">Maka (Aksi)</span>
-            <select bind:value={formActionType} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+            <span class="text-xs font-medium text-stone-600">Maka (Aksi)</span>
+            <select bind:value={formActionType} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
               <option value="move_card_to_list">Pindah kartu ke daftar lain</option>
               <option value="move_card_to_board">Pindah kartu ke papan lain</option>
               <option value="add_label">Tambah label ke kartu</option>
@@ -357,7 +357,7 @@
             </select>
 
             {#if formActionType === 'move_card_to_list'}
-              <select bind:value={formActionListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <select bind:value={formActionListId} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 <option value="">— Pilih daftar tujuan —</option>
                 {#each boardLists as list (list.id)}
                   <option value={list.id}>{list.name}</option>
@@ -369,7 +369,7 @@
               <select
                 value={formActionBoardId}
                 onchange={(e) => handleBoardSelected((e.target as HTMLSelectElement).value)}
-                class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
+                class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100"
               >
                 <option value="">— Pilih papan tujuan —</option>
                 {#each otherBoards as board (board.id)}
@@ -377,9 +377,9 @@
                 {/each}
               </select>
               {#if loadingTargetLists}
-                <p class="text-xs text-slate-400">Memuat daftar...</p>
+                <p class="text-xs text-stone-400">Memuat daftar...</p>
               {:else if formActionBoardId && targetBoardLists.length > 0}
-                <select bind:value={formActionBoardListId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+                <select bind:value={formActionBoardListId} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                   <option value="">— Pilih daftar di papan tujuan —</option>
                   {#each targetBoardLists as list (list.id)}
                     <option value={list.id}>{list.name}</option>
@@ -391,14 +391,14 @@
             {/if}
 
             {#if formActionType === 'add_label'}
-              <select bind:value={formActionLabelId} class="w-full rounded-lg border border-slate-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
+              <select bind:value={formActionLabelId} class="w-full rounded-lg border border-stone-200 px-3 py-2 text-sm focus:border-brand-400 focus:outline-none focus:ring-2 focus:ring-brand-100">
                 <option value="">— Pilih label —</option>
                 {#each boardLabels as label (label.id)}
                   <option value={label.id}>{label.name}</option>
                 {/each}
               </select>
               {#if boardLabels.length === 0}
-                <p class="text-xs text-slate-400 italic">Belum ada label di kartu papan ini.</p>
+                <p class="text-xs text-stone-400 italic">Belum ada label di kartu papan ini.</p>
               {/if}
             {/if}
           </div>
@@ -417,23 +417,23 @@
 
     <!-- List automations -->
     {#if automations.length === 0 && !showForm}
-      <div class="rounded-lg border border-dashed border-slate-200 py-8 text-center">
-        <p class="text-sm text-slate-500">Belum ada otomasi di papan ini.</p>
+      <div class="rounded-lg border border-dashed border-stone-200 py-8 text-center">
+        <p class="text-sm text-stone-500">Belum ada otomasi di papan ini.</p>
         {#if isMaster}
-          <p class="mt-1 text-xs text-slate-400">Klik "Buat Otomasi" untuk memulai.</p>
+          <p class="mt-1 text-xs text-stone-400">Klik "Buat Otomasi" untuk memulai.</p>
         {/if}
       </div>
     {:else}
       <div class="flex flex-col gap-2">
         {#each automations as auto (auto.id)}
           {@const busy = busyIds.has(auto.id)}
-          <div class="flex items-center gap-3 rounded-lg border border-slate-200 bg-white p-3 shadow-sm {auto.enabled ? '' : 'opacity-60'}">
+          <div class="flex items-center gap-3 rounded-lg border border-stone-200 bg-white p-3 shadow-sm {auto.enabled ? '' : 'opacity-60'}">
             <!-- Toggle -->
             <button
               type="button"
               onclick={() => handleToggle(auto)}
               disabled={busy || !isMaster}
-              class="relative h-5 w-9 shrink-0 rounded-full transition-colors {auto.enabled ? 'bg-brand-500' : 'bg-slate-300'} disabled:cursor-not-allowed"
+              class="relative h-5 w-9 shrink-0 rounded-full transition-colors {auto.enabled ? 'bg-brand-500' : 'bg-stone-300'} disabled:cursor-not-allowed"
               aria-label={auto.enabled ? 'Nonaktifkan otomasi' : 'Aktifkan otomasi'}
             >
               <span class="absolute top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform {auto.enabled ? 'left-[18px]' : 'left-0.5'}"></span>
@@ -441,8 +441,8 @@
 
             <!-- Info -->
             <div class="min-w-0 flex-1">
-              <p class="truncate text-sm font-medium text-slate-800">{auto.name}</p>
-              <p class="mt-0.5 truncate text-xs text-slate-500">
+              <p class="truncate text-sm font-medium text-stone-800">{auto.name}</p>
+              <p class="mt-0.5 truncate text-xs text-stone-500">
                 {describeTrigger(auto)} → {describeAction(auto)}
               </p>
             </div>
@@ -453,7 +453,7 @@
                 type="button"
                 onclick={() => handleDelete(auto)}
                 disabled={busy}
-                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-slate-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
+                class="flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-stone-400 hover:bg-rose-50 hover:text-rose-600 disabled:opacity-50"
                 aria-label="Hapus otomasi"
               >
                 <svg aria-hidden="true" viewBox="0 0 20 20" class="h-4 w-4" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
