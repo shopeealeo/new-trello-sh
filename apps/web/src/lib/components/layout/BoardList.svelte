@@ -39,7 +39,7 @@
             type="button"
             onclick={() => handleOpen(board)}
             aria-current={board.id === activeBoardId ? 'page' : undefined}
-            class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors {board.id === activeBoardId ? 'bg-brand-50 text-brand-700' : 'text-stone-600 hover:bg-stone-100/60 hover:text-stone-800'}"
+            class="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm font-medium transition-colors {board.id === activeBoardId ? 'bg-brand-50 text-brand-700 border-l-[3px] border-brand-500 pl-2.5' : 'text-stone-600 hover:bg-stone-100/60 hover:text-stone-800'}"
           >
             <span class="flex-1 truncate">{board.name}</span>
             {#if board.visibility === 'private'}

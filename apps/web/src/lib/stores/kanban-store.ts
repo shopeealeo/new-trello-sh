@@ -39,7 +39,7 @@ import {
 } from '../api/board-api.js';
 import { ApiClientError } from '../api/errors.js';
 import { createMutationId } from '../api/client.js';
-import { transtoneApiErrorCode } from '../i18n/errors.js';
+import { translateApiErrorCode } from '../i18n/errors.js';
 import { toastStore } from './toast-store.js';
 import { permissionStore } from './permission-store.js';
 import { applyRemoteEnvelope, REALTIME_APPLY_STATUS } from './kanban-realtime-apply.js';
@@ -75,7 +75,7 @@ function cloneSnapshot(snapshot: KanbanSnapshot): KanbanSnapshot {
 
 function friendly(err: unknown, fallback: string): string {
   if (err instanceof ApiClientError) return err.friendlyMessage;
-  return fallback ?? transtoneApiErrorCode('UNKNOWN');
+  return fallback ?? translateApiErrorCode('UNKNOWN');
 }
 
 function createStore() {

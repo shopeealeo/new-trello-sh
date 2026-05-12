@@ -144,7 +144,7 @@
     role="dialog"
     aria-modal="true"
     aria-label="Pindah kartu"
-    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -transtone-x-1/2 -transtone-y-1/2 rounded-2xl bg-white shadow-2xl ring-1 ring-stone-200"
+    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] max-w-sm -translate-x-1/2 -translate-y-1/2 rounded-2xl bg-white shadow-2xl ring-1 ring-stone-200"
   >
     <!-- Header -->
     <div class="flex items-center justify-between border-b border-stone-100 px-4 py-3">

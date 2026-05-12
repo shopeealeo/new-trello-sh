@@ -3,7 +3,7 @@
 // ApiClientError membungkus baik error transport (network) maupun error
 // struktural `{ok:false, error:{code, message}}` yang dibalikkan Worker.
 
-import { transtoneApiErrorCode, errorStrings } from '../i18n/errors.js';
+import { translateApiErrorCode, errorStrings } from '../i18n/errors.js';
 
 export class ApiClientError extends Error {
   readonly status: number;
@@ -25,7 +25,7 @@ export class ApiClientError extends Error {
       this.details = params.details;
     }
     this.friendlyMessage =
-      params.message ?? transtoneApiErrorCode(params.code);
+      params.message ?? translateApiErrorCode(params.code);
   }
 
   /** True bila error disebabkan sesi tidak valid/tidak ada. */

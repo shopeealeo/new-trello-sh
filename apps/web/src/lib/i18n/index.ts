@@ -3,8 +3,8 @@
 export { commonStrings } from './common.js';
 export {
   errorStrings,
-  transtoneApiErrorCode,
-  transtoneFirebaseAuthCode,
+  translateApiErrorCode,
+  translateFirebaseAuthCode,
 } from './errors.js';
 export { authStrings } from './auth.js';
 export { workspaceStrings } from './workspace.js';

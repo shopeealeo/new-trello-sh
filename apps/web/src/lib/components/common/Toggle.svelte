@@ -28,8 +28,8 @@
       : 'bg-stone-300'}"
   >
     <span
-      class="pointer-events-none inline-block h-4 w-4 transtone-x-0 transform rounded-full bg-white shadow-sm ring-0 transition-transform {checked
-        ? 'transtone-x-4'
+      class="pointer-events-none inline-block h-4 w-4 translate-x-0 transform rounded-full bg-white shadow-sm ring-0 transition-transform {checked
+        ? 'translate-x-4'
         : ''}"
       aria-hidden="true"
     ></span>

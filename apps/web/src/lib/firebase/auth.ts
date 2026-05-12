@@ -13,7 +13,7 @@ import {
   type User,
 } from 'firebase/auth';
 import { getFirebaseAuth, getGoogleProvider } from './client.js';
-import { transtoneFirebaseAuthCode } from '../i18n/errors.js';
+import { translateFirebaseAuthCode } from '../i18n/errors.js';
 
 const POPUP_UNSUPPORTED_ERRORS = new Set([
   'auth/popup-blocked',
@@ -33,7 +33,7 @@ function toFriendlyError(err: unknown): FirebaseAuthError {
       : undefined;
   const friendly: FirebaseAuthError = Object.assign(base, {
     code,
-    friendlyMessage: transtoneFirebaseAuthCode(code),
+    friendlyMessage: translateFirebaseAuthCode(code),
   });
   return friendly;
 }

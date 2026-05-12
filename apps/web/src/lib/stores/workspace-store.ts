@@ -33,7 +33,7 @@ import {
 } from '../api/workspace-api.js';
 import { ApiClientError } from '../api/errors.js';
 import { createMutationId } from '../api/client.js';
-import { transtoneApiErrorCode } from '../i18n/errors.js';
+import { translateApiErrorCode } from '../i18n/errors.js';
 import type { VisibleBoard, VisibleWorkspace } from '../api/auth-api.js';
 import type { BoardSummary } from '../api/board-api.js';
 
@@ -65,7 +65,7 @@ const initialState: WorkspaceStoreState = {
 
 function friendlyMessage(err: unknown): string {
   if (err instanceof ApiClientError) return err.friendlyMessage;
-  return transtoneApiErrorCode('UNKNOWN');
+  return translateApiErrorCode('UNKNOWN');
 }
 
 function createWorkspaceStore() {

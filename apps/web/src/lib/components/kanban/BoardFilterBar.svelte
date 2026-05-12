@@ -74,7 +74,7 @@
     <div class="flex flex-col gap-1.5">
       <label for="filter-text" class="text-xs font-medium text-stone-600">Judul kartu</label>
       <div class="relative">
-        <svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -transtone-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute left-2.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-stone-400" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="9" cy="9" r="6" />
           <path d="M17 17l-3.5-3.5" />
         </svg>

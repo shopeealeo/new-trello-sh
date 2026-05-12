@@ -55,7 +55,7 @@
     role="dialog"
     aria-modal="true"
     aria-label={title}
-    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] -transtone-x-1/2 -transtone-y-1/2 {sizeClasses[size]} flex max-h-[calc(100vh-2rem)] flex-col rounded-2xl bg-white shadow-xl ring-1 ring-stone-200 sm:w-full"
+    class="fixed left-1/2 top-1/2 z-50 w-[calc(100vw-2rem)] -translate-x-1/2 -translate-y-1/2 {sizeClasses[size]} flex max-h-[calc(100vh-2rem)] flex-col rounded-2xl bg-white shadow-xl ring-1 ring-stone-200 sm:w-full"
   >
     <header class="flex shrink-0 items-start justify-between gap-3 border-b border-stone-100 px-5 py-4">
       <div>

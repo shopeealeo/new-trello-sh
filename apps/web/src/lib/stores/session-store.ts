@@ -6,7 +6,7 @@
 
 import { derived, get, writable, type Readable } from 'svelte/store';
 import { ApiClientError, createSession } from '../api/index.js';
-import { transtoneApiErrorCode } from '../i18n/errors.js';
+import { translateApiErrorCode } from '../i18n/errors.js';
 import { logoutFirebase } from '../firebase/auth.js';
 import type { SessionPayload } from '../api/auth-api.js';
 import { authStore } from './auth-store.js';
@@ -50,7 +50,7 @@ function createSessionStore() {
           session: null,
           error: {
             code: err.code,
-            message: err.friendlyMessage ?? transtoneApiErrorCode(err.code),
+            message: err.friendlyMessage ?? translateApiErrorCode(err.code),
           },
           hydrated: true,
         });
@@ -60,7 +60,7 @@ function createSessionStore() {
           session: null,
           error: {
             code: 'UNKNOWN',
-            message: transtoneApiErrorCode('UNKNOWN'),
+            message: translateApiErrorCode('UNKNOWN'),
           },
           hydrated: true,
         });

@@ -49,8 +49,8 @@
     isMobile = false,
   }: Props = $props();
 
-  // Long-press activation delay untuk touch devices (ms).
-  const TOUCH_CARD_DRAG_DELAY_MS = 2000;
+  // Long-press 1.5 detik untuk touch — cukup mencegah accidental drag.
+  const TOUCH_CARD_DRAG_DELAY_MS = 1500;
 
   function isTouchDevice(): boolean {
     if (typeof window === 'undefined') return false;

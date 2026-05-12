@@ -38,6 +38,7 @@
   import type { BoardDetail } from '$lib/api/board-api.js';
   import { listCardLabels, type LabelRow } from '$lib/api/label-api.js';
   import { resolveFullUrl } from '$lib/utils/attachment-url.js';
+  import { portal } from '$lib/utils/portal.js';
   import { mediaStore } from '$lib/stores/media-store.js';
   import { get } from 'svelte/store';
   import type { AttachmentItem } from '$lib/api/media-api.js';
@@ -437,18 +438,12 @@
           />
         {/if}
 
-        <!-- Card detail centered modal (Trello-style) -->
+        <!-- Card detail centered modal (portal to body for proper positioning) -->
         {#if focusedCardId && focusedCard && session}
-          <div class="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto px-2 pb-8 pt-12 md:px-0 md:pt-14">
-            <button
-              type="button"
-              class="fixed inset-0 h-full w-full bg-stone-900/50"
-              aria-label="Tutup detail kartu"
-              tabindex="-1"
-              onclick={closeCardDetail}
-            ></button>
+          <div use:portal class="fixed inset-0 z-50 bg-stone-900/50" aria-hidden="true" onclick={closeCardDetail}></div>
+          <div use:portal class="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-4 md:p-6" role="dialog" aria-modal="true" aria-label="Detail kartu: {focusedCard.title}">
             <div
-              class="relative z-10 flex w-full max-w-2xl flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-stone-900/5 md:max-w-3xl"
+              class="relative z-10 flex w-full max-w-2xl max-h-[calc(100vh-3rem)] flex-col overflow-hidden rounded-xl bg-white shadow-2xl ring-1 ring-stone-900/5 md:max-w-3xl"
               role="dialog"
               aria-modal="true"
               aria-label="Detail kartu: {focusedCard.title}"
