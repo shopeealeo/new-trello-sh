@@ -1,6 +1,6 @@
 import React, { useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
-import api from "../lib/api";
+import api, { saveToken } from "../lib/api";
 import { useAuth } from "../App";
 
 export default function AuthCallback() {
@@ -23,12 +23,16 @@ export default function AuthCallback() {
     (async () => {
       try {
         const res = await api.post("/auth/session", { session_id });
+        // Save token to localStorage (Bearer fallback for ingress CORS issues)
+        if (res.data.session_token) saveToken(res.data.session_token);
         setUser(res.data.user);
-        // clean URL
         window.history.replaceState(null, "", "/dashboard");
         navigate("/dashboard", { replace: true, state: { user: res.data.user } });
       } catch (e) {
-        navigate("/login", { replace: true });
+        const msg = e?.response?.data?.detail || e?.message || "Gagal otentikasi";
+        console.error("Auth callback error:", e);
+        window.history.replaceState(null, "", "/login");
+        navigate("/login", { replace: true, state: { authError: msg } });
       }
     })();
   }, [navigate, setUser]);

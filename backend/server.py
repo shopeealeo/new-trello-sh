@@ -39,7 +39,7 @@ api = APIRouter(prefix="/api")
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],
+    allow_origin_regex=".*",
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
@@ -390,7 +390,8 @@ async def create_session(request: Request, response: Response):
     )
 
     user_doc = await db.users.find_one({"user_id": user_id}, {"_id": 0})
-    return {"user": user_doc}
+    # Also return session_token for Bearer fallback (ingress overrides CORS, breaking cookies)
+    return {"user": user_doc, "session_token": session_token}
 
 
 @api.get("/auth/me")

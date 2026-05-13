@@ -8,7 +8,7 @@ import {
   useNavigate,
 } from "react-router-dom";
 import { Toaster } from "sonner";
-import api from "./lib/api";
+import api, { clearToken } from "./lib/api";
 import Login from "./pages/Login";
 import Dashboard from "./pages/Dashboard";
 import BoardView from "./pages/BoardView";
@@ -48,6 +48,7 @@ function AuthProvider({ children }) {
     try {
       await api.post("/auth/logout");
     } catch {}
+    clearToken();
     setUser(null);
   };
 

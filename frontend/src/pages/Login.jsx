@@ -1,6 +1,16 @@
-import React from "react";
+import React, { useEffect } from "react";
+import { useLocation } from "react-router-dom";
+import { toast } from "sonner";
 
 export default function Login() {
+  const location = useLocation();
+
+  useEffect(() => {
+    if (location.state?.authError) {
+      toast.error(`Login gagal: ${location.state.authError}`);
+    }
+  }, [location.state]);
+
   const handleGoogleLogin = () => {
     // REMINDER: DO NOT HARDCODE THE URL, OR ADD ANY FALLBACKS OR REDIRECT URLS, THIS BREAKS THE AUTH
     const redirectUrl = window.location.origin + "/dashboard";
