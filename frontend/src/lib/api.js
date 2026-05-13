@@ -5,7 +5,7 @@ const API = `${BACKEND}/api`;
 
 const api = axios.create({
   baseURL: API,
-  withCredentials: true,
+  withCredentials: false,
 });
 
 // Attach Bearer token (fallback when cookies blocked by CORS preflight)
