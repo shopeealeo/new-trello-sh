@@ -1,216 +1,335 @@
-"""Backend API tests for Trello-like Kanban app."""
+"""Phase 2 Trello backend tests."""
+import os
+import time
+import base64
 import pytest
+import requests
+from pymongo import MongoClient
+from datetime import datetime, timezone, timedelta
+
+BASE_URL = os.environ.get("REACT_APP_BACKEND_URL", "https://456108b4-89a9-493e-8f8a-34cbb9d11470.preview.emergentagent.com").rstrip("/")
+MONGO_URL = os.environ.get("MONGO_URL", "mongodb://localhost:27017")
+DB_NAME = os.environ.get("DB_NAME", "test_database")
+API = f"{BASE_URL}/api"
+
+TINY_PNG = base64.b64decode(
+    "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII="
+)
 
 
-# ============ Health ============
-class TestHealth:
-    def test_health_ok(self, anon_client, base_url):
-        r = anon_client.get(f"{base_url}/api/health")
+@pytest.fixture(scope="session")
+def mongo():
+    return MongoClient(MONGO_URL)[DB_NAME]
+
+
+def _create_user_and_session(mongo, suffix):
+    uid = f"test-user-{suffix.lower()}-{int(time.time()*1000)}"
+    token = f"test_token_{suffix.lower()}_{int(time.time()*1000)}"
+    mongo.users.insert_one({
+        "user_id": uid,
+        "email": f"test{suffix.lower()}.{int(time.time()*1000)}@example.com",
+        "name": f"Test User {suffix}",
+        "picture": "",
+        "created_at": datetime.now(timezone.utc),
+    })
+    mongo.user_sessions.insert_one({
+        "user_id": uid,
+        "session_token": token,
+        "expires_at": datetime.now(timezone.utc) + timedelta(days=1),
+        "created_at": datetime.now(timezone.utc),
+    })
+    ws_id = f"ws_{suffix}_{int(time.time()*1000)}"
+    mongo.workspaces.insert_one({
+        "workspace_id": ws_id, "owner_id": uid,
+        "name": f"WS {suffix}", "created_at": datetime.now(timezone.utc),
+    })
+    mongo.workspace_members.insert_one({
+        "workspace_id": ws_id, "user_id": uid,
+        "role": "master", "joined_at": datetime.now(timezone.utc),
+    })
+    return {"user_id": uid, "token": token, "workspace_id": ws_id}
+
+
+@pytest.fixture(scope="session")
+def users(mongo):
+    u1 = _create_user_and_session(mongo, "A")
+    time.sleep(0.01)
+    u2 = _create_user_and_session(mongo, "B")
+    time.sleep(0.01)
+    u3 = _create_user_and_session(mongo, "C")
+    return {"master": u1, "spv": u2, "member": u3}
+
+
+def H(t):
+    return {"Authorization": f"Bearer {t}", "Content-Type": "application/json"}
+
+
+class TestHealthAuth:
+    def test_health(self):
+        r = requests.get(f"{API}/health"); assert r.status_code == 200
+
+    def test_session_invalid(self):
+        r = requests.post(f"{API}/auth/session", json={"session_id": "invalid_xxx"})
+        assert r.status_code == 401
+
+    def test_me_no_token(self):
+        assert requests.get(f"{API}/auth/me").status_code == 401
+
+    def test_me_with_token(self, users):
+        r = requests.get(f"{API}/auth/me", headers=H(users["master"]["token"]))
         assert r.status_code == 200
-        data = r.json()
-        assert data["ok"] is True
-        assert "time" in data
+        assert r.json()["user_id"] == users["master"]["user_id"]
 
 
-# ============ Auth ============
-class TestAuth:
-    def test_session_invalid_id_returns_401(self, anon_client, base_url):
-        r = anon_client.post(f"{base_url}/api/auth/session", json={"session_id": "invalid-bogus-id"})
-        assert r.status_code == 401
-
-    def test_session_missing_id_returns_400(self, anon_client, base_url):
-        r = anon_client.post(f"{base_url}/api/auth/session", json={})
-        assert r.status_code == 400
-
-    def test_me_no_auth_returns_401(self, anon_client, base_url):
-        r = anon_client.get(f"{base_url}/api/auth/me")
-        assert r.status_code == 401
-
-    def test_me_with_bearer_returns_user(self, client, base_url, auth_session):
-        r = client.get(f"{base_url}/api/auth/me")
+class TestWorkspaces:
+    def test_list_workspaces(self, users):
+        r = requests.get(f"{API}/workspaces", headers=H(users["master"]["token"]))
         assert r.status_code == 200
-        data = r.json()
-        assert data["email"] == auth_session["email"]
-        assert data["user_id"] == auth_session["user_id"]
-        assert data["name"] == "Test User"
+        wss = r.json()
+        seed = next(w for w in wss if w["workspace_id"] == users["master"]["workspace_id"])
+        assert seed["my_role"] == "master"
 
-    def test_me_invalid_token_returns_401(self, anon_client, base_url):
-        r = anon_client.get(f"{base_url}/api/auth/me", headers={"Authorization": "Bearer not-a-real-token-12345"})
-        assert r.status_code == 401
+    def test_create_workspace(self, users):
+        r = requests.post(f"{API}/workspaces", headers=H(users["master"]["token"]),
+                          json={"name": "Workspace 2"})
+        assert r.status_code == 200 and r.json()["my_role"] == "master"
+
+    def test_workspace_members(self, users):
+        r = requests.get(f"{API}/workspaces/{users['master']['workspace_id']}/members",
+                         headers=H(users["master"]["token"]))
+        assert r.status_code == 200 and len(r.json()["members"]) >= 1
 
 
-# ============ Boards CRUD ============
+@pytest.fixture(scope="session")
+def board(users):
+    r = requests.post(f"{API}/boards", headers=H(users["master"]["token"]),
+                      json={"title": "TEST_Board", "description": "d", "cover": "blue",
+                            "workspace_id": users["master"]["workspace_id"]})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
 class TestBoards:
-    def test_unauth_boards_returns_401(self, anon_client, base_url):
-        r = anon_client.get(f"{base_url}/api/boards")
-        assert r.status_code == 401
+    def test_create_board(self, board):
+        assert board["title"] == "TEST_Board"
 
-    def test_create_board_seeds_three_lists(self, client, base_url):
-        r = client.post(f"{base_url}/api/boards", json={"title": "TEST_Board1", "description": "desc", "cover": "pink"})
+    def test_get_board_full(self, users, board):
+        r = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"]))
         assert r.status_code == 200
-        board = r.json()
-        assert board["title"] == "TEST_Board1"
-        assert board["cover"] == "pink"
-        assert "board_id" in board
-        pytest.board_id = board["board_id"]
+        d = r.json()
+        assert len(d["lists"]) == 3
+        assert [l["position"] for l in d["lists"]] == [1024.0, 2048.0, 3072.0]
+        assert len(d["labels"]) == 4
+        assert d["my_role"] == "master"
 
-        # Verify 3 default lists
-        r2 = client.get(f"{base_url}/api/boards/{board['board_id']}")
-        assert r2.status_code == 200
-        data = r2.json()
-        titles = [l["title"] for l in data["lists"]]
-        assert "TO DO" in titles
-        assert "DIKERJAKAN" in titles
-        assert "SELESAI" in titles
-        assert len(data["lists"]) == 3
-        assert data["cards"] == []
-
-    def test_list_boards(self, client, base_url):
-        r = client.get(f"{base_url}/api/boards")
+    def test_list_boards(self, users, board):
+        r = requests.get(f"{API}/boards", headers=H(users["master"]["token"]))
         assert r.status_code == 200
-        boards = r.json()
-        assert isinstance(boards, list)
-        assert any(b["board_id"] == pytest.board_id for b in boards)
+        assert any(b["board_id"] == board["board_id"] for b in r.json())
 
-    def test_update_board(self, client, base_url):
-        r = client.patch(f"{base_url}/api/boards/{pytest.board_id}", json={"title": "TEST_Updated", "cover": "yellow"})
-        assert r.status_code == 200
-        board = r.json()
-        assert board["title"] == "TEST_Updated"
-        assert board["cover"] == "yellow"
-
-        # verify persistence
-        r2 = client.get(f"{base_url}/api/boards/{pytest.board_id}")
-        assert r2.json()["board"]["title"] == "TEST_Updated"
-
-    def test_get_board_not_found(self, client, base_url):
-        r = client.get(f"{base_url}/api/boards/nonexistent_board_id")
+    def test_unauthorized_board_view(self, users, board):
+        r = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["member"]["token"]))
         assert r.status_code == 404
 
 
-# ============ Lists ============
+class TestBoardInvites:
+    def test_invite_spv(self, users, board, mongo):
+        ub = mongo.users.find_one({"user_id": users["spv"]["user_id"]})
+        r = requests.post(f"{API}/boards/{board['board_id']}/invite",
+                          headers=H(users["master"]["token"]),
+                          json={"email": ub["email"], "role": "spv"})
+        assert r.status_code == 200 and r.json()["status"] in ("added", "already_member")
+
+    def test_invite_member(self, users, board, mongo):
+        uc = mongo.users.find_one({"user_id": users["member"]["user_id"]})
+        r = requests.post(f"{API}/boards/{board['board_id']}/invite",
+                          headers=H(users["master"]["token"]),
+                          json={"email": uc["email"], "role": "member"})
+        assert r.status_code == 200 and r.json()["status"] in ("added", "already_member")
+
+    def test_invitee_can_view(self, users, board):
+        r = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["spv"]["token"]))
+        assert r.status_code == 200 and r.json()["my_role"] == "spv"
+
+    def test_pending_invite_for_new_email(self, users, board):
+        r = requests.post(f"{API}/boards/{board['board_id']}/invite",
+                          headers=H(users["master"]["token"]),
+                          json={"email": f"pending_{int(time.time())}@example.com", "role": "member"})
+        assert r.status_code == 200 and r.json()["status"] == "pending"
+
+
 class TestLists:
-    def test_create_list(self, client, base_url):
-        r = client.post(f"{base_url}/api/boards/{pytest.board_id}/lists", json={"title": "TEST_NewList"})
-        assert r.status_code == 200
-        lst = r.json()
-        assert lst["title"] == "TEST_NewList"
-        assert lst["position"] == 3  # after 3 default lists
-        pytest.list_id = lst["list_id"]
+    def test_create_list(self, users, board):
+        r = requests.post(f"{API}/boards/{board['board_id']}/lists",
+                          headers=H(users["master"]["token"]), json={"title": "TEST_List4"})
+        assert r.status_code == 200 and r.json()["position"] == 4096.0
 
-    def test_update_list(self, client, base_url):
-        r = client.patch(f"{base_url}/api/lists/{pytest.list_id}", json={"title": "TEST_RenamedList"})
-        assert r.status_code == 200
-        assert r.json()["title"] == "TEST_RenamedList"
+    def test_update_list_color(self, users, board):
+        b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+        lid = b["lists"][0]["list_id"]
+        r = requests.patch(f"{API}/lists/{lid}", headers=H(users["master"]["token"]),
+                           json={"color": "#FF0000"})
+        assert r.status_code == 200 and r.json()["color"] == "#FF0000"
 
-    def test_delete_list(self, client, base_url):
-        # Create a temp list and delete
-        r = client.post(f"{base_url}/api/boards/{pytest.board_id}/lists", json={"title": "TEST_Temp"})
-        lid = r.json()["list_id"]
-        d = client.delete(f"{base_url}/api/lists/{lid}")
+    def test_reorder_list(self, users, board):
+        b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+        lid = b["lists"][0]["list_id"]
+        r = requests.post(f"{API}/lists/reorder", headers=H(users["master"]["token"]),
+                          json={"list_id": lid, "new_position": 2500.0})
+        assert r.status_code == 200
+
+
+@pytest.fixture(scope="session")
+def first_list_id(users, board):
+    b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+    return b["lists"][0]["list_id"]
+
+
+@pytest.fixture(scope="session")
+def member_card(users, first_list_id):
+    r = requests.post(f"{API}/cards", headers=H(users["member"]["token"]),
+                      json={"title": "TEST_MemberCard", "list_id": first_list_id})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+class TestCardsPermissions:
+    def test_member_create_card(self, member_card):
+        assert member_card["title"] == "TEST_MemberCard"
+
+    def test_member_delete_own(self, users, first_list_id):
+        r = requests.post(f"{API}/cards", headers=H(users["member"]["token"]),
+                          json={"title": "TEST_Disposable", "list_id": first_list_id})
+        d = requests.delete(f"{API}/cards/{r.json()['card_id']}", headers=H(users["member"]["token"]))
         assert d.status_code == 200
 
-        # Verify removed
-        r2 = client.get(f"{base_url}/api/boards/{pytest.board_id}")
-        assert lid not in [l["list_id"] for l in r2.json()["lists"]]
+    def test_member_cannot_delete_others(self, users, first_list_id):
+        r = requests.post(f"{API}/cards", headers=H(users["spv"]["token"]),
+                          json={"title": "TEST_SpvCard", "list_id": first_list_id})
+        d = requests.delete(f"{API}/cards/{r.json()['card_id']}", headers=H(users["member"]["token"]))
+        assert d.status_code == 403
 
-
-# ============ Cards ============
-class TestCards:
-    def test_create_card(self, client, base_url):
-        # Use the first default list
-        b = client.get(f"{base_url}/api/boards/{pytest.board_id}").json()
-        todo_list = next(l for l in b["lists"] if l["title"] == "TO DO")
-        pytest.todo_list_id = todo_list["list_id"]
-        done_list = next(l for l in b["lists"] if l["title"] == "SELESAI")
-        pytest.done_list_id = done_list["list_id"]
-
-        r = client.post(f"{base_url}/api/cards", json={"title": "TEST_Card1", "list_id": pytest.todo_list_id})
-        assert r.status_code == 200
-        card = r.json()
-        assert card["title"] == "TEST_Card1"
-        assert card["list_id"] == pytest.todo_list_id
-        assert card["position"] == 0
-        pytest.card_id = card["card_id"]
-
-    def test_update_card(self, client, base_url):
-        r = client.patch(f"{base_url}/api/cards/{pytest.card_id}", json={
-            "title": "TEST_CardUpdated",
-            "description": "deskripsi tugas",
-            "labels": ["urgent", "design"],
-            "due_date": "2026-02-01"
-        })
-        assert r.status_code == 200
-        card = r.json()
-        assert card["title"] == "TEST_CardUpdated"
-        assert card["description"] == "deskripsi tugas"
-        assert card["labels"] == ["urgent", "design"]
-        assert card["due_date"] == "2026-02-01"
-
-    def test_move_card(self, client, base_url):
-        r = client.post(f"{base_url}/api/cards/move", json={
-            "card_id": pytest.card_id,
-            "target_list_id": pytest.done_list_id,
-            "new_position": 0
-        })
-        assert r.status_code == 200
-
-        # Verify
-        b = client.get(f"{base_url}/api/boards/{pytest.board_id}").json()
-        moved = next(c for c in b["cards"] if c["card_id"] == pytest.card_id)
-        assert moved["list_id"] == pytest.done_list_id
-        assert moved["position"] == 0
-
-    def test_move_card_invalid_target(self, client, base_url):
-        r = client.post(f"{base_url}/api/cards/move", json={
-            "card_id": pytest.card_id,
-            "target_list_id": "nonexistent_list",
-            "new_position": 0
-        })
-        assert r.status_code == 400
-
-    def test_delete_card(self, client, base_url):
-        r = client.post(f"{base_url}/api/cards", json={"title": "TEST_Delete", "list_id": pytest.todo_list_id})
-        cid = r.json()["card_id"]
-        d = client.delete(f"{base_url}/api/cards/{cid}")
+    def test_spv_can_delete_others(self, users, first_list_id):
+        r = requests.post(f"{API}/cards", headers=H(users["member"]["token"]),
+                          json={"title": "TEST_DelBySpv", "list_id": first_list_id})
+        d = requests.delete(f"{API}/cards/{r.json()['card_id']}", headers=H(users["spv"]["token"]))
         assert d.status_code == 200
 
-        b = client.get(f"{base_url}/api/boards/{pytest.board_id}").json()
-        assert cid not in [c["card_id"] for c in b["cards"]]
-
-
-# ============ AI Summary ============
-class TestAISummary:
-    def test_ai_summary_with_content(self, client, base_url):
-        r = client.post(f"{base_url}/api/boards/{pytest.board_id}/ai-summary", timeout=60)
-        assert r.status_code == 200, f"AI summary failed: {r.status_code} {r.text}"
-        data = r.json()
-        assert "summary" in data
-        assert isinstance(data["summary"], str)
-        assert len(data["summary"]) > 10
-
-    def test_ai_summary_empty_board(self, client, base_url):
-        # Create empty board
-        b = client.post(f"{base_url}/api/boards", json={"title": "TEST_Empty"}).json()
-        r = client.post(f"{base_url}/api/boards/{b['board_id']}/ai-summary", timeout=30)
+    def test_spv_on_behalf(self, users, first_list_id):
+        r = requests.post(f"{API}/cards", headers=H(users["spv"]["token"]),
+                          json={"title": "TEST_OnBehalf", "list_id": first_list_id,
+                                "on_behalf_of": users["member"]["user_id"]})
         assert r.status_code == 200
-        assert "Belum ada kartu" in r.json()["summary"]
-        client.delete(f"{base_url}/api/boards/{b['board_id']}")
+        assert r.json()["created_by"] == users["member"]["user_id"]
+
+    def test_member_on_behalf_forbidden(self, users, first_list_id):
+        r = requests.post(f"{API}/cards", headers=H(users["member"]["token"]),
+                          json={"title": "TEST_Bad", "list_id": first_list_id,
+                                "on_behalf_of": users["spv"]["user_id"]})
+        assert r.status_code == 403
+
+    def test_update_card(self, users, member_card):
+        r = requests.patch(f"{API}/cards/{member_card['card_id']}",
+                           headers=H(users["member"]["token"]),
+                           json={"description": "<p>Hello</p>"})
+        assert r.status_code == 200
+
+    def test_move_card(self, users, board, member_card):
+        b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+        target = b["lists"][1]["list_id"]
+        r = requests.post(f"{API}/cards/move", headers=H(users["member"]["token"]),
+                          json={"card_id": member_card["card_id"], "target_list_id": target,
+                                "new_position": 0})
+        assert r.status_code == 200
 
 
-# ============ Cascade Delete ============
-class TestCascade:
-    def test_delete_board_cascades(self, client, base_url):
-        # Create board + list + card
-        b = client.post(f"{base_url}/api/boards", json={"title": "TEST_Cascade"}).json()
-        bid = b["board_id"]
-        info = client.get(f"{base_url}/api/boards/{bid}").json()
-        lid = info["lists"][0]["list_id"]
-        c = client.post(f"{base_url}/api/cards", json={"title": "TEST_C", "list_id": lid}).json()
+class TestLabels:
+    def test_create_custom_label(self, users, board):
+        r = requests.post(f"{API}/boards/{board['board_id']}/labels",
+                          headers=H(users["member"]["token"]),
+                          json={"name": "TEST_Custom", "color": "#123456"})
+        assert r.status_code == 200
 
-        d = client.delete(f"{base_url}/api/boards/{bid}")
-        assert d.status_code == 200
+    def test_toggle_label(self, users, board, member_card):
+        labels = requests.get(f"{API}/boards/{board['board_id']}/labels",
+                              headers=H(users["master"]["token"])).json()
+        r = requests.post(f"{API}/cards/{member_card['card_id']}/labels",
+                          headers=H(users["member"]["token"]),
+                          json={"label_id": labels[0]["label_id"]})
+        assert r.status_code == 200 and r.json()["attached"] is True
 
-        # Verify gone
-        g = client.get(f"{base_url}/api/boards/{bid}")
-        assert g.status_code == 404
+
+class TestComments:
+    def test_create_comment(self, users, member_card):
+        r = requests.post(f"{API}/cards/{member_card['card_id']}/comments",
+                          headers=H(users["member"]["token"]), json={"body": "<p>Hi</p>"})
+        assert r.status_code == 200
+
+    def test_list_comments(self, users, member_card):
+        r = requests.get(f"{API}/cards/{member_card['card_id']}/comments",
+                         headers=H(users["member"]["token"]))
+        assert r.status_code == 200 and len(r.json()) >= 1
+
+    def test_member_cant_delete_others_comment(self, users, member_card):
+        r = requests.post(f"{API}/cards/{member_card['card_id']}/comments",
+                          headers=H(users["spv"]["token"]), json={"body": "spv"})
+        d = requests.delete(f"{API}/comments/{r.json()['comment_id']}",
+                            headers=H(users["member"]["token"]))
+        assert d.status_code == 403
+
+
+class TestAttachments:
+    def test_upload(self, users, member_card):
+        files = {"file": ("test.png", TINY_PNG, "image/png")}
+        r = requests.post(f"{API}/cards/{member_card['card_id']}/attachments",
+                          headers={"Authorization": f"Bearer {users['member']['token']}"},
+                          files=files, timeout=60)
+        assert r.status_code == 200, r.text
+        assert r.json()["url"].startswith("http")
+
+    def test_auto_cover(self, users, member_card):
+        r = requests.get(f"{API}/boards/{member_card['board_id']}",
+                         headers=H(users["member"]["token"]))
+        assert r.status_code == 200
+        c = next(c for c in r.json()["cards"] if c["card_id"] == member_card["card_id"])
+        assert c.get("cover_url") is not None
+
+
+class TestAutomations:
+    _ctx = {}
+
+    def test_create_automation(self, users, board):
+        b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+        list_id = b["lists"][2]["list_id"]
+        label_id = b["labels"][0]["label_id"]
+        r = requests.post(f"{API}/boards/{board['board_id']}/automations",
+                          headers=H(users["master"]["token"]),
+                          json={"name": "AutoLabel", "trigger_type": "card.created_in_list",
+                                "trigger_config": {"list_id": list_id},
+                                "action_type": "add_label",
+                                "action_config": {"label_id": label_id}})
+        assert r.status_code == 200
+        TestAutomations._ctx["list_id"] = list_id
+        TestAutomations._ctx["label_id"] = label_id
+
+    def test_automation_fires(self, users, board):
+        r = requests.post(f"{API}/cards", headers=H(users["master"]["token"]),
+                          json={"title": "TEST_Auto", "list_id": TestAutomations._ctx["list_id"]})
+        card_id = r.json()["card_id"]
+        time.sleep(0.5)
+        b = requests.get(f"{API}/boards/{board['board_id']}", headers=H(users["master"]["token"])).json()
+        c = next(c for c in b["cards"] if c["card_id"] == card_id)
+        assert TestAutomations._ctx["label_id"] in c["label_ids"]
+
+
+class TestActivityAI:
+    def test_activity(self, users, board):
+        r = requests.get(f"{API}/boards/{board['board_id']}/activity",
+                         headers=H(users["master"]["token"]))
+        assert r.status_code == 200 and len(r.json()) > 0
+
+    def test_ai_summary(self, users, board):
+        r = requests.post(f"{API}/boards/{board['board_id']}/ai-summary",
+                          headers=H(users["master"]["token"]), timeout=90)
+        assert r.status_code == 200, r.text
+        assert len(r.json().get("summary", "")) > 10

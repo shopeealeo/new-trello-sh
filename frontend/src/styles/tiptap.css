@@ -1,0 +1,37 @@
+/* Tiptap editor base styles */
+.tiptap {
+  outline: none;
+  min-height: 80px;
+}
+.tiptap p { margin: 0 0 0.5em 0; }
+.tiptap p:last-child { margin-bottom: 0; }
+.tiptap h1 { font-family: "Cabinet Grotesk", sans-serif; font-weight: 900; font-size: 1.5rem; text-transform: uppercase; letter-spacing: -0.02em; margin: 0.6em 0 0.3em; }
+.tiptap h2 { font-family: "Cabinet Grotesk", sans-serif; font-weight: 700; font-size: 1.15rem; text-transform: uppercase; margin: 0.6em 0 0.3em; }
+.tiptap ul, .tiptap ol { padding-left: 1.4em; margin: 0 0 0.5em 0; }
+.tiptap ul li { list-style: none; position: relative; }
+.tiptap ul li::before { content: "▸"; position: absolute; left: -1em; color: #002FA7; font-weight: 700; }
+.tiptap ol { list-style: decimal; }
+.tiptap ol li::marker { font-family: "IBM Plex Mono", monospace; font-weight: 700; }
+.tiptap strong { background: #FFD700; padding: 0 2px; }
+.tiptap em { font-style: italic; }
+.tiptap a { color: #002FA7; text-decoration: underline; text-underline-offset: 2px; }
+.tiptap code { font-family: "IBM Plex Mono", monospace; background: #f0f0f0; padding: 0 4px; border: 1px solid #000; font-size: 0.85em; }
+.tiptap pre { background: #000; color: #fff; padding: 8px 12px; font-family: "IBM Plex Mono", monospace; font-size: 0.85em; overflow-x: auto; }
+.tiptap blockquote { border-left: 3px solid #000; padding-left: 12px; margin: 0.5em 0; color: #4a4a4a; }
+.tiptap p.is-editor-empty:first-child::before {
+  color: rgba(0, 0, 0, 0.35);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+/* Markdown rendered content */
+.md-render h1 { font-family: "Cabinet Grotesk", sans-serif; font-weight: 900; font-size: 1.6rem; text-transform: uppercase; margin: 0.5em 0; }
+.md-render h2 { font-family: "Cabinet Grotesk", sans-serif; font-weight: 700; font-size: 1.2rem; text-transform: uppercase; margin: 0.5em 0; border-bottom: 1px solid #000; padding-bottom: 4px; }
+.md-render h3 { font-weight: 700; font-size: 1rem; text-transform: uppercase; margin: 0.5em 0; }
+.md-render ul { padding-left: 0; list-style: none; }
+.md-render ul li { position: relative; padding-left: 1.2em; margin-bottom: 4px; }
+.md-render ul li::before { content: "▸"; position: absolute; left: 0; color: #002FA7; font-weight: 700; }
+.md-render strong { background: #FFD700; padding: 0 2px; }
+.md-render p { margin: 0 0 0.6em 0; line-height: 1.5; }

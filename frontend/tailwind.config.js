@@ -14,6 +14,9 @@ module.exports = {
         canary: "#FFD700",
         bubble: "#FF6BEB",
         leaf: "#00C853",
+        sky: "#7DD3FC",
+        mist: "#E5E5E5",
+        lavender: "#C4B5FD",
       },
       boxShadow: {
         brut: "4px 4px 0 0 #000000",
