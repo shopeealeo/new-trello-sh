@@ -1,0 +1,145 @@
+{
+  "theme": "light",
+  "archetype": "4 (Swiss & High-Contrast)",
+  "vibe": "Brutalist Minimalist / Architectural Drafting",
+  "domain": "Productivity Kanban SaaS",
+  "language": "id",
+  "typography": {
+    "font_families": {
+      "heading": "Cabinet Grotesk",
+      "body": "IBM Plex Sans",
+      "mono": "IBM Plex Mono"
+    },
+    "font_weights": {
+      "heading_large": "900",
+      "heading_medium": "700",
+      "body": "400",
+      "body_bold": "600",
+      "mono": "500"
+    },
+    "rules": {
+      "h1": "text-4xl sm:text-5xl lg:text-6xl font-black tracking-tighter uppercase",
+      "h2": "text-2xl sm:text-3xl font-bold tracking-tight",
+      "h3": "text-xl sm:text-2xl font-bold tracking-tight",
+      "body": "text-base leading-relaxed font-normal",
+      "label": "text-xs font-medium tracking-[0.05em] uppercase font-mono",
+      "anti_pattern": "Do not use Inter, Roboto, or standard sans-serifs for headings. Never center-align dense text."
+    }
+  },
+  "colors": {
+    "background": {
+      "primary": "#FFFFFF",
+      "secondary": "#F9F9F9",
+      "tertiary": "#F0F0F0"
+    },
+    "surface": {
+      "card": "#FFFFFF",
+      "modal": "#FFFFFF",
+      "tooltip": "#000000"
+    },
+    "border": {
+      "default": "#000000",
+      "light": "rgba(0,0,0,0.1)",
+      "focus": "#002FA7"
+    },
+    "text": {
+      "primary": "#000000",
+      "secondary": "#4A4A4A",
+      "inverse": "#FFFFFF",
+      "accent": "#002FA7"
+    },
+    "brand": {
+      "primary": "#002FA7",
+      "primary_hover": "#001D6B",
+      "secondary": "#000000",
+      "secondary_hover": "#333333"
+    },
+    "state": {
+      "success": "#00C853",
+      "warning": "#FFD700",
+      "error": "#FF2A2A",
+      "info": "#002FA7"
+    },
+    "labels": [
+      {"name": "Urgent", "bg": "#FF2A2A", "text": "#FFFFFF", "border": "#000000"},
+      {"name": "Feature", "bg": "#002FA7", "text": "#FFFFFF", "border": "#000000"},
+      {"name": "Bug", "bg": "#FFD700", "text": "#000000", "border": "#000000"},
+      {"name": "Design", "bg": "#FF6BEB", "text": "#000000", "border": "#000000"}
+    ]
+  },
+  "layout_and_spacing": {
+    "strategy": "Technical Grid Borders & Neobrutalism",
+    "general": {
+      "container_padding": "p-4 md:p-8",
+      "gap": "gap-4 md:gap-6",
+      "radius": "rounded-none",
+      "borders": "border-black border"
+    },
+    "kanban_specific": {
+      "board_container": "flex h-[calc(100vh-80px)] overflow-x-auto bg-[#F9F9F9]",
+      "list_column": "w-80 flex-shrink-0 flex flex-col border-r border-black bg-white",
+      "list_header": "p-4 border-b border-black font-bold uppercase tracking-tight flex justify-between items-center bg-[#F0F0F0]",
+      "card": "group relative bg-white border border-black p-4 cursor-grab active:cursor-grabbing hover:-translate-y-1 hover:-translate-x-1 hover:shadow-[4px_4px_0_0_#000000] transition-all duration-200"
+    }
+  },
+  "components": {
+    "button": {
+      "primary": "bg-[#002FA7] text-white border border-black px-6 py-2 font-mono uppercase text-sm tracking-wider hover:bg-black hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000000] transition-all",
+      "secondary": "bg-white text-black border border-black px-6 py-2 font-mono uppercase text-sm tracking-wider hover:bg-[#F0F0F0] hover:-translate-y-0.5 hover:shadow-[4px_4px_0_0_#000000] transition-all",
+      "ghost": "bg-transparent text-black px-4 py-2 hover:bg-black hover:text-white transition-colors duration-200"
+    },
+    "input": {
+      "default": "bg-white border border-black px-4 py-2 font-mono text-sm focus:outline-none focus:ring-0 focus:shadow-[4px_4px_0_0_#002FA7] transition-all placeholder:text-gray-400"
+    },
+    "modal": {
+      "overlay": "fixed inset-0 bg-black/60 backdrop-blur-sm z-50",
+      "content": "fixed top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-full max-w-2xl bg-white border-2 border-black shadow-[8px_8px_0_0_#000000] p-0 z-50 max-h-[90vh] overflow-y-auto",
+      "header": "border-b border-black p-6 bg-[#F9F9F9]",
+      "body": "p-6 space-y-6"
+    },
+    "navigation": {
+      "header": "h-20 border-b-2 border-black bg-white flex items-center justify-between px-6 sticky top-0 z-40"
+    },
+    "ai_button": {
+      "style": "bg-black text-white border border-black px-4 py-2 font-mono text-sm uppercase tracking-wide flex items-center gap-2 hover:bg-[#002FA7] hover:shadow-[4px_4px_0_0_#000000] transition-all",
+      "icon": "✨"
+    }
+  },
+  "motion_and_interaction": {
+    "hover": "Hard transitions. Do not use soft blurring shadows. Use solid offset shadows (e.g., shadow-[4px_4px_0_0_#000]).",
+    "drag_and_drop": "While dragging, scale card down slightly (scale-95), rotate 2 degrees, and increase offset shadow to [8px_8px_0_0_rgba(0,0,0,0.2)]. Drop target should have a dashed border border-2 border-black/30 bg-black/5.",
+    "focus": "Inputs should not use generic blue outlines. They should use a solid offset shadow or a thicker black border."
+  },
+  "icons": {
+    "library": "lucide-react",
+    "style": "stroke-width 2, square, sharp geometry preferred over rounded. If possible, stick to minimal geometric shapes."
+  },
+  "media": {
+    "login_background": {
+      "url": "https://images.unsplash.com/photo-1777307176207-6ecc9752b715?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwyfHxhYnN0cmFjdCUyMGFyY2hpdGVjdHVyYWwlMjBsaW5lcyUyMHdoaXRlJTIwbWluaW1hbGlzdHxlbnwwfHx8fDE3Nzg2NDY1MjF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Geometric white building against a clear blue sky, used for the left side of the login split screen."
+    },
+    "board_cover_1": {
+      "url": "https://images.unsplash.com/photo-1774579891900-5ed010011715?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NDh8MHwxfHNlYXJjaHwzfHxhYnN0cmFjdCUyMGFyY2hpdGVjdHVyYWwlMjBsaW5lcyUyMHdoaXRlJTIwbWluaW1hbGlzdHxlbnwwfHx8fDE3Nzg2NDY1MjF8MA&ixlib=rb-4.1.0&q=85",
+      "description": "Modern building facade with wavy white elements, to be used as default board thumbnail/cover."
+    },
+    "board_cover_2": {
+      "url": "https://images.unsplash.com/photo-1583065822497-4e152dcaed22?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjY2NzV8MHwxfHNlYXJjaHwxfHxncmlkJTIwcGF0dGVybiUyMGdlb21ldHJpYyUyMG1pbmltYWx8ZW58MHx8fHwxNzc4NjQ2NTIxfDA&ixlib=rb-4.1.0&q=85",
+      "description": "Blue and white checkered illustration, used as an alternative board cover."
+    },
+    "avatar_placeholder": {
+      "url": "https://images.unsplash.com/photo-1758613654360-45f1ff78c0cf?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NTYxODh8MHwxfHNlYXJjaHwzfHxwcm9mZXNzaW9uYWwlMjBwb3J0cmFpdCUyMGhlYWRzaG90JTIwY2xlYW4lMjBiYWNrZ3JvdW5kfGVufDB8fHx8MTc3ODY0NjUwM3ww&ixlib=rb-4.1.0&q=85",
+      "description": "Man with beard wearing denim shirt, used for User Avatar placeholder."
+    }
+  },
+  "instructions_to_main_agent": [
+    "MUST use pure HTML/Tailwind for the layout grid. Avoid standard Shadcn Cards/Panels where possible. Instead, use custom HTML `div`s with `border border-black` to nail the architectural drafting aesthetic.",
+    "MUST use 'Bahasa Indonesia' for all copy. 'Papan' (Board), 'Daftar' (List), 'Kartu' (Card), 'Masuk dengan Google' (Sign in with Google), '✨ Ringkasan AI' (AI Summary).",
+    "Font installation: Import 'Cabinet Grotesk' from Fontshare, 'IBM Plex Sans' and 'IBM Plex Mono' from Google Fonts. Apply them in tailwind.config.js.",
+    "Kanban Layout: Ensure columns (`div`s representing lists) touch each other directly with a 1px border. No gaps between lists. Background of the board area should be a very light gray (#F9F9F9) to make the white lists pop.",
+    "Implement Drag and Drop using @hello-pangea/dnd or react-beautiful-dnd. Keep animations snappy and strictly geometric.",
+    "For Shadcn components (like Dialogs/Modals), deeply customize them to remove rounding (`rounded-none`), add stark black borders, and heavy offset shadows (`shadow-[8px_8px_0_0_#000]`).",
+    "All interactive elements must include `data-testid` attributes (e.g., `data-testid=\"add-card-button\"`).",
+    "Login Screen: Make it a split layout. Left side uses `media.login_background.url` with a stark black 1px border separating it from the right side. Right side contains the Google Sign-in button (use `button.secondary` style with Google icon)."
+  ]
+}
