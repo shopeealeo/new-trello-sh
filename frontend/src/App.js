@@ -109,7 +109,8 @@ export default function App() {
       <AuthProvider>
         <AppRouter />
         <Toaster
-          position="top-right"
+          position="bottom-right"
+          offset={20}
           toastOptions={{
             className: "font-mono text-xs uppercase tracking-wider border-2 border-black rounded-none",
             style: {

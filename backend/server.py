@@ -674,9 +674,19 @@ async def update_board(board_id: str, payload: BoardUpdate, user: User = Depends
 @api.delete("/boards/{board_id}")
 async def delete_board(board_id: str, user: User = Depends(get_current_user)):
     role = await require_board_role(user.user_id, board_id, ROLE_MASTER)
+    # cascade
+    card_ids = [c["card_id"] for c in await db.cards.find({"board_id": board_id}, {"_id": 0, "card_id": 1}).to_list(5000)]
+    await db.attachments.delete_many({"board_id": board_id})
+    await db.card_labels.delete_many({"card_id": {"$in": card_ids}})
+    await db.card_members.delete_many({"card_id": {"$in": card_ids}})
+    await db.comments.delete_many({"board_id": board_id})
     await db.cards.delete_many({"board_id": board_id})
     await db.lists.delete_many({"board_id": board_id})
     await db.labels.delete_many({"board_id": board_id})
+    await db.board_members.delete_many({"board_id": board_id})
+    await db.board_invites.delete_many({"board_id": board_id})
+    await db.automations.delete_many({"board_id": board_id})
+    await db.activity_logs.delete_many({"board_id": board_id})
     await db.boards.delete_one({"board_id": board_id})
     return {"ok": True}
 
