@@ -1,9 +1,11 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { useLocation } from "react-router-dom";
 import { toast } from "sonner";
+import SignupModal from "../components/SignupModal";
 
 export default function Login() {
   const location = useLocation();
+  const [showSignup, setShowSignup] = useState(false);
 
   useEffect(() => {
     if (location.state?.authError) {
@@ -124,8 +126,18 @@ export default function Login() {
             <div>SESI 7 HARI · COOKIE TERENKRIPSI</div>
             <div>DATA LOKAL · MONGODB · TIDAK DIBAGIKAN</div>
           </div>
+
+          <div className="mt-6 pt-6 border-t-2 border-black space-y-2">
+            <div className="font-mono text-[10px] uppercase tracking-[0.3em] text-black/60">[ BELUM PUNYA AKUN ]</div>
+            <button onClick={() => setShowSignup(true)} data-testid="open-signup-btn"
+              className="w-full bg-canary border-2 border-black px-6 py-3 font-mono uppercase text-sm tracking-wider btn-brut hover:bg-black hover:text-white hover:-translate-y-1 hover:shadow-brut">
+              + Daftar Sebagai Master
+            </button>
+          </div>
         </div>
       </div>
+
+      {showSignup && <SignupModal onClose={() => setShowSignup(false)} />}
     </div>
   );
 }

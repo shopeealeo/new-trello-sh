@@ -30,6 +30,8 @@ MONGO_URL = os.environ.get("MONGO_URL")
 DB_NAME = os.environ.get("DB_NAME")
 EMERGENT_LLM_KEY = os.environ.get("EMERGENT_LLM_KEY")
 IMGBB_API_KEY = os.environ.get("IMGBB_API_KEY")
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
 client = AsyncIOMotorClient(MONGO_URL)
 db = client[DB_NAME]
@@ -168,10 +170,36 @@ class MemberRoleUpdate(BaseModel):
 class AutomationCreate(BaseModel):
     name: str
     enabled: bool = True
-    trigger_type: str  # card.moved_to_list | card.created_in_list | label.added_to_card
+    trigger_type: str  # card.moved_to_list | card.created_in_list | label.added_to_card | comment.created
     trigger_config: Dict[str, Any] = {}
-    action_type: str  # move_card_to_list | add_label | archive_card
+    action_type: str  # move_card_to_list | add_label | archive_card | move_card_to_board
     action_config: Dict[str, Any] = {}
+
+
+class SignupRequest(BaseModel):
+    email: str
+
+
+class SignupVerify(BaseModel):
+    email: str
+    otp: str
+
+
+# ============================================================================
+# TELEGRAM
+# ============================================================================
+
+async def send_telegram(text: str):
+    if not TELEGRAM_BOT_TOKEN or not TELEGRAM_CHAT_ID:
+        return
+    try:
+        async with httpx.AsyncClient(timeout=10) as hc:
+            await hc.post(
+                f"https://api.telegram.org/bot{TELEGRAM_BOT_TOKEN}/sendMessage",
+                json={"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"},
+            )
+    except Exception:
+        pass
 
 
 # ============================================================================
@@ -286,6 +314,112 @@ async def log_activity(
 # AUTH ENDPOINTS
 # ============================================================================
 
+# ============================================================================
+# SIGNUP / OTP (Master account creation)
+# ============================================================================
+
+import random
+
+
+def gen_otp() -> str:
+    return f"{random.randint(0, 999999):06d}"
+
+
+@api.post("/auth/signup-request")
+async def signup_request(payload: SignupRequest):
+    email = payload.email.lower().strip()
+    if not email.endswith("@gmail.com"):
+        raise HTTPException(status_code=400, detail="Wajib email @gmail.com")
+    # Already a master?
+    existing = await db.master_approvals.find_one({"email": email, "status": "approved"}, {"_id": 0})
+    if existing:
+        raise HTTPException(status_code=400, detail="Email sudah disetujui. Silakan langsung login dengan Google.")
+    otp = gen_otp()
+    # invalidate older pending
+    await db.master_approvals.update_many(
+        {"email": email, "status": "pending"}, {"$set": {"status": "expired"}}
+    )
+    await db.master_approvals.insert_one({
+        "approval_id": new_id("ap"),
+        "email": email,
+        "otp": otp,
+        "status": "pending",
+        "created_at": now_utc(),
+        "expires_at": now_utc() + timedelta(minutes=30),
+    })
+    msg = (
+        f"<b>🆕 PENDAFTARAN MASTER BARU</b>\n\n"
+        f"Email: <code>{email}</code>\n"
+        f"Kode OTP: <code>{otp}</code>\n"
+        f"Berlaku 30 menit.\n\n"
+        f"Bagikan kode ini ke calon master untuk aktivasi akunnya."
+    )
+    await send_telegram(msg)
+    return {"status": "sent", "message": "Kode OTP dikirim ke admin via Telegram. Mohon hubungi admin untuk mendapatkan kode."}
+
+
+@api.post("/auth/signup-verify")
+async def signup_verify(payload: SignupVerify):
+    email = payload.email.lower().strip()
+    approval = await db.master_approvals.find_one(
+        {"email": email, "otp": payload.otp.strip(), "status": "pending"}, {"_id": 0}
+    )
+    if not approval:
+        raise HTTPException(status_code=400, detail="Kode OTP tidak valid")
+    expires_at = approval["expires_at"]
+    if isinstance(expires_at, str):
+        expires_at = datetime.fromisoformat(expires_at)
+    if expires_at.tzinfo is None:
+        expires_at = expires_at.replace(tzinfo=timezone.utc)
+    if expires_at < now_utc():
+        raise HTTPException(status_code=400, detail="Kode OTP kedaluwarsa")
+    await db.master_approvals.update_one(
+        {"approval_id": approval["approval_id"]},
+        {"$set": {"status": "approved", "approved_at": now_utc()}},
+    )
+    await send_telegram(f"✅ <b>OTP DIKONFIRMASI</b>\nEmail <code>{email}</code> sekarang dapat login sebagai MASTER.")
+    return {"status": "approved", "message": "Email disetujui. Silakan login dengan Google."}
+
+
+async def is_master_allowed(email: str) -> bool:
+    """User can login as MASTER if they have approved signup OR have been invited."""
+    if await db.master_approvals.find_one({"email": email, "status": "approved"}):
+        return True
+    return False
+
+
+async def has_pending_invite(email: str) -> bool:
+    if await db.workspace_invites.find_one({"email": email, "status": "pending"}):
+        return True
+    if await db.board_invites.find_one({"email": email, "status": "pending"}):
+        return True
+    return False
+
+
+@api.get("/my/accessible-lists")
+async def my_accessible_lists(user: User = Depends(get_current_user)):
+    """Returns all lists across all boards user has access to (for cross-board card move)."""
+    ws_memberships = await db.workspace_members.find({"user_id": user.user_id}, {"_id": 0}).to_list(200)
+    ws_ids = [m["workspace_id"] for m in ws_memberships]
+    board_memberships = await db.board_members.find({"user_id": user.user_id}, {"_id": 0}).to_list(500)
+    direct_board_ids = [m["board_id"] for m in board_memberships]
+    boards = await db.boards.find(
+        {"$or": [{"workspace_id": {"$in": ws_ids}}, {"board_id": {"$in": direct_board_ids}}]},
+        {"_id": 0},
+    ).to_list(500)
+    board_ids = [b["board_id"] for b in boards]
+    lists = await db.lists.find({"board_id": {"$in": board_ids}}, {"_id": 0}).sort("position", 1).to_list(2000)
+    board_map = {b["board_id"]: b for b in boards}
+    result = []
+    for b in boards:
+        result.append({
+            "board_id": b["board_id"],
+            "board_title": b["title"],
+            "lists": [{"list_id": l["list_id"], "title": l["title"]} for l in lists if l["board_id"] == b["board_id"]],
+        })
+    return result
+
+
 @api.post("/auth/session")
 async def create_session(request: Request, response: Response):
     body = await request.json()
@@ -307,24 +441,38 @@ async def create_session(request: Request, response: Response):
     picture = data.get("picture", "")
     session_token = data["session_token"]
 
+    # Gate: only allow login if email is approved as master OR has pending invite OR is already a user
     existing = await db.users.find_one({"email": email}, {"_id": 0})
+    if not existing:
+        master_ok = await is_master_allowed(email)
+        invited = await has_pending_invite(email)
+        if not master_ok and not invited:
+            raise HTTPException(status_code=403, detail="Email tidak terdaftar. Mohon mendaftar sebagai master melalui halaman Daftar, atau minta undangan dari admin.")
     if existing:
         user_id = existing["user_id"]
         await db.users.update_one({"user_id": user_id}, {"$set": {"name": name, "picture": picture}})
         is_new = False
     else:
         user_id = new_id("user")
+        is_master = await is_master_allowed(email)
         await db.users.insert_one({
             "user_id": user_id,
             "email": email,
             "name": name,
             "picture": picture,
+            "is_master": is_master,
             "created_at": now_utc(),
         })
         is_new = True
+        await send_telegram(
+            f"👤 <b>USER BARU LOGIN</b>\n"
+            f"Email: <code>{email}</code>\n"
+            f"Nama: {name}\n"
+            f"Tipe: {'MASTER' if is_master else 'INVITED'}"
+        )
 
-    # auto-create default workspace + accept pending invites
-    if is_new:
+    # auto-create default workspace + accept pending invites (only for masters)
+    if is_new and await is_master_allowed(email):
         ws_id = new_id("ws")
         await db.workspaces.insert_one({
             "workspace_id": ws_id,
@@ -439,6 +587,8 @@ async def list_workspaces(user: User = Depends(get_current_user)):
 
 @api.post("/workspaces")
 async def create_workspace(payload: WorkspaceCreate, user: User = Depends(get_current_user)):
+    if not await is_master_allowed(user.email):
+        raise HTTPException(status_code=403, detail="Hanya akun MASTER yang dapat membuat workspace. Daftar sebagai master terlebih dahulu.")
     ws_id = new_id("ws")
     doc = {
         "workspace_id": ws_id,
@@ -455,6 +605,9 @@ async def create_workspace(payload: WorkspaceCreate, user: User = Depends(get_cu
     })
     doc.pop("_id", None)
     doc["my_role"] = ROLE_MASTER
+    await send_telegram(
+        f"🏢 <b>WORKSPACE BARU</b>\nNama: <b>{payload.name}</b>\nPemilik: {user.name} (<code>{user.email}</code>)"
+    )
     return doc
 
 
@@ -565,6 +718,14 @@ async def create_board(payload: BoardCreate, user: User = Depends(get_current_us
         "updated_at": now,
     }
     await db.boards.insert_one(board)
+    # send notification
+    ws = await db.workspaces.find_one({"workspace_id": payload.workspace_id}, {"_id": 0})
+    await send_telegram(
+        f"📋 <b>PAPAN BARU</b>\n"
+        f"Judul: <b>{payload.title}</b>\n"
+        f"Workspace: {ws.get('name') if ws else '-'}\n"
+        f"Dibuat oleh: {user.name} (<code>{user.email}</code>)"
+    )
     # default lists with float positions
     default_lists = [("TO DO", 1024.0), ("DIKERJAKAN", 2048.0), ("SELESAI", 3072.0)]
     for title, pos in default_lists:
@@ -824,7 +985,10 @@ async def update_list(list_id: str, payload: ListUpdate, user: User = Depends(ge
     lst = await db.lists.find_one({"list_id": list_id}, {"_id": 0})
     if not lst:
         raise HTTPException(status_code=404, detail="Daftar tidak ditemukan")
-    await require_board_role(user.user_id, lst["board_id"], ROLE_MEMBER)
+    # Only SPV+ can rename or recolor; reorder (position) allowed for MEMBER+
+    is_position_only = payload.title is None and payload.color is None and payload.position is not None
+    min_role = ROLE_MEMBER if is_position_only else ROLE_SPV
+    await require_board_role(user.user_id, lst["board_id"], min_role)
     update = {k: v for k, v in payload.model_dump().items() if v is not None}
     if update:
         await db.lists.update_one({"list_id": list_id}, {"$set": update})
@@ -1007,6 +1171,8 @@ async def toggle_card_label(card_id: str, payload: ToggleLabel, user: User = Dep
         "label_id": payload.label_id,
         "attached_at": now_utc(),
     })
+    # Trigger automations: label.added_to_card
+    await run_automations(card["board_id"], "label.added_to_card", card, actor_id=user.user_id, label_id=payload.label_id)
     return {"attached": True}
 
 
@@ -1067,6 +1233,8 @@ async def create_comment(card_id: str, payload: CommentCreate, user: User = Depe
     await db.comments.insert_one(com)
     com.pop("_id", None)
     com["user"] = {"user_id": user.user_id, "name": user.name, "picture": user.picture, "email": user.email}
+    # Trigger automations: comment.created
+    await run_automations(card["board_id"], "comment.created", card, actor_id=user.user_id)
     return com
 
 
@@ -1243,7 +1411,7 @@ async def delete_automation(automation_id: str, user: User = Depends(get_current
     return {"ok": True}
 
 
-async def run_automations(board_id: str, trigger_type: str, card: Dict[str, Any]):
+async def run_automations(board_id: str, trigger_type: str, card: Dict[str, Any], actor_id: Optional[str] = None, label_id: Optional[str] = None):
     autos = await db.automations.find(
         {"board_id": board_id, "trigger_type": trigger_type, "enabled": True}, {"_id": 0}
     ).to_list(100)
@@ -1251,21 +1419,36 @@ async def run_automations(board_id: str, trigger_type: str, card: Dict[str, Any]
         try:
             tc = a.get("trigger_config", {})
             # Match conditions
-            if trigger_type == "card.moved_to_list":
+            if trigger_type in ("card.moved_to_list", "card.created_in_list"):
                 if tc.get("list_id") and tc["list_id"] != card.get("list_id"):
                     continue
-            elif trigger_type == "card.created_in_list":
-                if tc.get("list_id") and tc["list_id"] != card.get("list_id"):
+            elif trigger_type == "comment.created":
+                # any-or-specific actor
+                actors = tc.get("actor_user_ids") or []
+                if actors and actor_id not in actors:
+                    continue
+            elif trigger_type == "label.added_to_card":
+                if tc.get("label_id") and tc["label_id"] != label_id:
+                    continue
+                actors = tc.get("actor_user_ids") or []
+                if actors and actor_id not in actors:
                     continue
             # Run action
             action = a["action_type"]
             ac = a.get("action_config", {})
-            if action == "move_card_to_list":
+            if action in ("move_card_to_list", "move_card_to_board"):
                 target = ac.get("target_list_id")
-                if target and target != card.get("list_id"):
+                target_board = ac.get("target_board_id")
+                if target:
+                    target_list = await db.lists.find_one({"list_id": target}, {"_id": 0})
+                    if not target_list:
+                        continue
                     last = await db.cards.find({"list_id": target}, {"_id": 0}).sort("position", -1).limit(1).to_list(1)
                     pos = (last[0]["position"] + 1024.0) if last else 1024.0
-                    await db.cards.update_one({"card_id": card["card_id"]}, {"$set": {"list_id": target, "position": pos}})
+                    update = {"list_id": target, "position": pos}
+                    if target_list["board_id"] != card.get("board_id"):
+                        update["board_id"] = target_list["board_id"]
+                    await db.cards.update_one({"card_id": card["card_id"]}, {"$set": update})
                     await log_activity(board_id, "automation", "automation.move", "card", card["card_id"],
                                        f"Otomasi \"{a['name']}\" memindahkan kartu", {"automation_id": a["automation_id"]})
             elif action == "add_label":

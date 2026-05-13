@@ -6,6 +6,8 @@ import {
 import { toast } from "sonner";
 import api from "../lib/api";
 import RichTextEditor from "./RichTextEditor";
+import UploadProgress from "./UploadProgress";
+import MoveCardMenu from "./MoveCardMenu";
 
 export default function CardModal({ card, board, lists, labels, members, myRole, onClose, onChanged }) {
   const [title, setTitle] = useState(card.title);
@@ -87,20 +89,28 @@ export default function CardModal({ card, board, lists, labels, members, myRole,
   const handleFile = async (file) => {
     if (!file) return;
     setUploadingFile(true);
+    setUploadProgress(0);
+    setUploadStatus("uploading");
     const fd = new FormData();
     fd.append("file", file);
     try {
       const r = await api.post(`/cards/${card.card_id}/attachments`, fd, {
         headers: { "Content-Type": "multipart/form-data" },
+        onUploadProgress: (e) => {
+          if (e.total) setUploadProgress((e.loaded / e.total) * 100);
+        },
       });
+      setUploadProgress(100);
+      setUploadStatus("success");
       setAttachments((a) => [...a, r.data]);
       if (!coverId) setCoverId(r.data.attachment_id);
       toast.success("Gambar diunggah");
       onChanged();
+      setTimeout(() => setUploadingFile(false), 700);
     } catch (e) {
+      setUploadStatus("error");
       toast.error(e?.response?.data?.detail || "Gagal upload");
-    } finally {
-      setUploadingFile(false);
+      setTimeout(() => setUploadingFile(false), 1500);
     }
   };
 
@@ -179,7 +189,9 @@ export default function CardModal({ card, board, lists, labels, members, myRole,
         {/* Cover preview */}
         {coverAtt && (
           <div className="h-48 border-b-2 border-black overflow-hidden bg-black">
-            <img src={coverAtt.url} alt="" className="w-full h-full object-cover" />
+            <img src={coverAtt.url} alt=""
+              onClick={() => onOpenLightbox && onOpenLightbox(coverAtt.url)}
+              className="w-full h-full object-cover cursor-zoom-in" />
           </div>
         )}
 
@@ -211,17 +223,9 @@ export default function CardModal({ card, board, lists, labels, members, myRole,
                   <Move size={14} className="mx-auto" strokeWidth={2.5} />
                 </button>
                 {showMoveMenu && (
-                  <div className="absolute right-0 top-12 w-56 bg-white border-2 border-black shadow-brut z-20 animate-slideUp" data-testid="move-menu">
-                    <div className="border-b border-black p-2 font-mono text-[10px] uppercase tracking-widest bg-[#F0F0F0]">PINDAH KE DAFTAR</div>
-                    <div className="max-h-60 overflow-y-auto">
-                      {lists.map((l) => (
-                        <button key={l.list_id} onClick={() => moveToList(l.list_id)} disabled={l.list_id === card.list_id}
-                          className="w-full text-left px-3 py-2 font-mono text-xs uppercase tracking-wider border-b border-black/10 hover:bg-klein hover:text-white btn-brut disabled:opacity-30 disabled:cursor-not-allowed">
-                          {l.list_id === card.list_id ? "✓ " : ""}{l.title}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
+                  <MoveCardMenu currentListId={card.list_id}
+                    onMove={(targetListId) => moveToList(targetListId)}
+                    onClose={() => setShowMoveMenu(false)} />
                 )}
               </div>
             )}
@@ -314,7 +318,14 @@ export default function CardModal({ card, board, lists, labels, members, myRole,
                   </div>
                 )}
               </div>
-              {uploadingFile && <div className="font-mono text-[10px] uppercase tracking-widest text-klein animate-pulse">Mengunggah ke ImgBB…</div>}
+              {uploadingFile && (
+                <div className="flex items-center gap-3 border-2 border-black bg-canary/30 px-3 py-2 mb-2" data-testid="upload-progress-banner">
+                  <UploadProgress progress={uploadProgress} status={uploadStatus} size={36} />
+                  <div className="flex-1 font-mono text-[10px] uppercase tracking-widest">
+                    {uploadStatus === "success" ? "Berhasil diunggah" : uploadStatus === "error" ? "Gagal — mencoba ulang…" : "Mengunggah ke ImgBB…"}
+                  </div>
+                </div>
+              )}
               {attachments.length === 0 ? (
                 <div className="border-2 border-dashed border-black/40 p-6 text-center font-mono text-xs text-black/50">
                   Seret-jatuhkan gambar di sini, atau klik Unggah / Kamera.
@@ -326,7 +337,9 @@ export default function CardModal({ card, board, lists, labels, members, myRole,
                     return (
                       <div key={a.attachment_id} className="group relative border-2 border-black aspect-square overflow-hidden"
                         data-testid={`attachment-${a.attachment_id}`}>
-                        <img src={a.thumb_url || a.url} alt="" className="w-full h-full object-cover" />
+                        <img src={a.thumb_url || a.url} alt=""
+                          onClick={() => onOpenLightbox && onOpenLightbox(a.url)}
+                          className="w-full h-full object-cover cursor-zoom-in" />
                         {isCover && (
                           <div className="absolute top-1 left-1 bg-canary text-black border border-black font-mono text-[8px] uppercase tracking-widest px-1.5 py-0.5 flex items-center gap-1">
                             <Star size={8} fill="#000" strokeWidth={2.5} /> COVER

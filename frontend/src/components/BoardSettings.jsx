@@ -58,7 +58,7 @@ export default function BoardSettings({ board, labels, members, lists, myRole, o
           {tab === "labels" && <LabelsTab boardId={board.board_id} labels={labels} canManage={canManage} onChanged={onChanged} />}
           {tab === "members" && <MembersTab boardId={board.board_id} members={members} canManage={canManage} onChanged={onChanged} myRole={myRole} />}
           {tab === "background" && <BackgroundTab board={board} canManage={canManage} onChanged={onChanged} />}
-          {tab === "automations" && <AutomationsTab boardId={board.board_id} lists={lists} labels={labels} canManage={canManage} />}
+          {tab === "automations" && <AutomationsTab boardId={board.board_id} lists={lists} labels={labels} members={members} canManage={canManage} />}
         </div>
       </div>
     </div>
@@ -309,38 +309,54 @@ function BackgroundTab({ board, canManage, onChanged }) {
   );
 }
 
-function AutomationsTab({ boardId, lists, labels, canManage }) {
+function AutomationsTab({ boardId, lists, labels, members, canManage }) {
   const [autos, setAutos] = useState([]);
   const [creating, setCreating] = useState(false);
+  const [accessibleBoards, setAccessibleBoards] = useState([]);
   const [form, setForm] = useState({
     name: "",
     trigger_type: "card.moved_to_list",
     trigger_list: "",
+    trigger_label: "",
+    trigger_actors: [],   // user_ids; empty = any member
     action_type: "add_label",
-    action_list: "",
+    action_target_board: "",
+    action_target_list: "",
     action_label: "",
   });
 
   const load = async () => {
     try { const r = await api.get(`/boards/${boardId}/automations`); setAutos(r.data); } catch {}
+    try { const r = await api.get(`/my/accessible-lists`); setAccessibleBoards(r.data); } catch {}
   };
   useEffect(() => { load(); /* eslint-disable-next-line */ }, []);
 
   const submit = async () => {
     if (!form.name.trim()) { toast.error("Isi nama"); return; }
-    const payload = {
-      name: form.name.trim(),
-      trigger_type: form.trigger_type,
-      trigger_config: form.trigger_list ? { list_id: form.trigger_list } : {},
-      action_type: form.action_type,
-      action_config: form.action_type === "move_card_to_list" ? { target_list_id: form.action_list } :
-                     form.action_type === "add_label" ? { label_id: form.action_label } : {},
-    };
+    let trigger_config = {};
+    if (form.trigger_type === "card.moved_to_list" || form.trigger_type === "card.created_in_list") {
+      if (form.trigger_list) trigger_config.list_id = form.trigger_list;
+    } else if (form.trigger_type === "comment.created") {
+      if (form.trigger_actors.length > 0) trigger_config.actor_user_ids = form.trigger_actors;
+    } else if (form.trigger_type === "label.added_to_card") {
+      if (form.trigger_label) trigger_config.label_id = form.trigger_label;
+      if (form.trigger_actors.length > 0) trigger_config.actor_user_ids = form.trigger_actors;
+    }
+    let action_config = {};
+    if (form.action_type === "add_label") action_config.label_id = form.action_label;
+    if (form.action_type === "move_card_to_list" || form.action_type === "move_card_to_board") {
+      action_config.target_list_id = form.action_target_list;
+      if (form.action_target_board) action_config.target_board_id = form.action_target_board;
+    }
     try {
-      const r = await api.post(`/boards/${boardId}/automations`, payload);
+      const r = await api.post(`/boards/${boardId}/automations`, {
+        name: form.name.trim(),
+        trigger_type: form.trigger_type, trigger_config,
+        action_type: form.action_type, action_config,
+      });
       setAutos((a) => [...a, r.data]);
       setCreating(false);
-      setForm({ name: "", trigger_type: "card.moved_to_list", trigger_list: "", action_type: "add_label", action_list: "", action_label: "" });
+      setForm({ name: "", trigger_type: "card.moved_to_list", trigger_list: "", trigger_label: "", trigger_actors: [], action_type: "add_label", action_target_board: "", action_target_list: "", action_label: "" });
       toast.success("Otomasi dibuat");
     } catch (e) { toast.error(e?.response?.data?.detail || "Gagal"); }
   };
@@ -350,16 +366,34 @@ function AutomationsTab({ boardId, lists, labels, canManage }) {
     try { await api.delete(`/automations/${id}`); setAutos((a) => a.filter((x) => x.automation_id !== id)); } catch {}
   };
 
+  const toggleActor = (uid) => {
+    setForm((f) => ({
+      ...f,
+      trigger_actors: f.trigger_actors.includes(uid) ? f.trigger_actors.filter((x) => x !== uid) : [...f.trigger_actors, uid],
+    }));
+  };
+
+  const targetBoardLists = accessibleBoards.find((b) => b.board_id === form.action_target_board)?.lists || [];
+
   const describeTrigger = (a) => {
-    const lst = lists.find((l) => l.list_id === a.trigger_config?.list_id);
-    if (a.trigger_type === "card.moved_to_list") return `Saat kartu dipindah ke ${lst?.title || "(daftar manapun)"}`;
-    if (a.trigger_type === "card.created_in_list") return `Saat kartu baru dibuat di ${lst?.title || "(daftar manapun)"}`;
+    const tc = a.trigger_config || {};
+    const lst = lists.find((l) => l.list_id === tc.list_id);
+    const lbl = labels.find((l) => l.label_id === tc.label_id);
+    const actorNames = (tc.actor_user_ids || []).map((uid) => members.find((m) => m.user_id === uid)?.user?.name).filter(Boolean).join(", ");
+    if (a.trigger_type === "card.moved_to_list") return `Kartu dipindah ke ${lst?.title || "(daftar apa saja)"}`;
+    if (a.trigger_type === "card.created_in_list") return `Kartu baru di ${lst?.title || "(daftar apa saja)"}`;
+    if (a.trigger_type === "comment.created") return `Komentar dibuat oleh ${actorNames || "siapa saja"}`;
+    if (a.trigger_type === "label.added_to_card") return `Label "${lbl?.name || "?"}" ditambahkan oleh ${actorNames || "siapa saja"}`;
     return a.trigger_type;
   };
   const describeAction = (a) => {
-    const lst = lists.find((l) => l.list_id === a.action_config?.target_list_id);
-    const lbl = labels.find((l) => l.label_id === a.action_config?.label_id);
+    const ac = a.action_config || {};
+    const lst = lists.find((l) => l.list_id === ac.target_list_id);
+    const otherList = accessibleBoards.flatMap((b) => b.lists).find((l) => l.list_id === ac.target_list_id);
+    const otherBoard = accessibleBoards.find((b) => b.board_id === ac.target_board_id);
+    const lbl = labels.find((l) => l.label_id === ac.label_id);
     if (a.action_type === "move_card_to_list") return `Pindah ke ${lst?.title || "?"}`;
+    if (a.action_type === "move_card_to_board") return `Pindah ke ${otherBoard?.board_title || "?"} → ${otherList?.title || "?"}`;
     if (a.action_type === "add_label") return `Tambah label "${lbl?.name || "?"}"`;
     if (a.action_type === "archive_card") return "Arsipkan kartu";
     return a.action_type;
@@ -368,7 +402,7 @@ function AutomationsTab({ boardId, lists, labels, canManage }) {
   return (
     <div className="space-y-4" data-testid="automations-tab">
       <div className="font-mono text-xs text-black/70">
-        Otomasi gaya Butler: pasang aturan <span className="bg-canary px-1 font-bold">JIKA X TERJADI → MAKA Y</span>. Berjalan otomatis di server.
+        Otomasi <span className="bg-canary px-1 font-bold">JIKA X → MAKA Y</span>. 4 jenis trigger, aksi lintas-papan.
       </div>
       {canManage && (
         <>
@@ -382,48 +416,97 @@ function AutomationsTab({ boardId, lists, labels, canManage }) {
               <input value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Nama otomasi" data-testid="automation-name"
                 className="w-full bg-white border-2 border-black px-3 py-2 font-mono text-sm" />
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-widest mb-1">JIKA (Trigger)</div>
-                  <select value={form.trigger_type} onChange={(e) => setForm({ ...form, trigger_type: e.target.value })}
-                    data-testid="automation-trigger-type"
-                    className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
-                    <option value="card.moved_to_list">Kartu dipindah ke daftar</option>
-                    <option value="card.created_in_list">Kartu baru di daftar</option>
-                  </select>
+
+              {/* TRIGGER */}
+              <div className="space-y-2">
+                <div className="font-mono text-[10px] uppercase tracking-widest">JIKA (Trigger)</div>
+                <select value={form.trigger_type} onChange={(e) => setForm({ ...form, trigger_type: e.target.value })}
+                  data-testid="automation-trigger-type"
+                  className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                  <option value="card.moved_to_list">Kartu dipindah ke daftar</option>
+                  <option value="card.created_in_list">Kartu baru di daftar</option>
+                  <option value="comment.created">Komentar dibuat</option>
+                  <option value="label.added_to_card">Label ditambahkan ke kartu</option>
+                </select>
+                {(form.trigger_type === "card.moved_to_list" || form.trigger_type === "card.created_in_list") && (
                   <select value={form.trigger_list} onChange={(e) => setForm({ ...form, trigger_list: e.target.value })}
                     data-testid="automation-trigger-list"
-                    className="w-full mt-2 bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                    className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
                     <option value="">— daftar apa saja —</option>
                     {lists.map((l) => <option key={l.list_id} value={l.list_id}>{l.title}</option>)}
                   </select>
-                </div>
-                <div>
-                  <div className="font-mono text-[10px] uppercase tracking-widest mb-1">MAKA (Action)</div>
-                  <select value={form.action_type} onChange={(e) => setForm({ ...form, action_type: e.target.value })}
-                    data-testid="automation-action-type"
+                )}
+                {form.trigger_type === "label.added_to_card" && (
+                  <select value={form.trigger_label} onChange={(e) => setForm({ ...form, trigger_label: e.target.value })}
+                    data-testid="automation-trigger-label"
                     className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
-                    <option value="add_label">Tambah label</option>
-                    <option value="move_card_to_list">Pindah ke daftar</option>
-                    <option value="archive_card">Arsipkan kartu</option>
+                    <option value="">— label apa saja —</option>
+                    {labels.map((l) => <option key={l.label_id} value={l.label_id}>{l.name}</option>)}
                   </select>
-                  {form.action_type === "add_label" && (
-                    <select value={form.action_label} onChange={(e) => setForm({ ...form, action_label: e.target.value })}
-                      className="w-full mt-2 bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
-                      <option value="">Pilih label…</option>
-                      {labels.map((l) => <option key={l.label_id} value={l.label_id}>{l.name}</option>)}
-                    </select>
-                  )}
-                  {form.action_type === "move_card_to_list" && (
-                    <select value={form.action_list} onChange={(e) => setForm({ ...form, action_list: e.target.value })}
-                      className="w-full mt-2 bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
-                      <option value="">Pilih daftar…</option>
-                      {lists.map((l) => <option key={l.list_id} value={l.list_id}>{l.title}</option>)}
-                    </select>
-                  )}
-                </div>
+                )}
+                {(form.trigger_type === "comment.created" || form.trigger_type === "label.added_to_card") && (
+                  <div>
+                    <div className="font-mono text-[10px] uppercase tracking-widest mb-1 text-black/60">Oleh anggota (kosong = siapa saja)</div>
+                    <div className="flex flex-wrap gap-1">
+                      {members.map((m) => {
+                        const active = form.trigger_actors.includes(m.user_id);
+                        return (
+                          <button key={m.user_id} type="button" onClick={() => toggleActor(m.user_id)}
+                            data-testid={`actor-${m.user_id}`}
+                            className={`px-2 py-1 border-2 font-mono text-[10px] uppercase ${active ? "bg-klein text-white border-black" : "bg-white border-black/30 hover:border-black"}`}>
+                            {m.user?.name || m.user?.email}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
               </div>
-              <div className="flex gap-2 justify-end">
+
+              {/* ACTION */}
+              <div className="space-y-2 pt-2 border-t border-black/20">
+                <div className="font-mono text-[10px] uppercase tracking-widest">MAKA (Action)</div>
+                <select value={form.action_type} onChange={(e) => setForm({ ...form, action_type: e.target.value, action_target_list: "", action_label: "" })}
+                  data-testid="automation-action-type"
+                  className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                  <option value="add_label">Tambah label di kartu</option>
+                  <option value="move_card_to_list">Pindah ke daftar (papan ini)</option>
+                  <option value="move_card_to_board">Pindah ke papan lain → daftar</option>
+                  <option value="archive_card">Arsipkan kartu</option>
+                </select>
+                {form.action_type === "add_label" && (
+                  <select value={form.action_label} onChange={(e) => setForm({ ...form, action_label: e.target.value })}
+                    className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                    <option value="">Pilih label…</option>
+                    {labels.map((l) => <option key={l.label_id} value={l.label_id}>{l.name}</option>)}
+                  </select>
+                )}
+                {form.action_type === "move_card_to_list" && (
+                  <select value={form.action_target_list} onChange={(e) => setForm({ ...form, action_target_list: e.target.value })}
+                    className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                    <option value="">Pilih daftar…</option>
+                    {lists.map((l) => <option key={l.list_id} value={l.list_id}>{l.title}</option>)}
+                  </select>
+                )}
+                {form.action_type === "move_card_to_board" && (
+                  <>
+                    <select value={form.action_target_board} onChange={(e) => setForm({ ...form, action_target_board: e.target.value, action_target_list: "" })}
+                      className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                      <option value="">Pilih papan tujuan…</option>
+                      {accessibleBoards.filter((b) => b.board_id !== boardId).map((b) => (<option key={b.board_id} value={b.board_id}>{b.board_title}</option>))}
+                    </select>
+                    {form.action_target_board && (
+                      <select value={form.action_target_list} onChange={(e) => setForm({ ...form, action_target_list: e.target.value })}
+                        className="w-full bg-white border-2 border-black px-2 py-2 font-mono text-xs uppercase">
+                        <option value="">Pilih daftar tujuan…</option>
+                        {targetBoardLists.map((l) => (<option key={l.list_id} value={l.list_id}>{l.title}</option>))}
+                      </select>
+                    )}
+                  </>
+                )}
+              </div>
+
+              <div className="flex gap-2 justify-end pt-3 border-t border-black/20">
                 <button onClick={() => setCreating(false)} className="bg-white border-2 border-black px-3 py-2 font-mono uppercase text-xs">Batal</button>
                 <button onClick={submit} data-testid="submit-automation"
                   className="bg-klein text-white border-2 border-black px-4 py-2 font-mono uppercase text-xs tracking-wider btn-brut hover:bg-black">Simpan</button>
